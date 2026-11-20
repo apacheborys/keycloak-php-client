@@ -62,7 +62,17 @@ final class UserLifecycleE2ETest extends E2ETestCase
         self::$password = 'E2e-' . self::$runId . '-Pa55word!';
         self::$service = self::createService(
             httpClient: self::$httpClient,
-            mappers: [new E2EUserMapper(config: self::$config, localUserIdAttributeName: self::$attributeName)],
+            mappers: [
+                new E2EUserMapper(
+                    config: self::$config,
+                    localUserIdAttributeName: self::$attributeName,
+                    // The realm may already require application attributes of its own.
+                    requiredRealmAttributes: self::requiredRealmAttributeValues(
+                        httpClient: self::$httpClient,
+                        managedAttributeNames: [self::$attributeName],
+                    ),
+                ),
+            ],
         );
     }
 

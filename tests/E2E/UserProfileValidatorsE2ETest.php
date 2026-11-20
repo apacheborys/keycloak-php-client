@@ -15,6 +15,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfil
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\AttributeValueDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
@@ -257,7 +258,17 @@ final class UserProfileValidatorsE2ETest extends E2ETestCase
                     firstName: 'Validator',
                     lastName: 'Probe',
                     realm: self::$config->realm,
-                    attributes: [self::$attributeName => [$identifier]],
+                    attributes: [
+                        new AttributeValueDto(
+                            attributeName: self::$attributeName,
+                            attributeValue: [$identifier],
+                        ),
+                        // The realm may already require application attributes of its own.
+                        ...self::requiredRealmAttributeValues(
+                            httpClient: self::$httpClient,
+                            managedAttributeNames: [self::$attributeName],
+                        ),
+                    ],
                 ),
             ),
         );
