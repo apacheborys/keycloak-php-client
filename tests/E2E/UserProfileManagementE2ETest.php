@@ -322,6 +322,28 @@ final class UserProfileManagementE2ETest extends E2ETestCase
         self::assertSame(InputType::SELECT, self::requireAttribute()->getAnnotations()->getInputType());
     }
 
+    /**
+     * Removal has to reach Keycloak: the update rewrites the whole document, so a validator dropped
+     * locally must not be restored from the copy that was read first.
+     */
+    #[Depends('testAttributeIsUpdatedWithoutLosingTheFieldsNotSent')]
+    public function testValidatorIsRemovedFromTheAttribute(): void
+    {
+        self::assertTrue(self::requireAttribute()->hasValidator(AttributeValidatorType::LENGTH));
+
+        self::$client->updateUserProfileAttribute(
+            new UpdateUserProfileAttributeDto(
+                realm: self::$config->realm,
+                attribute: self::requireAttribute()->withoutValidator(AttributeValidatorType::LENGTH),
+            ),
+        );
+
+        $attribute = self::requireAttribute();
+        self::assertFalse($attribute->hasValidator(AttributeValidatorType::LENGTH));
+        // The validator that was not addressed is still there.
+        self::assertTrue($attribute->hasValidator(AttributeValidatorType::OPTIONS));
+    }
+
     #[Depends('testAttributeGroupIsCreated')]
     public function testAttributeGroupIsUpdated(): void
     {

@@ -101,7 +101,7 @@ final readonly class AttributeDto
      */
     public function withAnnotation(AttributeAnnotation|string $annotation, mixed $value): self
     {
-        return $this->with(annotations: $this->annotations->with($annotation, $value));
+        return $this->withAnnotations($this->annotations->with($annotation, $value));
     }
 
     /**
@@ -109,12 +109,12 @@ final readonly class AttributeDto
      */
     public function withoutAnnotation(AttributeAnnotation|string $annotation): self
     {
-        return $this->with(annotations: $this->annotations->without($annotation));
+        return $this->withAnnotations($this->annotations->without($annotation));
     }
 
     public function withAnnotations(AttributeAnnotationsDto $annotations): self
     {
-        return $this->with(annotations: $annotations);
+        return $this->copy($annotations, $this->validators, $this->group, $this->selector);
     }
 
     public function getValidators(): ?AttributeValidatorsDto
@@ -205,9 +205,12 @@ final readonly class AttributeDto
         return $this->withValidators(validators: $this->validators->without($type));
     }
 
+    /**
+     * Replaces every validator of the attribute; `null` removes them all.
+     */
     public function withValidators(?AttributeValidatorsDto $validators): self
     {
-        return $this->with(validators: $validators);
+        return $this->copy($this->annotations, $validators, $this->group, $this->selector);
     }
 
     /**
@@ -216,7 +219,7 @@ final readonly class AttributeDto
      */
     public function withGroup(?string $group): self
     {
-        return $this->with(group: $group, groupGiven: true);
+        return $this->copy($this->annotations, $this->validators, $group, $this->selector);
     }
 
     /**
@@ -224,27 +227,30 @@ final readonly class AttributeDto
      */
     public function withSelector(?AttributeSelectorDto $selector): self
     {
-        return $this->with(selector: $selector, selectorGiven: true);
+        return $this->copy($this->annotations, $this->validators, $this->group, $selector);
     }
 
-    private function with(
-        ?AttributeAnnotationsDto $annotations = null,
-        ?AttributeValidatorsDto $validators = null,
-        ?string $group = null,
-        bool $groupGiven = false,
-        ?AttributeSelectorDto $selector = null,
-        bool $selectorGiven = false,
+    /**
+     * Copies the attribute with the four fields the withers replace. Every value is passed
+     * explicitly, so `null` always means `null` and never "leave this one alone" - clearing a field
+     * has to work, or `withGroup(null)` would be unable to move an attribute out of its group.
+     */
+    private function copy(
+        AttributeAnnotationsDto $annotations,
+        ?AttributeValidatorsDto $validators,
+        ?string $group,
+        ?AttributeSelectorDto $selector,
     ): self {
         return new self(
             name: $this->name,
             displayName: $this->displayName,
             permissions: $this->permissions,
             multivalued: $this->multivalued,
-            annotations: $annotations ?? $this->annotations,
+            annotations: $annotations,
             required: $this->required,
-            validators: $validators ?? $this->validators,
-            group: $groupGiven ? $group : $this->group,
-            selector: $selectorGiven ? $selector : $this->selector,
+            validators: $validators,
+            group: $group,
+            selector: $selector,
             extra: $this->extra,
         );
     }
@@ -489,21 +495,16 @@ final readonly class AttributeDto
         return $updated->withPreservedUnknownFieldsFrom(selector: $current);
     }
 
+    /**
+     * `null` means the caller does not manage validators, so the realm's are kept. A collection,
+     * even an empty one, is the complete set the caller wants - otherwise withoutValidator() could
+     * not remove anything, because the removed type would be restored from the realm's copy.
+     */
     private static function mergeValidators(
         ?AttributeValidatorsDto $current,
         ?AttributeValidatorsDto $updated,
     ): ?AttributeValidatorsDto {
-        if ($current === null) {
-            return $updated;
-        }
-
-        if ($updated === null) {
-            return $current;
-        }
-
-        return AttributeValidatorsDto::fromKeycloakArray(
-            array_replace($current->toKeycloakArray(), $updated->toKeycloakArray()),
-        );
+        return $updated ?? $current;
     }
 
     private static function mergeRequired(

@@ -407,6 +407,26 @@ Example shape of `required`:
 
 ## Design Guarantees
 
+### What an update replaces, and what it keeps
+
+Realm user-profile configuration is a document API: an update reads the whole document, changes the
+addressed element and writes everything back. That makes "what did the caller actually ask to
+change?" a real question, answered the same way for every field of an attribute:
+
+| In the attribute you pass | Effect on the realm's value |
+|---|---|
+| a value (including an empty collection) | replaces it - this is how a validator or a scope restriction is removed |
+| `null` for `validators`, `required` or `selector` | kept, the caller is not managing that field |
+| fields outside the model | kept, through `extra` on the attribute and inside `required`/`selector` |
+
+So the two cases that look alike are deliberately different: `withValidators(null)` says "I do not
+manage validators" and keeps the realm's, while `withValidators(new AttributeValidatorsDto())` says
+"there are none" and clears them. `withoutValidator()` produces the second kind, so a removal
+reaches Keycloak instead of being restored from the copy that was read first.
+
+Annotations, permissions, display name, multivalued and group are always taken from the attribute
+you pass; read the attribute first and change it with the withers if you only mean to touch one.
+
 ### Lossless user-profile updates
 
 Realm user-profile configuration behaves like a document API. The library reads the full configuration document, mutates the managed attribute, and writes the document back while preserving unknown fields. This is important because real Keycloak realms may already contain fields that the library does not model explicitly.

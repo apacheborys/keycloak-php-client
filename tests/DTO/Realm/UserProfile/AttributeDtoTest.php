@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Apacheborys\KeycloakPhpClient\Tests\DTO\Realm\UserProfile;
 
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\AttributeAnnotation;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\InputType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeSelectorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
+use Assert\AssertionFailedException;
 use Assert\InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -363,5 +366,118 @@ final class AttributeDtoTest extends TestCase
         self::assertSame('company', $dto->getGroup());
         self::assertSame(['profile'], $dto->getSelector()?->getScopes());
         self::assertSame(['length' => ['min' => 3]], $dto->getValidations());
+    }
+
+    /**
+     * Every wither replaces exactly the field it names, and `null` clears rather than being read as
+     * "leave this one alone" - a sentinel that silently turned withValidators(null) into a no-op.
+     */
+    public function testWithersClearTheFieldTheyAreGivenNullFor(): void
+    {
+        $dto = new AttributeDto(
+            name: 'external-user-id',
+            annotations: ['inputType' => 'text'],
+            validators: new AttributeValidatorsDto([new LengthValidatorDto(min: 3)]),
+            group: 'company',
+            selector: new AttributeSelectorDto(scopes: ['profile']),
+        );
+
+        self::assertSame([], $dto->withValidators(null)->getValidations());
+        self::assertNull($dto->withGroup(null)->getGroup());
+        self::assertNull($dto->withSelector(null)->getSelector());
+
+        // ... and leaves the other three alone while doing it.
+        $withoutValidators = $dto->withValidators(null);
+        self::assertSame('company', $withoutValidators->getGroup());
+        self::assertSame(['profile'], $withoutValidators->getSelector()?->getScopes());
+        self::assertSame(['inputType' => 'text'], $withoutValidators->getAnnotations()->toKeycloakArray());
+    }
+
+    public function testAnnotationWithersReplaceOnlyTheAnnotations(): void
+    {
+        $dto = new AttributeDto(
+            name: 'external-user-id',
+            annotations: ['inputType' => 'select', 'acme' => 'kept'],
+            validators: new AttributeValidatorsDto([new LengthValidatorDto(min: 3)]),
+            group: 'company',
+        );
+
+        $changed = $dto
+            ->withAnnotation(AttributeAnnotation::INPUT_TYPE_ROWS, 4)
+            ->withoutAnnotation(AttributeAnnotation::INPUT_TYPE);
+
+        self::assertSame(['acme' => 'kept', 'inputTypeRows' => 4], $changed->getAnnotations()->toKeycloakArray());
+        self::assertSame('company', $changed->getGroup());
+        self::assertSame(['length' => ['min' => 3]], $changed->getValidations());
+    }
+
+    public function testAnnotationsDeclaredAsAnArrayAreValidated(): void
+    {
+        $this->expectException(AssertionFailedException::class);
+
+        new AttributeDto(name: 'external-user-id', annotations: ['inputType' => 'selectt']);
+    }
+
+    public function testAnnotationsHydratedFromKeycloakAreNotValidated(): void
+    {
+        $dto = AttributeDto::fromArray([
+            'name' => 'external-user-id',
+            'annotations' => ['inputType' => 'html5-week'],
+        ]);
+
+        self::assertSame('html5-week', $dto->getAnnotations()->getInputTypeValue());
+        self::assertNull($dto->getAnnotations()->getInputType());
+        self::assertSame(['inputType' => 'html5-week'], $dto->toArray()['annotations']);
+    }
+
+    /**
+     * Removing a validator has to survive the read-modify-write merge, or withoutValidator() is a
+     * lie: the realm's copy would simply put the removed validator back.
+     */
+    public function testRemovingAValidatorSurvivesTheUpdateMerge(): void
+    {
+        $current = AttributeDto::fromArray([
+            'name' => 'external-user-id',
+            'validations' => ['length' => ['min' => 3], 'email' => []],
+        ]);
+
+        $updated = $current
+            ->withoutValidator(AttributeValidatorType::LENGTH)
+            ->withPreservedUnknownFieldsFrom($current);
+
+        self::assertSame(['email' => []], $updated->getValidations());
+    }
+
+    public function testClearingEveryValidatorSurvivesTheUpdateMerge(): void
+    {
+        $current = AttributeDto::fromArray([
+            'name' => 'external-user-id',
+            'validations' => ['length' => ['min' => 3]],
+        ]);
+
+        $cleared = $current->withValidators(new AttributeValidatorsDto())->withPreservedUnknownFieldsFrom($current);
+
+        self::assertSame([], $cleared->getValidations());
+    }
+
+    /**
+     * An attribute built without validators does not state anything about them, so the realm keeps
+     * the ones it has.
+     */
+    public function testValidatorsOfTheRealmAreKeptWhenTheCallerDoesNotManageThem(): void
+    {
+        $current = AttributeDto::fromArray([
+            'name' => 'external-user-id',
+            'validations' => ['length' => ['min' => 3], 'custom-validator' => ['flag' => true]],
+        ]);
+
+        $updated = new AttributeDto(name: 'external-user-id', displayName: 'Renamed')
+            ->withPreservedUnknownFieldsFrom($current);
+
+        self::assertSame(
+            ['length' => ['min' => 3], 'custom-validator' => ['flag' => true]],
+            $updated->getValidations(),
+        );
+        self::assertSame('Renamed', $updated->getDisplayName());
     }
 }
