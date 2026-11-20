@@ -33,12 +33,6 @@ final readonly class LocalDateValidatorDto implements AttributeValidatorInterfac
     }
 
     #[\Override]
-    public function getType(): string
-    {
-        return AttributeValidatorType::LOCAL_DATE->value;
-    }
-
-    #[\Override]
     public function getKnownType(): AttributeValidatorType
     {
         return AttributeValidatorType::LOCAL_DATE;
@@ -51,18 +45,6 @@ final readonly class LocalDateValidatorDto implements AttributeValidatorInterfac
     public function getConfig(): array
     {
         return self::encodeConfig([], $this->extra);
-    }
-
-    /**
-     * @return array{type: string, config: array<string, mixed>}
-     */
-    #[\Override]
-    public function toArray(): array
-    {
-        return [
-            'type' => $this->getType(),
-            'config' => $this->getConfig(),
-        ];
     }
 
     /**

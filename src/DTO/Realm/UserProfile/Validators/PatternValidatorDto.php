@@ -54,12 +54,6 @@ final readonly class PatternValidatorDto implements AttributeValidatorInterface
     }
 
     #[\Override]
-    public function getType(): string
-    {
-        return AttributeValidatorType::PATTERN->value;
-    }
-
-    #[\Override]
     public function getKnownType(): AttributeValidatorType
     {
         return AttributeValidatorType::PATTERN;
@@ -78,18 +72,6 @@ final readonly class PatternValidatorDto implements AttributeValidatorInterface
             ],
             $this->extra,
         );
-    }
-
-    /**
-     * @return array{type: string, config: array<string, mixed>}
-     */
-    #[\Override]
-    public function toArray(): array
-    {
-        return [
-            'type' => $this->getType(),
-            'config' => $this->getConfig(),
-        ];
     }
 
     /**

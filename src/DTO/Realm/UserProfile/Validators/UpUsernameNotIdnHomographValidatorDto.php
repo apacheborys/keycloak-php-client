@@ -41,12 +41,6 @@ final readonly class UpUsernameNotIdnHomographValidatorDto implements AttributeV
     }
 
     #[\Override]
-    public function getType(): string
-    {
-        return AttributeValidatorType::UP_USERNAME_NOT_IDN_HOMOGRAPH->value;
-    }
-
-    #[\Override]
     public function getKnownType(): AttributeValidatorType
     {
         return AttributeValidatorType::UP_USERNAME_NOT_IDN_HOMOGRAPH;
@@ -64,18 +58,6 @@ final readonly class UpUsernameNotIdnHomographValidatorDto implements AttributeV
             ],
             $this->extra,
         );
-    }
-
-    /**
-     * @return array{type: string, config: array<string, mixed>}
-     */
-    #[\Override]
-    public function toArray(): array
-    {
-        return [
-            'type' => $this->getType(),
-            'config' => $this->getConfig(),
-        ];
     }
 
     /**

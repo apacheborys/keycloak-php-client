@@ -18,6 +18,34 @@ use Assert\Assert;
 trait NormalizesValidatorConfig
 {
     /**
+     * A typed validator always knows its own type; the untyped fallback does not use this trait.
+     */
+    abstract public function getKnownType(): AttributeValidatorType;
+
+    /**
+     * @return array<string, mixed>
+     */
+    abstract public function getConfig(): array;
+
+    #[\Override]
+    public function getType(): string
+    {
+        return $this->getKnownType()->value;
+    }
+
+    /**
+     * @return array{type: string, config: array<string, mixed>}
+     */
+    #[\Override]
+    public function toArray(): array
+    {
+        return [
+            'type' => $this->getType(),
+            'config' => $this->getConfig(),
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $config
      */
     private static function readIntegerish(array $config, string $key): int|string|null

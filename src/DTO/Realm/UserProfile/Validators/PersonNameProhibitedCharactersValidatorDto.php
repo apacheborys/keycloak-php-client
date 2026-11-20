@@ -41,12 +41,6 @@ final readonly class PersonNameProhibitedCharactersValidatorDto implements Attri
     }
 
     #[\Override]
-    public function getType(): string
-    {
-        return AttributeValidatorType::PERSON_NAME_PROHIBITED_CHARACTERS->value;
-    }
-
-    #[\Override]
     public function getKnownType(): AttributeValidatorType
     {
         return AttributeValidatorType::PERSON_NAME_PROHIBITED_CHARACTERS;
@@ -64,18 +58,6 @@ final readonly class PersonNameProhibitedCharactersValidatorDto implements Attri
             ],
             $this->extra,
         );
-    }
-
-    /**
-     * @return array{type: string, config: array<string, mixed>}
-     */
-    #[\Override]
-    public function toArray(): array
-    {
-        return [
-            'type' => $this->getType(),
-            'config' => $this->getConfig(),
-        ];
     }
 
     /**

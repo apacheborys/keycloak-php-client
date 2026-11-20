@@ -51,12 +51,6 @@ final readonly class MultivaluedValidatorDto implements AttributeValidatorInterf
     }
 
     #[\Override]
-    public function getType(): string
-    {
-        return AttributeValidatorType::MULTIVALUED->value;
-    }
-
-    #[\Override]
     public function getKnownType(): AttributeValidatorType
     {
         return AttributeValidatorType::MULTIVALUED;
@@ -75,18 +69,6 @@ final readonly class MultivaluedValidatorDto implements AttributeValidatorInterf
             ],
             $this->extra,
         );
-    }
-
-    /**
-     * @return array{type: string, config: array<string, mixed>}
-     */
-    #[\Override]
-    public function toArray(): array
-    {
-        return [
-            'type' => $this->getType(),
-            'config' => $this->getConfig(),
-        ];
     }
 
     /**

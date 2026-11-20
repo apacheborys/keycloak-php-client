@@ -58,12 +58,6 @@ final readonly class UriValidatorDto implements AttributeValidatorInterface
     }
 
     #[\Override]
-    public function getType(): string
-    {
-        return AttributeValidatorType::URI->value;
-    }
-
-    #[\Override]
     public function getKnownType(): AttributeValidatorType
     {
         return AttributeValidatorType::URI;
@@ -83,18 +77,6 @@ final readonly class UriValidatorDto implements AttributeValidatorInterface
             ],
             $this->extra,
         );
-    }
-
-    /**
-     * @return array{type: string, config: array<string, mixed>}
-     */
-    #[\Override]
-    public function toArray(): array
-    {
-        return [
-            'type' => $this->getType(),
-            'config' => $this->getConfig(),
-        ];
     }
 
     /**

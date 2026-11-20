@@ -42,12 +42,6 @@ final readonly class EmailValidatorDto implements AttributeValidatorInterface
     }
 
     #[\Override]
-    public function getType(): string
-    {
-        return AttributeValidatorType::EMAIL->value;
-    }
-
-    #[\Override]
     public function getKnownType(): AttributeValidatorType
     {
         return AttributeValidatorType::EMAIL;
@@ -65,18 +59,6 @@ final readonly class EmailValidatorDto implements AttributeValidatorInterface
             ],
             $this->extra,
         );
-    }
-
-    /**
-     * @return array{type: string, config: array<string, mixed>}
-     */
-    #[\Override]
-    public function toArray(): array
-    {
-        return [
-            'type' => $this->getType(),
-            'config' => $this->getConfig(),
-        ];
     }
 
     /**

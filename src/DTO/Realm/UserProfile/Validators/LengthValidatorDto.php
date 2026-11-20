@@ -57,12 +57,6 @@ final readonly class LengthValidatorDto implements AttributeValidatorInterface
     }
 
     #[\Override]
-    public function getType(): string
-    {
-        return AttributeValidatorType::LENGTH->value;
-    }
-
-    #[\Override]
     public function getKnownType(): AttributeValidatorType
     {
         return AttributeValidatorType::LENGTH;
@@ -82,18 +76,6 @@ final readonly class LengthValidatorDto implements AttributeValidatorInterface
             ],
             $this->extra,
         );
-    }
-
-    /**
-     * @return array{type: string, config: array<string, mixed>}
-     */
-    #[\Override]
-    public function toArray(): array
-    {
-        return [
-            'type' => $this->getType(),
-            'config' => $this->getConfig(),
-        ];
     }
 
     /**
