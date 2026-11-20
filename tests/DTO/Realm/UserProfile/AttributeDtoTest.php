@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Apacheborys\KeycloakPhpClient\Tests\DTO\Realm\UserProfile;
 
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\InputType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeSelectorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
@@ -59,9 +60,9 @@ final class AttributeDtoTest extends TestCase
         self::assertFalse($dto->isMultivalued());
         self::assertTrue($dto->isRequired());
         self::assertSame(['admin'], $dto->getRequired()?->getRoles());
-        self::assertSame('text', $dto->getAnnotations()['inputType'] ?? null);
-        self::assertSame(['section' => 'metadata'], $dto->getAnnotations()['ui'] ?? null);
-        self::assertTrue((bool) ($dto->getAnnotations()['required'] ?? false));
+        self::assertSame(InputType::TEXT, $dto->getAnnotations()->getInputType());
+        self::assertSame(['section' => 'metadata'], $dto->getAnnotations()->get('ui'));
+        self::assertTrue((bool) $dto->getAnnotations()->get('required'));
         self::assertTrue($dto->hasValidator(AttributeValidatorType::LENGTH));
         self::assertSame(
             [
@@ -248,7 +249,7 @@ final class AttributeDtoTest extends TestCase
         );
         self::assertSame('External user id', $dto->getDisplayName());
         self::assertTrue($dto->isMultivalued());
-        self::assertSame(['inputType' => 'text'], $dto->getAnnotations());
+        self::assertSame(['inputType' => 'text'], $dto->getAnnotations()->toKeycloakArray());
         self::assertSame(['admin'], $dto->getRequired()?->getRoles());
         self::assertSame(['view' => ['admin'], 'edit' => ['admin']], $dto->getPermissions());
         self::assertSame('user-metadata', $dto->getGroup());

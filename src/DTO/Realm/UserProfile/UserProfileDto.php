@@ -304,7 +304,7 @@ final readonly class UserProfileDto
                 $validations[$validatorType] = self::objectIfEmpty($config);
             }
             $item['validations'] = self::objectIfEmpty($validations);
-            $item['annotations'] = self::objectIfEmpty($attribute->getAnnotations());
+            $item['annotations'] = self::objectIfEmpty($attribute->getAnnotations()->toKeycloakArray());
 
             if (isset($item['required']) && $item['required'] === []) {
                 $item['required'] = new \stdClass();

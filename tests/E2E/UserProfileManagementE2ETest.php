@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\E2E;
 
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\AttributeAnnotation;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\AttributeAnnotationsDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\InputType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeSelectorDto;
@@ -21,6 +24,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDt
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakException;
+use Assert\AssertionFailedException;
 use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ETestCase;
 use PHPUnit\Framework\Attributes\Depends;
@@ -134,10 +138,15 @@ final class UserProfileManagementE2ETest extends E2ETestCase
                     permissions: ['view' => ['admin', 'user'], 'edit' => ['admin']],
                     multivalued: false,
                     annotations: [
-                        'inputType' => 'select',
+                        AttributeAnnotation::INPUT_TYPE->value => InputType::SELECT->value,
                         // Annotation values are not only strings: Keycloak stores objects too.
-                        'inputOptionLabels' => ['alpha' => 'Alpha', 'beta' => 'Beta'],
-                        'inputHelperTextBefore' => 'Pick one',
+                        AttributeAnnotation::INPUT_OPTION_LABELS->value => ['alpha' => 'Alpha', 'beta' => 'Beta'],
+                        AttributeAnnotation::INPUT_HELPER_TEXT_BEFORE->value => 'Pick one',
+                        AttributeAnnotation::INPUT_HELPER_TEXT_AFTER->value => 'Only alpha or beta',
+                        AttributeAnnotation::INPUT_TYPE_PLACEHOLDER->value => 'Choose a value',
+                        AttributeAnnotation::INPUT_TYPE_SIZE->value => 2,
+                        // Keycloak does not police annotation keys, and neither does the library.
+                        'acme-custom-annotation' => 'kept',
                     ],
                     required: new AttributeRequiredDto(roles: ['admin'], scopes: [self::SCOPE]),
                     validators: new AttributeValidatorsDto([
@@ -174,12 +183,18 @@ final class UserProfileManagementE2ETest extends E2ETestCase
         self::assertSame([self::SCOPE], $attribute->getRequired()?->getScopes());
         self::assertFalse($attribute->getRequired()?->isAlways());
 
-        // Annotations, including a non-string value.
-        self::assertSame('select', $attribute->getAnnotations()['inputType'] ?? null);
-        self::assertSame(
-            ['alpha' => 'Alpha', 'beta' => 'Beta'],
-            $attribute->getAnnotations()['inputOptionLabels'] ?? null,
-        );
+        // Annotations: typed reads of what Keycloak stored, including a non-string value.
+        $annotations = $attribute->getAnnotations();
+        self::assertSame(InputType::SELECT, $annotations->getInputType());
+        self::assertTrue($annotations->getInputType()?->hasOptions());
+        self::assertSame(['alpha' => 'Alpha', 'beta' => 'Beta'], $annotations->getOptionLabels());
+        self::assertSame('Pick one', $annotations->getHelperTextBefore());
+        self::assertSame('Only alpha or beta', $annotations->getHelperTextAfter());
+        self::assertSame('Choose a value', $annotations->getPlaceholder());
+        self::assertSame(2, $annotations->getSize());
+        self::assertSame(['acme-custom-annotation' => 'kept'], $annotations->getExtra());
+        self::assertFalse($annotations->has(AttributeAnnotation::INPUT_TYPE_PATTERN));
+        self::assertNull($annotations->getPattern());
 
         // Validators.
         $options = $attribute->getValidator(AttributeValidatorType::OPTIONS);
@@ -208,7 +223,103 @@ final class UserProfileManagementE2ETest extends E2ETestCase
         self::assertSame('E2E profile attribute', $attribute->getDisplayName());
         self::assertSame(['admin'], $attribute->getRequired()?->getRoles());
         self::assertTrue($attribute->hasValidator(AttributeValidatorType::OPTIONS));
-        self::assertSame('select', $attribute->getAnnotations()['inputType'] ?? null);
+        self::assertSame(InputType::SELECT, $attribute->getAnnotations()->getInputType());
+        self::assertSame(['alpha' => 'Alpha', 'beta' => 'Beta'], $attribute->getAnnotations()->getOptionLabels());
+    }
+
+    /**
+     * Annotations are edited one row at a time in the console, and their values are not all strings.
+     * Keycloak must give back exactly what was written, including the representation.
+     */
+    #[Depends('testAttributeIsCreatedWithEveryFieldTheConsoleOffers')]
+    public function testAnnotationsAreChangedIndividuallyAndKeptVerbatim(): void
+    {
+        self::$client->updateUserProfileAttribute(
+            new UpdateUserProfileAttributeDto(
+                realm: self::$config->realm,
+                attribute: self::requireAttribute()
+                    ->withAnnotation(AttributeAnnotation::INPUT_HELPER_TEXT_BEFORE, 'Pick exactly one')
+                    ->withAnnotation(AttributeAnnotation::INPUT_OPTION_LABELS_I18N_PREFIX, 'profile.option')
+                    ->withoutAnnotation(AttributeAnnotation::INPUT_TYPE_PLACEHOLDER),
+            ),
+        );
+
+        $annotations = self::requireAttribute()->getAnnotations();
+
+        self::assertSame('Pick exactly one', $annotations->getHelperTextBefore());
+        self::assertSame('profile.option', $annotations->getOptionLabelsI18nPrefix());
+        self::assertFalse($annotations->has(AttributeAnnotation::INPUT_TYPE_PLACEHOLDER));
+        self::assertNull($annotations->getPlaceholder());
+
+        // Everything not addressed is still there, with the value that was written.
+        self::assertSame(InputType::SELECT, $annotations->getInputType());
+        self::assertSame('Only alpha or beta', $annotations->getHelperTextAfter());
+        self::assertSame(['alpha' => 'Alpha', 'beta' => 'Beta'], $annotations->getOptionLabels());
+        self::assertSame(['acme-custom-annotation' => 'kept'], $annotations->getExtra());
+        self::assertSame(2, $annotations->getSize());
+        self::assertSame(2, $annotations->toKeycloakArray()[AttributeAnnotation::INPUT_TYPE_SIZE->value]);
+    }
+
+    /**
+     * Numeric annotations written as strings - which is what the Admin Console sends - must come
+     * back as strings, and still read as numbers.
+     */
+    #[Depends('testAnnotationsAreChangedIndividuallyAndKeptVerbatim')]
+    public function testAnnotationWrittenAsAStringIsNotRewrittenAsANumber(): void
+    {
+        self::$client->updateUserProfileAttribute(
+            new UpdateUserProfileAttributeDto(
+                realm: self::$config->realm,
+                attribute: self::requireAttribute()->withAnnotation(AttributeAnnotation::INPUT_TYPE_SIZE, '3'),
+            ),
+        );
+
+        $annotations = self::requireAttribute()->getAnnotations();
+
+        self::assertSame('3', $annotations->toKeycloakArray()[AttributeAnnotation::INPUT_TYPE_SIZE->value]);
+        self::assertSame(3, $annotations->getSize());
+    }
+
+    /**
+     * An input type Keycloak would silently ignore is refused in the application; a value this
+     * library does not model yet can still be written through the lenient entry point.
+     */
+    #[Depends('testAnnotationWrittenAsAStringIsNotRewrittenAsANumber')]
+    public function testAnUnknownInputTypeIsRefusedWhenDeclaredAndAcceptedWhenForced(): void
+    {
+        $attribute = self::requireAttribute();
+
+        try {
+            $attribute->withAnnotation(AttributeAnnotation::INPUT_TYPE, 'selectt');
+            self::fail('A misspelled input type was accepted.');
+        } catch (AssertionFailedException $exception) {
+            self::assertStringContainsString('inputType', $exception->getMessage());
+        }
+
+        self::$client->updateUserProfileAttribute(
+            new UpdateUserProfileAttributeDto(
+                realm: self::$config->realm,
+                attribute: $attribute->withAnnotations(
+                    AttributeAnnotationsDto::fromKeycloakArray(
+                        array_replace($attribute->getAnnotations()->toKeycloakArray(), ['inputType' => 'html5-week']),
+                    ),
+                ),
+            ),
+        );
+
+        $annotations = self::requireAttribute()->getAnnotations();
+        self::assertSame('html5-week', $annotations->getInputTypeValue());
+        self::assertNull($annotations->getInputType(), 'An unmodelled input type must not be guessed.');
+
+        // Put the attribute back into a state the rest of the class expects.
+        self::$client->updateUserProfileAttribute(
+            new UpdateUserProfileAttributeDto(
+                realm: self::$config->realm,
+                attribute: self::requireAttribute()
+                    ->withAnnotation(AttributeAnnotation::INPUT_TYPE, InputType::SELECT),
+            ),
+        );
+        self::assertSame(InputType::SELECT, self::requireAttribute()->getAnnotations()->getInputType());
     }
 
     #[Depends('testAttributeGroupIsCreated')]

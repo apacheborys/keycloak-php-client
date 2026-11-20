@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile;
 
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\AttributeAnnotation;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\AttributeAnnotationsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorInterface;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
@@ -11,9 +13,13 @@ use Assert\Assert;
 
 final readonly class AttributeDto
 {
+    private AttributeAnnotationsDto $annotations;
+
     /**
      * @param array{view: list<string>, edit: list<string>} $permissions
-     * @param array<string, mixed> $annotations
+     * @param AttributeAnnotationsDto|array<string, mixed> $annotations an array
+     *        is read as a declaration and validated; pass an AttributeAnnotationsDto built with
+     *        fromKeycloakArray() to carry values this library does not model
      * @param array<string, mixed> $extra
      */
     public function __construct(
@@ -21,7 +27,7 @@ final readonly class AttributeDto
         private ?string $displayName = null,
         private array $permissions = ['view' => [], 'edit' => []],
         private bool $multivalued = false,
-        private array $annotations = [],
+        AttributeAnnotationsDto|array $annotations = [],
         private ?AttributeRequiredDto $required = null,
         private ?AttributeValidatorsDto $validators = null,
         private ?string $group = null,
@@ -52,10 +58,9 @@ final readonly class AttributeDto
             Assert::that($permission)->string()->notBlank();
         }
 
-        foreach ($this->annotations as $key => $value) {
-            Assert::that($key)->string()->notBlank();
-            $_ = $value;
-        }
+        $this->annotations = $annotations instanceof AttributeAnnotationsDto
+            ? $annotations
+            : AttributeAnnotationsDto::of($annotations);
 
         foreach ($this->extra as $key => $value) {
             Assert::that($key)->string()->notBlank();
@@ -86,12 +91,30 @@ final readonly class AttributeDto
         return $this->multivalued;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function getAnnotations(): array
+    public function getAnnotations(): AttributeAnnotationsDto
     {
         return $this->annotations;
+    }
+
+    /**
+     * Sets one annotation, replacing an existing value of the same key.
+     */
+    public function withAnnotation(AttributeAnnotation|string $annotation, mixed $value): self
+    {
+        return $this->with(annotations: $this->annotations->with($annotation, $value));
+    }
+
+    /**
+     * Removes one annotation; removing an absent key is a no-op.
+     */
+    public function withoutAnnotation(AttributeAnnotation|string $annotation): self
+    {
+        return $this->with(annotations: $this->annotations->without($annotation));
+    }
+
+    public function withAnnotations(AttributeAnnotationsDto $annotations): self
+    {
+        return $this->with(annotations: $annotations);
     }
 
     public function getValidators(): ?AttributeValidatorsDto
@@ -205,6 +228,7 @@ final readonly class AttributeDto
     }
 
     private function with(
+        ?AttributeAnnotationsDto $annotations = null,
         ?AttributeValidatorsDto $validators = null,
         ?string $group = null,
         bool $groupGiven = false,
@@ -216,7 +240,7 @@ final readonly class AttributeDto
             displayName: $this->displayName,
             permissions: $this->permissions,
             multivalued: $this->multivalued,
-            annotations: $this->annotations,
+            annotations: $annotations ?? $this->annotations,
             required: $this->required,
             validators: $validators ?? $this->validators,
             group: $groupGiven ? $group : $this->group,
@@ -235,7 +259,7 @@ final readonly class AttributeDto
         $data['validations'] = $this->getValidations();
         $data['permissions'] = $this->permissions;
         $data['multivalued'] = $this->multivalued;
-        $data['annotations'] = $this->annotations;
+        $data['annotations'] = $this->annotations->toKeycloakArray();
         if ($this->required !== null) {
             $data['required'] = $this->required->toArray();
         } else {
@@ -304,7 +328,9 @@ final readonly class AttributeDto
 
         $validations = self::normalizeValidations(data: $data['validations'] ?? []);
         $permissions = self::normalizePermissions(data: $data['permissions'] ?? ['view' => [], 'edit' => []]);
-        $annotations = self::normalizeAnnotations(data: $data['annotations'] ?? []);
+        $annotations = AttributeAnnotationsDto::fromKeycloakArray(
+            annotations: self::normalizeAnnotations(data: $data['annotations'] ?? []),
+        );
         $required = self::normalizeRequired(data: $data);
 
         return new self(

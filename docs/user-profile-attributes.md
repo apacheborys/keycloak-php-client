@@ -83,11 +83,60 @@ $client->deleteUserProfileGroup(new DeleteUserProfileGroupDto(realm: $realm, gro
 
 ### Annotations
 
-Annotations drive how Keycloak renders the attribute on login, registration and account forms
-(`inputType`, `inputHelperTextBefore`, `inputOptionLabels`, ...). They are a free-form map and, unlike
-validator configuration, their values are not always strings - `inputOptionLabels`, for example, is an
-object. `AttributeDto` therefore keeps them as `array<string, mixed>` and round-trips them unchanged;
-there is no typed layer over annotation keys yet.
+Annotations drive how Keycloak renders the attribute on the login, registration and account forms.
+`AttributeAnnotationsDto` models them with the same lenient-read / strict-write split as the
+validators, and `AttributeAnnotation` lists the keys Keycloak documents:
+
+| Annotation | Meaning | Typed read |
+|---|---|---|
+| `inputType` | form control, see `InputType` | `getInputType()` / `getInputTypeValue()` |
+| `inputTypePlaceholder` | placeholder of an empty field | `getPlaceholder()` |
+| `inputHelperTextBefore` / `inputHelperTextAfter` | help text above / below the field | `getHelperTextBefore()` / `getHelperTextAfter()` |
+| `inputOptionLabels` | option labels, keyed by option value | `getOptionLabels()` |
+| `inputOptionLabelsI18nPrefix` | i18n prefix for those labels | `getOptionLabelsI18nPrefix()` |
+| `inputTypeSize` | visible size of a select | `getSize()` |
+| `inputTypeCols` / `inputTypeRows` | textarea geometry | `getCols()` / `getRows()` |
+| `inputTypeMaxlength` / `inputTypeMinlength` | accepted number of characters | `getMaxLength()` / `getMinLength()` |
+| `inputTypeMax` / `inputTypeMin` | bounds of a number, range or date control | `getMax()` / `getMin()` |
+| `inputTypeStep` | granularity of a number or range | `getStep()` |
+| `inputTypePattern` | HTML5 `pattern` attribute | `getPattern()` |
+| `kcNumberFormat` / `kcNumberUnFormat` | number display format and what is stripped before storing | `getNumberFormat()` / `getNumberUnFormat()` |
+
+Declaring is strict, so a misspelled input type fails in the application instead of being ignored by
+Keycloak at render time:
+
+```php
+$attribute = $attribute
+    ->withAnnotation(AttributeAnnotation::INPUT_TYPE, InputType::SELECT)
+    ->withAnnotation(AttributeAnnotation::INPUT_OPTION_LABELS, ['alpha' => 'Alpha', 'beta' => 'Beta'])
+    ->withoutAnnotation(AttributeAnnotation::INPUT_TYPE_PLACEHOLDER);
+```
+
+Reading is lenient: `AttributeAnnotationsDto::fromKeycloakArray()` keeps whatever the realm holds,
+and a value the typed rules would refuse simply reads as absent (`getInputType()` returns `null`
+while `getInputTypeValue()` still shows the raw string).
+
+Two things follow from Keycloak's own behaviour:
+
+- **Annotation values are not all strings.** `inputOptionLabels` is an object, and numeric settings
+  arrive as numbers or as strings depending on who wrote them. Values are stored exactly as given and
+  converted only in the getters, so re-saving a realm never rewrites someone else's representation.
+- **Keycloak accepts any annotation key.** Unknown keys are carried through and readable with
+  `get()` / `getExtra()`, so a key this library does not model is never lost.
+
+`fromKeycloakArray()` is also the way to write a value the library does not model yet - an
+`inputType` from a newer Keycloak, say - without waiting for `InputType` to gain the case:
+
+```php
+$attribute->withAnnotations(
+    AttributeAnnotationsDto::fromKeycloakArray(
+        $attribute->getAnnotations()->toKeycloakArray() + ['inputType' => 'html5-week'],
+    ),
+);
+```
+
+Group annotations (`UserProfileGroupDto`) stay an untyped map: they are not form-rendering hints and
+Keycloak documents no keys for them.
 
 ## Attribute Validators
 
@@ -234,6 +283,10 @@ one. Removing is an explicit operation: `AttributeDto::withoutValidator()` plus
   document is saved.
 - **Only the built-in validators of Keycloak 26 are typed.** Everything else round-trips through the
   untyped `AttributeValidatorDto`.
+- **The annotation keys and input types are a hand-maintained list.** Keycloak publishes validator
+  schemas through `/admin/serverinfo`, but nothing equivalent for annotations, so `AttributeAnnotation`
+  and `InputType` follow the documented set of Keycloak 26 and have to be extended by hand. Until
+  then, `AttributeAnnotationsDto::fromKeycloakArray()` writes a value the enums do not list.
 
 ## What The Service Manages
 
