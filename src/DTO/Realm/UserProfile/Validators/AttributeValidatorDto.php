@@ -2,17 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\Validators;
+namespace Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators;
 
 use Assert\Assert;
 
+/**
+ * Generic, untyped validator.
+ *
+ * This is the fallback representation used by {@see AttributeValidatorFactory} for validator types
+ * this library does not model as a dedicated DTO yet, and for configurations whose shape does not
+ * match the typed DTO. It carries the configuration verbatim, so unknown validators always survive
+ * a read-modify-write cycle on the user-profile document.
+ *
+ * Prefer a typed DTO (for example {@see LengthValidatorDto}) when declaring validators yourself.
+ */
 final readonly class AttributeValidatorDto implements AttributeValidatorInterface
 {
     private string $type;
 
     /**
      * @param array<string, mixed> $config
-     * @param AttributeValidatorType|string $type
      */
     public function __construct(
         AttributeValidatorType|string $type,
@@ -32,6 +41,7 @@ final readonly class AttributeValidatorDto implements AttributeValidatorInterfac
         return $this->type;
     }
 
+    #[\Override]
     public function getKnownType(): ?AttributeValidatorType
     {
         return AttributeValidatorType::tryFrom($this->type);

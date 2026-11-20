@@ -37,8 +37,9 @@ passed to the library under test, so a green run also proves that the documented
 
 1. **Pick a realm** that is not used by real users or live applications. A dedicated realm is strongly recommended.
    During a run the tests create and remove users, realm roles and client scopes (all named `e2e-<random>-...`), and
-   they **temporarily** add a *required* user-profile attribute plus a protocol mapper in the realm's `profile` client
-   scope. While that attribute exists, other users of the realm may be asked to complete their profile on login.
+   they **temporarily** add *required* user-profile attributes (one of them with validators) plus a protocol mapper in
+   the realm's `profile` client scope. While those attributes exist, other users of the realm may be asked to complete
+   their profile on login.
    Do not use `master` or any realm shared with running services.
 2. **Create the API client** in that realm by following
    [Keycloak API Client Setup](keycloak-api-client-setup.md) (Admin Console or Admin REST API), with:
@@ -168,6 +169,7 @@ jq -r '.problems[]' build/e2e/report.json
 | `ConnectivityE2ETest` | Client Credentials token, JWT signature verification (valid and tampered), OIDC discovery, JWKS, realm listing, `401`/`404` mapping to typed exceptions |
 | `UserLifecycleE2ETest` | User management through the service facade: `ensureUserIdentifierAttribute` (idempotent, claim exposed through the realm `profile` scope) -> `createUser` with role sync -> `findUser` by local identifier only -> `searchUsers` -> `loginUser` (roles and identifier claim present in the real access token) -> `verifyJwt` -> `refreshToken` -> wrong password -> `updateUser` (profile change and role replacement) -> `deleteUser`; plus importing a user with a **bcrypt** password hash and logging in with the original password |
 | `ClientScopeE2ETest` | Client scope create/read/update/delete with realm assignment, protocol mapper create/update/delete |
+| `UserProfileValidatorsE2ETest` | User-profile attribute validators: declared validators are written and read back unchanged, Keycloak **enforces** them when a user is saved (invalid value rejected with the declared error message, valid value accepted), a validator configured outside the library survives the next `ensureUserIdentifierAttribute`, declaring a type replaces only that type, a repeated declaration writes nothing, and the realm's own attributes keep their validators |
 
 About the identifier attribute: applications normally use the shared `external-user-id` attribute
 (`LocalKeycloakUserBridgeMapperInterface::DEFAULT_LOCAL_USER_ID_ATTRIBUTE_NAME`) to keep one user identifier across
@@ -194,7 +196,8 @@ Cleanup cannot run if the PHP process is killed (for example `kill -9`, or closi
   Admin Console: realm settings -> **Action** -> **Delete**; or `DELETE /admin/realms/<realm>`. Deleting the realm
   also deletes the client.
 - Mode 1: in your realm, delete users, realm roles and client scopes whose names start with `e2e-`, user-profile
-  attributes named `e2e-...-external-id`, and protocol mappers in the `profile` client scope that map such attributes.
+  attributes named `e2e-...-external-id` and `e2e-...-validated-id`, and protocol mappers in the `profile` client
+  scope that map such attributes.
 
 ## Troubleshooting
 

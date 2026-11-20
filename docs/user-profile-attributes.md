@@ -23,6 +23,7 @@ Some applications need one or more stable identifiers that:
 - `clientScopeName` (default: `profile`)
 - `jwtClaimName` (default: kebab-case to snake_case conversion)
 - `protocolMapperName` (default: `<displayName> attribute`)
+- `validators` (default: `null`, see [Attribute Validators](#attribute-validators))
 
 ## Attribute Model Notes
 
@@ -34,6 +35,152 @@ Supported typed fields:
 - `scopes`
 
 Unknown fields inside `required` are still preserved and round-tripped.
+
+## Attribute Validators
+
+Keycloak stores the validators of an attribute under `validations`, as a JSON object keyed by
+validator type, which is what the **User profile** tab of realm settings edits:
+
+```json
+{
+  "name": "external-user-id",
+  "validations": {
+    "length": {"min": 3, "max": 36},
+    "pattern": {"pattern": "^[a-z0-9-]+$", "error-message": "invalid-external-id"}
+  }
+}
+```
+
+The library models this with one DTO per validator type, all implementing
+`AttributeValidatorInterface` and living in
+`DTO\Realm\UserProfile\Validators`.
+
+### Supported Validators
+
+Each typed DTO exposes exactly the configuration options Keycloak publishes for that validator under
+`componentTypes["org.keycloak.validate.Validator"]` in `/admin/serverinfo`:
+
+| Validator type | DTO | Configuration |
+|---|---|---|
+| `length` | `LengthValidatorDto` | `min`, `max`, `trim-disabled` |
+| `integer` | `IntegerValidatorDto` | `min`, `max` |
+| `double` | `DoubleValidatorDto` | `min`, `max` |
+| `multivalued` | `MultivaluedValidatorDto` | `min`, `max` (number of values) |
+| `email` | `EmailValidatorDto` | `max-local-length` |
+| `pattern` | `PatternValidatorDto` | `pattern` (required), `error-message` |
+| `options` | `OptionsValidatorDto` | `options` (required) |
+| `uri` | `UriValidatorDto` | `allowedSchemes`, `allowFragment`, `requireValidUrl` |
+| `iso-date` | `IsoDateValidatorDto` | - |
+| `local-date` | `LocalDateValidatorDto` | - |
+| `person-name-prohibited-characters` | `PersonNameProhibitedCharactersValidatorDto` | `error-message` |
+| `username-prohibited-characters` | `UsernameProhibitedCharactersValidatorDto` | `error-message` |
+| `up-username-not-idn-homograph` | `UpUsernameNotIdnHomographValidatorDto` | `error-message` |
+
+This is the set of built-in validators of Keycloak 26. Keycloak accepts further validator types from
+custom providers, and may add more; those are not rejected, see [Reading](#reading-lenient).
+
+### Declaring Validators
+
+`AttributeValidatorsDto` holds the validators of one attribute. It has the same semantics as the
+Keycloak document: validators are keyed by type, so an attribute holds **at most one validator per
+type**, `with()` replaces by type and declaring the same type twice is an error.
+
+```php
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\PatternValidatorDto;
+
+$validators = new AttributeValidatorsDto([
+    new LengthValidatorDto(min: 3, max: 36),
+    new PatternValidatorDto(pattern: '^[a-z0-9-]+$', errorMessage: 'invalid-external-id'),
+]);
+```
+
+On an attribute, `withValidator()` / `withoutValidator()` return a new `AttributeDto`:
+
+```php
+$attribute = $attribute
+    ->withValidator(new LengthValidatorDto(min: 3, max: 36))
+    ->withoutValidator(AttributeValidatorType::PATTERN);
+```
+
+Declaring is **strict**: a typed DTO validates its own configuration in the constructor
+(`min` greater than `max`, a blank `pattern`, duplicate `options`, a non-numeric bound, ...), so a
+mistake fails in the application, before any request reaches Keycloak.
+
+### Reading (lenient)
+
+`AttributeValidatorFactory` hydrates what Keycloak returns. Reading a realm must never fail because
+of configuration the library does not expect, so hydration is deliberately forgiving:
+
+```mermaid
+flowchart TD
+    Entry["validations entry: type + config"] --> Known{"Type known to AttributeValidatorType?"}
+    Known -- "No (custom provider, newer Keycloak)" --> Generic["AttributeValidatorDto (untyped, verbatim)"]
+    Known -- "Yes" --> Fits{"Config matches the typed DTO?"}
+    Fits -- "Yes" --> Typed["Typed DTO, e.g. LengthValidatorDto"]
+    Fits -- "No" --> Generic
+```
+
+Either way the configuration is carried verbatim, so writing the profile document back never drops
+or rewrites it. Consumers can therefore always rely on `getType()` / `getConfig()`, and additionally
+use the typed getters after an `instanceof` check:
+
+```php
+$length = $attribute->getValidator(AttributeValidatorType::LENGTH);
+if ($length instanceof LengthValidatorDto) {
+    $max = $length->getMax(); // int|null, also when Keycloak stored the string "255"
+}
+```
+
+Keycloak stores the scalar representation it was given: the Admin Console writes `"min": "3"`, while
+Keycloak's own defaults are `"min": 3`. Typed DTOs keep the original representation in `getConfig()`
+and only convert in the getters, so re-saving a realm never rewrites somebody else's formatting.
+Configuration keys the DTO does not know are preserved too, and are readable through `getExtra()`.
+
+### Validators in `ensureUserIdentifierAttribute`
+
+`EnsureUserIdentifierAttributeDto::$validators` is optional and decides how much of the attribute the
+application owns:
+
+| `validators` | Attribute missing (`createIfMissing=true`) | Attribute exists |
+|---|---|---|
+| `null` (default) | created without validators | never touched; whoever configures the realm owns them |
+| given | created with exactly those validators | declared types are written, all other types are kept |
+
+Reconciliation is a merge by validator type, not a replacement of the whole `validations` object: a
+validator an administrator configured in the Admin Console survives the next
+`ensureUserIdentifierAttribute()` call. When the attribute already carries the declared
+configuration, nothing is written at all, so repeated calls stay read-only.
+
+```mermaid
+flowchart TD
+    Start["ensureUserIdentifierAttribute"] --> Exists{"Attribute exists?"}
+    Exists -- "No" --> Create["Create with declared validators"]
+    Exists -- "Yes" --> Declared{"validators declared?"}
+    Declared -- "No" --> Skip["Leave validators untouched"]
+    Declared -- "Yes" --> Merge["Merge declared over existing, by type"]
+    Merge --> Changed{"Different from what Keycloak has?"}
+    Changed -- "No" --> Skip
+    Changed -- "Yes" --> Update["updateUserProfileAttribute"]
+```
+
+Because the merge keeps undeclared types, this path can add and change validators, but never remove
+one. Removing is an explicit operation: `AttributeDto::withoutValidator()` plus
+`updateUserProfileAttribute()`.
+
+### Known Limitations
+
+- **Configuration is validated structurally, not against the target server.** The typed DTOs check
+  shape and bounds, not whether the Keycloak being talked to supports a given validator or option.
+  A validator option that a particular Keycloak version does not know is sent as-is and silently
+  ignored by the server. Making this version-aware (for example by reading the validator component
+  schema from `/admin/serverinfo`) is deliberately left for a later iteration.
+- **`pattern` is not compiled locally.** Keycloak uses Java `Pattern` syntax, which is not PCRE, so
+  the DTO only requires a non-blank pattern; an uncompilable pattern is rejected by Keycloak when the
+  document is saved.
+- **Only the built-in validators of Keycloak 26 are typed.** Everything else round-trips through the
+  untyped `AttributeValidatorDto`.
 
 ## What The Service Manages
 
@@ -52,8 +199,10 @@ The service does not try to become a generic Keycloak schema editor. It manages 
 2. Read current user profile.
 3. If attribute is missing:
    - throw exception when `createIfMissing=false`;
-   - create attribute when `createIfMissing=true`.
-4. If `exposeInJwt=true`:
+   - create attribute when `createIfMissing=true`, including declared validators.
+4. If the attribute already exists and validators were declared, reconcile them
+   (see [Attribute Validators](#attribute-validators)).
+5. If `exposeInJwt=true`:
    - read client scopes in realm;
    - resolve target scope by name;
    - read protocol mappers from the dedicated client-scope mapper endpoint;
@@ -79,6 +228,10 @@ sequenceDiagram
         KC-->>Realm: updated profile
     else attribute missing and createIfMissing=false
         Service-->>App: LogicException
+    else attribute exists and validators declared
+        Service->>Realm: updateUserProfileAttribute() (only if the merge changes something)
+        Realm->>KC: PUT /admin/realms/{realm}/users/profile
+        KC-->>Realm: updated profile
     end
 
     alt exposeInJwt=true

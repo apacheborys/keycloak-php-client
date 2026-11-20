@@ -204,9 +204,25 @@ Behavior:
 
 - if the user-profile attribute is missing and `createIfMissing=false` -> throws exception;
 - if missing and `createIfMissing=true` -> creates attribute in realm user profile;
-- if `exposeInJwt=true` -> resolves the target client scope and creates or updates protocol mapper in selected client scope.
+- if `exposeInJwt=true` -> resolves the target client scope and creates or updates protocol mapper in selected client scope;
+- if `validators` is given -> declares those validators on the attribute, keeping validators configured in Keycloak for other types.
 
 For auto-created identifier attributes, the default user-profile payload also marks the attribute as required for `admin` and `user`.
+
+Attribute validators (the realm settings **User profile** tab) are modelled as typed DTOs, one per Keycloak validator type:
+
+```php
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\PatternValidatorDto;
+
+$validators = new AttributeValidatorsDto([
+    new LengthValidatorDto(min: 3, max: 36),
+    new PatternValidatorDto(pattern: '^[a-z0-9-]+$', errorMessage: 'invalid-external-id'),
+]);
+```
+
+See [User Profile Attributes](docs/user-profile-attributes.md#attribute-validators) for the supported validators and the read/write semantics.
 
 This workflow is intended for bootstrap or migration-like initialization of application-specific identifier attributes:
 

@@ -11,10 +11,11 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocol
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\AttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\AttributeRequiredDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\AttributePermission;
 use LogicException;
@@ -69,7 +70,14 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
                 context: [
                     'realm' => $realm,
                     'attribute_name' => $dto->getAttributeName(),
+                    'validators' => array_keys($dto->getValidators()?->toKeycloakArray() ?? []),
                 ],
+            );
+        } else {
+            $this->reconcileValidators(
+                realm: $realm,
+                dto: $dto,
+                attribute: $profile->getAttribute(attributeName: $dto->getAttributeName()),
             );
         }
 
@@ -161,6 +169,50 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
             ),
             annotations: [
                 'inputType' => 'text',
+            ],
+            validators: $dto->getValidators(),
+        );
+    }
+
+    /**
+     * Writes the declared validators onto an attribute that already exists.
+     *
+     * Validators configured in Keycloak for types the caller did not declare are left untouched:
+     * the realm, not the application, owns everything the application does not ask for. When the
+     * attribute already carries exactly the declared configuration, nothing is written at all, so
+     * calling ensureUserIdentifierAttribute() repeatedly stays a read-only operation.
+     */
+    private function reconcileValidators(
+        string $realm,
+        EnsureUserIdentifierAttributeDto $dto,
+        ?AttributeDto $attribute,
+    ): void {
+        $declared = $dto->getValidators();
+        if ($declared === null || $attribute === null) {
+            return;
+        }
+
+        $updated = $attribute;
+        foreach ($declared->getValidators() as $validator) {
+            $updated = $updated->withValidator(validator: $validator);
+        }
+
+        if ($updated->getValidations() === $attribute->getValidations()) {
+            return;
+        }
+
+        $this->httpClient->updateUserProfileAttribute(
+            dto: new UpdateUserProfileAttributeDto(
+                realm: $realm,
+                attribute: $updated,
+            ),
+        );
+        $this->debug(
+            message: 'User identifier attribute validators were updated.',
+            context: [
+                'realm' => $realm,
+                'attribute_name' => $dto->getAttributeName(),
+                'validators' => array_keys($updated->getValidations()),
             ],
         );
     }

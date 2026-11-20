@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Apacheborys\KeycloakPhpClient\Tests\DTO\Response\Realm\UserProfile;
+namespace Apacheborys\KeycloakPhpClient\Tests\DTO\Realm\UserProfile;
 
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\AttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\AttributeRequiredDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\Validators\AttributeValidatorType;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
 use Assert\InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -190,5 +191,100 @@ final class AttributeDtoTest extends TestCase
             ],
             $updated->getValidations(),
         );
+    }
+
+    public function testValidatorsAreHydratedIntoTypedDtos(): void
+    {
+        $dto = AttributeDto::fromArray(
+            [
+                'name' => 'external-user-id',
+                'validations' => [
+                    'length' => ['min' => 3, 'max' => 64],
+                    'custom-validator' => ['flag' => true],
+                ],
+            ],
+        );
+
+        $length = $dto->getValidator(AttributeValidatorType::LENGTH);
+        self::assertInstanceOf(LengthValidatorDto::class, $length);
+        self::assertSame(3, $length->getMin());
+        self::assertSame(64, $length->getMax());
+
+        self::assertTrue($dto->hasValidator(AttributeValidatorType::LENGTH));
+        self::assertTrue($dto->hasValidator('custom-validator'));
+        self::assertFalse($dto->hasValidator(AttributeValidatorType::EMAIL));
+        self::assertNull($dto->getValidator(AttributeValidatorType::EMAIL));
+    }
+
+    public function testWithValidatorDeclaresAValidatorOnAnAttributeWithoutAny(): void
+    {
+        $dto = new AttributeDto(name: 'external-user-id')
+            ->withValidator(new LengthValidatorDto(min: 3, max: 64));
+
+        self::assertSame(['length' => ['min' => 3, 'max' => 64]], $dto->getValidations());
+        self::assertSame('external-user-id', $dto->getName());
+    }
+
+    public function testWithValidatorReplacesTheSameTypeAndKeepsEverythingElse(): void
+    {
+        $dto = AttributeDto::fromArray(
+            [
+                'name' => 'external-user-id',
+                'displayName' => 'External user id',
+                'group' => 'user-metadata',
+                'multivalued' => true,
+                'annotations' => ['inputType' => 'text'],
+                'required' => ['roles' => ['admin']],
+                'permissions' => ['view' => ['admin'], 'edit' => ['admin']],
+                'validations' => [
+                    'length' => ['min' => 3],
+                    'custom-validator' => ['flag' => true],
+                ],
+            ],
+        )->withValidator(new LengthValidatorDto(min: 5, max: 10));
+
+        self::assertSame(
+            [
+                'length' => ['min' => 5, 'max' => 10],
+                'custom-validator' => ['flag' => true],
+            ],
+            $dto->getValidations(),
+        );
+        self::assertSame('External user id', $dto->getDisplayName());
+        self::assertTrue($dto->isMultivalued());
+        self::assertSame(['inputType' => 'text'], $dto->getAnnotations());
+        self::assertSame(['admin'], $dto->getRequired()?->getRoles());
+        self::assertSame(['view' => ['admin'], 'edit' => ['admin']], $dto->getPermissions());
+        self::assertSame(['group' => 'user-metadata'], $dto->getExtra());
+    }
+
+    public function testWithoutValidatorRemovesOneAndIgnoresAnAbsentType(): void
+    {
+        $dto = AttributeDto::fromArray(
+            [
+                'name' => 'external-user-id',
+                'validations' => [
+                    'length' => ['min' => 3],
+                    'email' => [],
+                ],
+            ],
+        );
+
+        self::assertSame(['email' => []], $dto->withoutValidator(AttributeValidatorType::LENGTH)->getValidations());
+        self::assertSame(
+            ['length' => ['min' => 3], 'email' => []],
+            $dto->withoutValidator(AttributeValidatorType::PATTERN)->getValidations(),
+        );
+        self::assertSame([], new AttributeDto(name: 'x')->withoutValidator(AttributeValidatorType::LENGTH)
+            ->getValidations());
+    }
+
+    public function testWithValidatorDoesNotMutateTheOriginal(): void
+    {
+        $dto = new AttributeDto(name: 'external-user-id');
+
+        $dto->withValidator(new LengthValidatorDto(min: 3));
+
+        self::assertSame([], $dto->getValidations());
     }
 }

@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile;
+namespace Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile;
 
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\Validators\AttributeValidatorType;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\Validators\AttributeValidatorsDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorInterface;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
 use Assert\Assert;
 
 final readonly class AttributeDto
@@ -121,13 +122,50 @@ final readonly class AttributeDto
         return $this->validators->toKeycloakArray();
     }
 
-    public function hasValidator(AttributeValidatorType $type): bool
+    public function hasValidator(AttributeValidatorType|string $type): bool
+    {
+        return $this->validators?->has($type) ?? false;
+    }
+
+    public function getValidator(AttributeValidatorType|string $type): ?AttributeValidatorInterface
+    {
+        return $this->validators?->get($type);
+    }
+
+    /**
+     * Declares a validator on this attribute, replacing an existing one of the same type.
+     */
+    public function withValidator(AttributeValidatorInterface $validator): self
+    {
+        return $this->withValidators(
+            validators: ($this->validators ?? new AttributeValidatorsDto())->with($validator),
+        );
+    }
+
+    /**
+     * Removes the validator of that type; removing an absent type is a no-op.
+     */
+    public function withoutValidator(AttributeValidatorType|string $type): self
     {
         if ($this->validators === null) {
-            return false;
+            return $this;
         }
 
-        return $this->validators->has($type);
+        return $this->withValidators(validators: $this->validators->without($type));
+    }
+
+    public function withValidators(?AttributeValidatorsDto $validators): self
+    {
+        return new self(
+            name: $this->name,
+            displayName: $this->displayName,
+            permissions: $this->permissions,
+            multivalued: $this->multivalued,
+            annotations: $this->annotations,
+            required: $this->required,
+            validators: $validators,
+            extra: $this->extra,
+        );
     }
 
     /**

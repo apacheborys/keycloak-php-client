@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile;
+namespace Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile;
 
 use Assert\Assert;
 
@@ -59,6 +59,17 @@ final readonly class UserProfileDto
     public function hasAttribute(string $attributeName): bool
     {
         return array_any($this->attributes, fn($attribute) => $attribute->getName() === $attributeName);
+    }
+
+    public function getAttribute(string $attributeName): ?AttributeDto
+    {
+        foreach ($this->attributes as $attribute) {
+            if ($attribute->getName() === $attributeName) {
+                return $attribute;
+            }
+        }
+
+        return null;
     }
 
     public function withAppendedAttribute(AttributeDto $attribute): self
