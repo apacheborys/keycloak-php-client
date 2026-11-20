@@ -28,6 +28,8 @@ final class E2ERequiredAttributesTest extends TestCase
             ['name' => 'optional-attribute'],
             // Required only when the user edits their own profile.
             ['name' => 'self-service-only', 'required' => ['roles' => ['user']]],
+            // Required only for a login request carrying that scope; not evaluated for an administrator.
+            ['name' => 'scope-driven', 'required' => ['scopes' => ['profile']]],
             // Required, but the test sets it itself.
             ['name' => 'e2e-managed', 'required' => ['roles' => ['admin']]],
         ]);

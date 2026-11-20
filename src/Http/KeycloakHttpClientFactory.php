@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\Http;
 use Apacheborys\KeycloakPhpClient\Http\Internal\ClientScopeManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\KeycloakHttpCore;
 use Apacheborys\KeycloakPhpClient\Http\Internal\OidcInteractionHttpClient;
-use Apacheborys\KeycloakPhpClient\Http\Internal\RealmSettingsManagementHttpClient;
+use Apacheborys\KeycloakPhpClient\Http\Internal\UserProfileManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\RoleManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\UserManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
@@ -67,7 +67,7 @@ final class KeycloakHttpClientFactory
             accessTokenProvider: $accessTokenProvider,
         );
 
-        $realmSettingsManagement = new RealmSettingsManagementHttpClient(
+        $userProfileManagement = new UserProfileManagementHttpClient(
             httpCore: $httpCore,
             accessTokenProvider: $accessTokenProvider,
         );
@@ -76,7 +76,7 @@ final class KeycloakHttpClientFactory
             userManagement: $userManagement,
             roleManagement: $roleManagement,
             clientScopeManagement: $clientScopeManagement,
-            realmSettingsManagement: $realmSettingsManagement,
+            userProfileManagement: $userProfileManagement,
             oidcInteraction: $oidcInteraction,
             baseUrl: $config->getBaseUrl(),
             clientId: $config->getClientId(),

@@ -72,6 +72,103 @@ final readonly class UserProfileDto
         return null;
     }
 
+    public function hasGroup(string $groupName): bool
+    {
+        return array_any(
+            $this->groups,
+            static fn(UserProfileGroupDto $group): bool => $group->getName() === $groupName,
+        );
+    }
+
+    public function getGroup(string $groupName): ?UserProfileGroupDto
+    {
+        foreach ($this->groups as $group) {
+            if ($group->getName() === $groupName) {
+                return $group;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Attributes that declare the given group ("Attribute group" in the console).
+     *
+     * @return list<AttributeDto>
+     */
+    public function getAttributesOfGroup(string $groupName): array
+    {
+        return array_values(
+            array_filter(
+                $this->attributes,
+                static fn(AttributeDto $attribute): bool => $attribute->getGroup() === $groupName,
+            ),
+        );
+    }
+
+    public function withAppendedGroup(UserProfileGroupDto $group): self
+    {
+        $groups = $this->groups;
+        $groups[] = $group;
+
+        return new self(
+            attributes: $this->attributes,
+            groups: $groups,
+            extra: $this->extra,
+        );
+    }
+
+    public function withUpdatedGroup(UserProfileGroupDto $group): self
+    {
+        $groups = [];
+        $updated = false;
+
+        foreach ($this->groups as $item) {
+            if ($item->getName() === $group->getName()) {
+                $groups[] = $group->withPreservedUnknownFieldsFrom(group: $item);
+                $updated = true;
+                continue;
+            }
+
+            $groups[] = $item;
+        }
+
+        if (!$updated) {
+            throw new \RuntimeException(sprintf('User profile group "%s" was not found.', $group->getName()));
+        }
+
+        return new self(
+            attributes: $this->attributes,
+            groups: $groups,
+            extra: $this->extra,
+        );
+    }
+
+    public function withoutGroup(string $groupName): self
+    {
+        $groups = [];
+        $deleted = false;
+
+        foreach ($this->groups as $group) {
+            if ($group->getName() === $groupName) {
+                $deleted = true;
+                continue;
+            }
+
+            $groups[] = $group;
+        }
+
+        if (!$deleted) {
+            throw new \RuntimeException(sprintf('User profile group "%s" was not found.', $groupName));
+        }
+
+        return new self(
+            attributes: $this->attributes,
+            groups: $groups,
+            extra: $this->extra,
+        );
+    }
+
     public function withAppendedAttribute(AttributeDto $attribute): self
     {
         $attributes = $this->attributes;

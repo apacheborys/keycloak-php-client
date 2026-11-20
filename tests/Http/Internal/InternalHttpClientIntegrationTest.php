@@ -34,7 +34,7 @@ use Apacheborys\KeycloakPhpClient\Exception\KeycloakServerException;
 use Apacheborys\KeycloakPhpClient\Http\Internal\ClientScopeManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\KeycloakHttpCore;
 use Apacheborys\KeycloakPhpClient\Http\Internal\OidcInteractionHttpClient;
-use Apacheborys\KeycloakPhpClient\Http\Internal\RealmSettingsManagementHttpClient;
+use Apacheborys\KeycloakPhpClient\Http\Internal\UserProfileManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\RoleManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\UserManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Cache\InMemoryCachePool;
@@ -848,7 +848,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertSame('Roadsurfer!2026', $formData['password'] ?? null);
     }
 
-    public function testRealmSettingsManagementSupportsGetCreateUpdateDeleteAttribute(): void
+    public function testUserProfileManagementSupportsGetCreateUpdateDeleteAttribute(): void
     {
         $this->seedAccessToken();
         $initialProfile = [
@@ -960,7 +960,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             ],
         );
 
-        $client = new RealmSettingsManagementHttpClient(
+        $client = new UserProfileManagementHttpClient(
             httpCore: $this->httpCore,
             accessTokenProvider: $this->accessTokenProvider,
         );

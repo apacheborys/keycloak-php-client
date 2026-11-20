@@ -6,14 +6,17 @@ namespace Apacheborys\KeycloakPhpClient\Http\Internal;
 
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\Http\RealmSettingsManagementHttpClientInterface;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Token\AccessTokenProviderInterface;
 use RuntimeException;
 
-final readonly class RealmSettingsManagementHttpClient implements RealmSettingsManagementHttpClientInterface
+final readonly class UserProfileManagementHttpClient implements UserProfileManagementHttpClientInterface
 {
     public function __construct(
         private KeycloakHttpCore $httpCore,
@@ -78,6 +81,60 @@ final readonly class RealmSettingsManagementHttpClient implements RealmSettingsM
         return $this->saveUserProfile(
             realm: $dto->getRealm(),
             profile: $profile->withoutAttribute(attributeName: $dto->getAttributeName()),
+        );
+    }
+
+    #[\Override]
+    public function createUserProfileGroup(CreateUserProfileGroupDto $dto): UserProfileDto
+    {
+        $profile = $this->fetchUserProfile(realm: $dto->getRealm());
+        $groupName = $dto->getGroup()->getName();
+        if ($profile->hasGroup(groupName: $groupName)) {
+            throw new RuntimeException(
+                sprintf('User profile group "%s" already exists in realm "%s".', $groupName, $dto->getRealm())
+            );
+        }
+
+        return $this->saveUserProfile(
+            realm: $dto->getRealm(),
+            profile: $profile->withAppendedGroup(group: $dto->getGroup()),
+        );
+    }
+
+    #[\Override]
+    public function updateUserProfileGroup(UpdateUserProfileGroupDto $dto): UserProfileDto
+    {
+        $profile = $this->fetchUserProfile(realm: $dto->getRealm());
+        $groupName = $dto->getGroup()->getName();
+        if (!$profile->hasGroup(groupName: $groupName)) {
+            throw new RuntimeException(
+                sprintf('User profile group "%s" was not found in realm "%s".', $groupName, $dto->getRealm())
+            );
+        }
+
+        return $this->saveUserProfile(
+            realm: $dto->getRealm(),
+            profile: $profile->withUpdatedGroup(group: $dto->getGroup()),
+        );
+    }
+
+    #[\Override]
+    public function deleteUserProfileGroup(DeleteUserProfileGroupDto $dto): UserProfileDto
+    {
+        $profile = $this->fetchUserProfile(realm: $dto->getRealm());
+        if (!$profile->hasGroup(groupName: $dto->getGroupName())) {
+            throw new RuntimeException(
+                sprintf(
+                    'User profile group "%s" was not found in realm "%s".',
+                    $dto->getGroupName(),
+                    $dto->getRealm()
+                )
+            );
+        }
+
+        return $this->saveUserProfile(
+            realm: $dto->getRealm(),
+            profile: $profile->withoutGroup(groupName: $dto->getGroupName()),
         );
     }
 

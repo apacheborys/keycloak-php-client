@@ -24,12 +24,19 @@ final readonly class AttributeDto
         private array $annotations = [],
         private ?AttributeRequiredDto $required = null,
         private ?AttributeValidatorsDto $validators = null,
+        private ?string $group = null,
+        private ?AttributeSelectorDto $selector = null,
         private array $extra = [],
     ) {
         Assert::that($this->name)->string()->notBlank();
 
         if ($this->displayName !== null) {
             Assert::that($this->displayName)->string()->notBlank();
+        }
+
+        if ($this->group !== null) {
+            // Keycloak rejects an attribute referencing a group the user profile does not declare.
+            Assert::that($this->group)->string()->notBlank();
         }
 
         Assert::that($this->permissions)->keyExists('view');
@@ -97,6 +104,27 @@ final readonly class AttributeDto
         return $this->required;
     }
 
+    /**
+     * Name of the user-profile group this attribute is shown in ("Attribute group" in the console).
+     */
+    public function getGroup(): ?string
+    {
+        return $this->group;
+    }
+
+    /**
+     * "Enabled when": the client scopes that make this attribute available, if restricted.
+     */
+    public function getSelector(): ?AttributeSelectorDto
+    {
+        return $this->selector;
+    }
+
+    public function isAlwaysEnabled(): bool
+    {
+        return $this->selector === null || $this->selector->isAlways();
+    }
+
     public function isRequired(): bool
     {
         return $this->required !== null;
@@ -156,6 +184,33 @@ final readonly class AttributeDto
 
     public function withValidators(?AttributeValidatorsDto $validators): self
     {
+        return $this->with(validators: $validators);
+    }
+
+    /**
+     * Moves the attribute into a user-profile group, or out of every group with `null`.
+     * The group must exist in the same user profile; Keycloak rejects an unknown one.
+     */
+    public function withGroup(?string $group): self
+    {
+        return $this->with(group: $group, groupGiven: true);
+    }
+
+    /**
+     * Restricts "Enabled when" to the given client scopes, or lifts the restriction with `null`.
+     */
+    public function withSelector(?AttributeSelectorDto $selector): self
+    {
+        return $this->with(selector: $selector, selectorGiven: true);
+    }
+
+    private function with(
+        ?AttributeValidatorsDto $validators = null,
+        ?string $group = null,
+        bool $groupGiven = false,
+        ?AttributeSelectorDto $selector = null,
+        bool $selectorGiven = false,
+    ): self {
         return new self(
             name: $this->name,
             displayName: $this->displayName,
@@ -163,7 +218,9 @@ final readonly class AttributeDto
             multivalued: $this->multivalued,
             annotations: $this->annotations,
             required: $this->required,
-            validators: $validators,
+            validators: $validators ?? $this->validators,
+            group: $groupGiven ? $group : $this->group,
+            selector: $selectorGiven ? $selector : $this->selector,
             extra: $this->extra,
         );
     }
@@ -191,6 +248,21 @@ final readonly class AttributeDto
             unset($data['displayName']);
         }
 
+        if ($this->group !== null) {
+            $data['group'] = $this->group;
+        } else {
+            unset($data['group']);
+        }
+
+        // An empty selector means "no scope restriction", which is what an absent selector means.
+        // Emitting it would also serialize as [] rather than {}, which Keycloak refuses to parse.
+        $selector = $this->selector?->toArray() ?? [];
+        if ($selector !== []) {
+            $data['selector'] = $selector;
+        } else {
+            unset($data['selector']);
+        }
+
         return $data;
     }
 
@@ -209,6 +281,11 @@ final readonly class AttributeDto
             validators: self::mergeValidators(
                 current: $attribute->validators,
                 updated: $this->validators,
+            ),
+            group: $this->group,
+            selector: self::mergeSelector(
+                current: $attribute->selector,
+                updated: $this->selector,
             ),
             extra: array_replace($attribute->extra, $this->extra),
         );
@@ -238,6 +315,8 @@ final readonly class AttributeDto
             annotations: $annotations,
             required: $required,
             validators: $validations === [] ? null : AttributeValidatorsDto::fromKeycloakArray($validations),
+            group: is_string($data['group'] ?? null) && $data['group'] !== '' ? $data['group'] : null,
+            selector: self::normalizeSelector(data: $data),
             extra: self::extractExtra(data: $data),
         );
     }
@@ -330,6 +409,8 @@ final readonly class AttributeDto
             $data['multivalued'],
             $data['annotations'],
             $data['required'],
+            $data['group'],
+            $data['selector'],
         );
 
         return $data;
@@ -349,6 +430,37 @@ final readonly class AttributeDto
         $required = $data['required'];
 
         return AttributeRequiredDto::fromArray($required);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function normalizeSelector(array $data): ?AttributeSelectorDto
+    {
+        if (!array_key_exists('selector', $data) || $data['selector'] === null) {
+            return null;
+        }
+
+        Assert::that($data['selector'])->isArray();
+        /** @var array<string, mixed> $selector */
+        $selector = $data['selector'];
+
+        return AttributeSelectorDto::fromArray($selector);
+    }
+
+    private static function mergeSelector(
+        ?AttributeSelectorDto $current,
+        ?AttributeSelectorDto $updated,
+    ): ?AttributeSelectorDto {
+        if ($current === null) {
+            return $updated;
+        }
+
+        if ($updated === null) {
+            return $current;
+        }
+
+        return $updated->withPreservedUnknownFieldsFrom(selector: $current);
     }
 
     private static function mergeValidators(

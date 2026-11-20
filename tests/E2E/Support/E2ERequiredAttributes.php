@@ -70,9 +70,13 @@ final class E2ERequiredAttributes
     }
 
     /**
-     * Keycloak evaluates `required.roles` against the context the user is written in. An attribute
-     * required only for `user` does not block administrative user creation; one required for
-     * `admin`, or required unconditionally, does. Verified against Keycloak 26.
+     * Keycloak evaluates `required` against the context the user is written in. Verified against
+     * Keycloak 26, creating a user through the Admin REST API without a value:
+     *
+     * - `{"roles": ["admin"]}` (with or without `user`) -> rejected;
+     * - `{}`, required unconditionally -> rejected;
+     * - `{"roles": ["user"]}` -> accepted, it only applies to self-service;
+     * - `{"scopes": [...]}` -> accepted, scopes are not evaluated in the admin context.
      */
     private static function isRequiredForAdministrator(AttributeDto $attribute): bool
     {
@@ -81,9 +85,8 @@ final class E2ERequiredAttributes
             return false;
         }
 
-        $roles = $required->getRoles();
-
-        return $roles === [] || in_array(AttributePermission::ADMIN->value, $roles, true);
+        return $required->isAlways()
+            || in_array(AttributePermission::ADMIN->value, $required->getRoles(), true);
     }
 
     /**

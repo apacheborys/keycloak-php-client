@@ -14,6 +14,9 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeProto
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\DeleteRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeByIdDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
@@ -52,7 +55,7 @@ final readonly class KeycloakHttpClient implements KeycloakHttpClientInterface
         private UserManagementHttpClientInterface $userManagement,
         private RoleManagementHttpClientInterface $roleManagement,
         private ClientScopeManagementHttpClientInterface $clientScopeManagement,
-        private RealmSettingsManagementHttpClientInterface $realmSettingsManagement,
+        private UserProfileManagementHttpClientInterface $userProfileManagement,
         private OidcInteractionHttpClientInterface $oidcInteraction,
         private string $baseUrl = '',
         private string $clientId = '',
@@ -205,25 +208,43 @@ final readonly class KeycloakHttpClient implements KeycloakHttpClientInterface
     #[Override]
     public function getUserProfile(GetUserProfileDto $dto): UserProfileDto
     {
-        return $this->realmSettingsManagement->getUserProfile(dto: $dto);
+        return $this->userProfileManagement->getUserProfile(dto: $dto);
     }
 
     #[Override]
     public function createUserProfileAttribute(CreateUserProfileAttributeDto $dto): UserProfileDto
     {
-        return $this->realmSettingsManagement->createUserProfileAttribute(dto: $dto);
+        return $this->userProfileManagement->createUserProfileAttribute(dto: $dto);
     }
 
     #[Override]
     public function updateUserProfileAttribute(UpdateUserProfileAttributeDto $dto): UserProfileDto
     {
-        return $this->realmSettingsManagement->updateUserProfileAttribute(dto: $dto);
+        return $this->userProfileManagement->updateUserProfileAttribute(dto: $dto);
     }
 
     #[Override]
     public function deleteUserProfileAttribute(DeleteUserProfileAttributeDto $dto): UserProfileDto
     {
-        return $this->realmSettingsManagement->deleteUserProfileAttribute(dto: $dto);
+        return $this->userProfileManagement->deleteUserProfileAttribute(dto: $dto);
+    }
+
+    #[Override]
+    public function createUserProfileGroup(CreateUserProfileGroupDto $dto): UserProfileDto
+    {
+        return $this->userProfileManagement->createUserProfileGroup(dto: $dto);
+    }
+
+    #[Override]
+    public function updateUserProfileGroup(UpdateUserProfileGroupDto $dto): UserProfileDto
+    {
+        return $this->userProfileManagement->updateUserProfileGroup(dto: $dto);
+    }
+
+    #[Override]
+    public function deleteUserProfileGroup(DeleteUserProfileGroupDto $dto): UserProfileDto
+    {
+        return $this->userProfileManagement->deleteUserProfileGroup(dto: $dto);
     }
 
     #[Override]

@@ -92,6 +92,17 @@ final readonly class UserProfileGroupDto
         return $this->extra;
     }
 
+    public function withPreservedUnknownFieldsFrom(self $group): self
+    {
+        return new self(
+            name: $this->name,
+            displayHeader: $this->displayHeader,
+            displayDescription: $this->displayDescription,
+            annotations: array_replace($group->annotations, $this->annotations),
+            extra: array_replace($group->extra, $this->extra),
+        );
+    }
+
     /**
      * @param array<string, mixed> $data
      */

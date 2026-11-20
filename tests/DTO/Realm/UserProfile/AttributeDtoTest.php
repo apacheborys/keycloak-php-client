@@ -6,6 +6,7 @@ namespace Apacheborys\KeycloakPhpClient\Tests\DTO\Realm\UserProfile;
 
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeSelectorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
 use Assert\InvalidArgumentException;
@@ -75,23 +76,14 @@ final class AttributeDtoTest extends TestCase
             ],
             $dto->getValidations()['custom-validator'] ?? null,
         );
-        self::assertSame(
-            [
-                'group' => 'user-metadata',
-                'selector' => [
-                    'scopes' => ['openid'],
-                ],
-                'defaultValue' => 'generated',
-            ],
-            $dto->getExtra(),
-        );
+        // "Attribute group" and "Enabled when" are typed; only genuinely unknown fields stay in extra.
+        self::assertSame('user-metadata', $dto->getGroup());
+        self::assertSame(['openid'], $dto->getSelector()?->getScopes());
+        self::assertFalse($dto->isAlwaysEnabled());
+        self::assertSame(['defaultValue' => 'generated'], $dto->getExtra());
 
         self::assertSame(
             [
-                'group' => 'user-metadata',
-                'selector' => [
-                    'scopes' => ['openid'],
-                ],
                 'defaultValue' => 'generated',
                 'name' => 'external-user-id',
                 'validations' => [
@@ -119,6 +111,10 @@ final class AttributeDtoTest extends TestCase
                     'roles' => ['admin'],
                 ],
                 'displayName' => 'External user id',
+                'group' => 'user-metadata',
+                'selector' => [
+                    'scopes' => ['openid'],
+                ],
             ],
             $dto->toArray(),
         );
@@ -255,7 +251,8 @@ final class AttributeDtoTest extends TestCase
         self::assertSame(['inputType' => 'text'], $dto->getAnnotations());
         self::assertSame(['admin'], $dto->getRequired()?->getRoles());
         self::assertSame(['view' => ['admin'], 'edit' => ['admin']], $dto->getPermissions());
-        self::assertSame(['group' => 'user-metadata'], $dto->getExtra());
+        self::assertSame('user-metadata', $dto->getGroup());
+        self::assertSame([], $dto->getExtra());
     }
 
     public function testWithoutValidatorRemovesOneAndIgnoresAnAbsentType(): void
@@ -286,5 +283,84 @@ final class AttributeDtoTest extends TestCase
         $dto->withValidator(new LengthValidatorDto(min: 3));
 
         self::assertSame([], $dto->getValidations());
+    }
+
+    public function testWithGroupMovesTheAttributeAndNullTakesItOutOfEveryGroup(): void
+    {
+        $dto = new AttributeDto(name: 'external-user-id');
+
+        self::assertNull($dto->getGroup());
+        self::assertSame('company', $dto->withGroup('company')->getGroup());
+        self::assertNull($dto->withGroup('company')->withGroup(null)->getGroup());
+        self::assertArrayNotHasKey('group', $dto->toArray());
+        self::assertSame('company', $dto->withGroup('company')->toArray()['group'] ?? null);
+    }
+
+    /**
+     * Keycloak validates the profile as one document and refuses an attribute that points at a group
+     * which is gone, so "move out of the group" has to survive the lossless merge.
+     */
+    public function testGroupCanBeClearedThroughTheUpdateMerge(): void
+    {
+        $current = AttributeDto::fromArray(['name' => 'external-user-id', 'group' => 'company']);
+
+        $cleared = $current->withGroup(null)->withPreservedUnknownFieldsFrom($current);
+
+        self::assertNull($cleared->getGroup());
+        self::assertArrayNotHasKey('group', $cleared->toArray());
+    }
+
+    public function testWithSelectorRestrictsAndLiftsEnabledWhen(): void
+    {
+        $dto = new AttributeDto(name: 'external-user-id');
+
+        self::assertTrue($dto->isAlwaysEnabled());
+
+        $restricted = $dto->withSelector(new AttributeSelectorDto(scopes: ['profile']));
+        self::assertFalse($restricted->isAlwaysEnabled());
+        self::assertSame(['profile'], $restricted->getSelector()?->getScopes());
+        self::assertSame(['scopes' => ['profile']], $restricted->toArray()['selector'] ?? null);
+
+        $lifted = $restricted->withSelector(null);
+        self::assertTrue($lifted->isAlwaysEnabled());
+        self::assertArrayNotHasKey('selector', $lifted->toArray());
+    }
+
+    /**
+     * An empty selector means the same as none, and emitting it would serialize as [] instead of {},
+     * which Keycloak refuses to parse.
+     */
+    public function testAnEmptySelectorIsNotSentToKeycloak(): void
+    {
+        $dto = new AttributeDto(name: 'external-user-id', selector: new AttributeSelectorDto());
+
+        self::assertTrue($dto->isAlwaysEnabled());
+        self::assertArrayNotHasKey('selector', $dto->toArray());
+    }
+
+    public function testAnEmptySelectorClearsAScopeRestrictionThroughTheUpdateMerge(): void
+    {
+        $current = AttributeDto::fromArray([
+            'name' => 'external-user-id',
+            'selector' => ['scopes' => ['profile'], 'futureField' => 'kept'],
+        ]);
+
+        $cleared = $current->withSelector(new AttributeSelectorDto())->withPreservedUnknownFieldsFrom($current);
+
+        self::assertTrue($cleared->isAlwaysEnabled());
+        self::assertSame(['futureField' => 'kept'], $cleared->getSelector()?->getExtra());
+    }
+
+    public function testWithersKeepTheGroupAndSelector(): void
+    {
+        $dto = new AttributeDto(
+            name: 'external-user-id',
+            group: 'company',
+            selector: new AttributeSelectorDto(scopes: ['profile']),
+        )->withValidator(new LengthValidatorDto(min: 3));
+
+        self::assertSame('company', $dto->getGroup());
+        self::assertSame(['profile'], $dto->getSelector()?->getScopes());
+        self::assertSame(['length' => ['min' => 3]], $dto->getValidations());
     }
 }

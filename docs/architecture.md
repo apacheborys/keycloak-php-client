@@ -114,7 +114,7 @@ For application code, the service layer is the intended runtime boundary. The HT
 - `UserManagementHttpClient`
 - `RoleManagementHttpClient`
 - `ClientScopeManagementHttpClient`
-- `RealmSettingsManagementHttpClient`
+- `UserProfileManagementHttpClient`
 - `OidcInteractionHttpClient`
 
 ## Service Composition

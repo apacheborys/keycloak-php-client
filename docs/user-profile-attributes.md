@@ -25,16 +25,69 @@ Some applications need one or more stable identifiers that:
 - `protocolMapperName` (default: `<displayName> attribute`)
 - `validators` (default: `null`, see [Attribute Validators](#attribute-validators))
 
-## Attribute Model Notes
+## The Attribute Model
 
-`AttributeDto` now has first-class support for Keycloak `required` rules through `AttributeRequiredDto`.
+`AttributeDto` mirrors Keycloak's `UPAttribute`, so everything the Admin Console offers on
+**Realm Settings -> User profile -> Attributes** has a typed counterpart:
 
-Supported typed fields:
+| Console field | `AttributeDto` | Keycloak JSON |
+|---|---|---|
+| Name | `name` | `name` |
+| Display name | `displayName` | `displayName` |
+| Multivalued | `multivalued` | `multivalued` |
+| Attribute group | `group` | `group` |
+| Enabled when | `selector` (`AttributeSelectorDto`) | `selector.scopes` |
+| Required field | `required` (`AttributeRequiredDto`) | `required` |
+| Required for | `required->getRoles()` | `required.roles` |
+| Required when | `required->getScopes()` | `required.scopes` |
+| Who can edit / view | `permissions` | `permissions.edit` / `permissions.view` |
+| Validations | `validators` ([below](#attribute-validators)) | `validations` |
+| Annotations | `annotations` | `annotations` |
 
-- `roles`
-- `scopes`
+Fields Keycloak may add later are still preserved through `extra`, both on the attribute and inside
+`required` and `selector`.
 
-Unknown fields inside `required` are still preserved and round-tripped.
+### Enabled when, Required for, Required when
+
+`selector` ("Enabled when") and `required.scopes` ("Required when") are evaluated against the client
+scopes of a **login request** - both default and optional scopes count. In the admin and account
+console contexts scopes are not evaluated, which has a practical consequence:
+
+- an attribute with only `required.scopes` is **not** required when an administrator creates a user
+  through the Admin REST API;
+- an attribute with `required.roles` containing `admin`, or with an empty `required`, **is**.
+
+Keycloak rejects a scope that is not a client scope of the realm, in either field.
+
+`AttributeSelectorDto` without scopes means the same as no selector at all: always enabled. The
+library omits an empty selector from the document rather than sending `selector: {}`.
+
+### Attribute groups
+
+The **Attribute groups** tab is the `groups` part of the same document, modelled by
+`UserProfileGroupDto` (`name`, `displayHeader`, `displayDescription`, `annotations`).
+
+An attribute's `group` must name a group that exists in the same document - Keycloak answers
+`Attribute 'x' references unknown group 'y'` otherwise. The same rule applies in reverse: a group
+cannot be deleted while an attribute still references it, so move the attribute out first:
+
+```php
+$client->updateUserProfileAttribute(
+    new UpdateUserProfileAttributeDto(realm: $realm, attribute: $attribute->withGroup(null)),
+);
+$client->deleteUserProfileGroup(new DeleteUserProfileGroupDto(realm: $realm, groupName: 'company'));
+```
+
+`UserProfileDto` exposes the group side of the document with `hasGroup()`, `getGroup()`,
+`getAttributesOfGroup()`, `withAppendedGroup()`, `withUpdatedGroup()` and `withoutGroup()`.
+
+### Annotations
+
+Annotations drive how Keycloak renders the attribute on login, registration and account forms
+(`inputType`, `inputHelperTextBefore`, `inputOptionLabels`, ...). They are a free-form map and, unlike
+validator configuration, their values are not always strings - `inputOptionLabels`, for example, is an
+object. `AttributeDto` therefore keeps them as `array<string, mixed>` and round-trips them unchanged;
+there is no typed layer over annotation keys yet.
 
 ## Attribute Validators
 
@@ -212,7 +265,7 @@ The service does not try to become a generic Keycloak schema editor. It manages 
 sequenceDiagram
     participant App as Application
     participant Service as KeycloakUserIdentifierAttributeService
-    participant Realm as RealmSettingsManagementHttpClient
+    participant Realm as UserProfileManagementHttpClient
     participant Scope as ClientScopeManagementHttpClient
     participant KC as Keycloak
 
