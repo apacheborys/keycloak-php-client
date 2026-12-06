@@ -3,3 +3,7 @@ composer.lock
 .phpunit.result.cache
 phpunit.xml
 build/
+
+# JetBrains IDE settings
+.idea/
+*.iml
