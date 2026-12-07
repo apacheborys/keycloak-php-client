@@ -12,6 +12,7 @@ use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 final class KeycloakJwtAcceptanceServiceTest extends TestCase
 {
@@ -156,6 +157,32 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         yield 'mixed audience list' => [[self::ISSUER], ['orders-api', false]];
         yield 'associative issuer list' => [['issuer' => self::ISSUER], ['orders-api']];
         yield 'associative audience list' => [[self::ISSUER], ['audience' => 'orders-api']];
+    }
+
+    #[DataProvider('loggedRejections')]
+    public function testLogsRejectionReasonWithoutTokenOrClaims(
+        array $overrides,
+        ?string $rawToken,
+        string $reason,
+    ): void {
+        $http = new TestKeycloakHttpClient();
+        $jwt = $rawToken ?? $this->signedToken(array_replace(['name' => 'sensitive-user-data'], $overrides));
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('debug')->with(
+            self::stringStartsWith('JWT acceptance failed:'),
+            ['jwt_fingerprint' => sha1($jwt), 'reason' => $reason],
+        );
+        $service = new KeycloakServiceFactory()->create(httpClient: $http, mappers: [], logger: $logger);
+
+        self::assertFalse($service->verifyJwt($jwt, [self::ISSUER], ['orders-api']));
+        self::assertSame([], $http->getCalls());
+    }
+
+    public static function loggedRejections(): iterable
+    {
+        yield 'malformed token' => [[], 'malformed.jwt.token', 'token_parse_failed'];
+        yield 'issuer mismatch' => [['iss' => 'https://another.example.test/realms/demo'], null, 'issuer_not_allowed'];
+        yield 'audience mismatch' => [['aud' => 'account', 'azp' => 'orders-api'], null, 'audience_not_allowed'];
     }
 
     private function configuredHttpClient(): TestKeycloakHttpClient

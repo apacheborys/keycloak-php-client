@@ -68,6 +68,7 @@ final readonly class KeycloakServiceFactory
             jwtVerificationService: $jwtVerificationService,
             realmService: $realmService,
             mapperResolver: $mapperResolver,
+            logger: $logger,
         );
     }
 }
