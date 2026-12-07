@@ -12,6 +12,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakRealm;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserInterface;
+use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Service\Internal\LocalUserMapperResolver;
 use Override;
 use Ramsey\Uuid\Uuid;
@@ -122,10 +123,50 @@ final readonly class KeycloakService implements KeycloakServiceInterface
     #[Override]
     public function verifyJwt(string $jwt, array $allowedIssuers, array $allowedAudiences): bool
     {
-        return $this->jwtVerificationService->verifyJwt(
-            jwt: $jwt,
-            allowedIssuers: $allowedIssuers,
-            allowedAudiences: $allowedAudiences,
+        $this->validateAllowlist($allowedIssuers, 'allowedIssuers');
+        $this->validateAllowlist($allowedAudiences, 'allowedAudiences');
+
+        try {
+            $token = JsonWebToken::fromRawToken(rawToken: $jwt);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        if (!in_array($token->getPayload()->getIss(), $allowedIssuers, true)) {
+            return false;
+        }
+
+        if (!$this->verifyAudience($token, $allowedAudiences)) {
+            return false;
+        }
+
+        return $this->jwtVerificationService->verifyJwt(jwt: $jwt);
+    }
+
+    /**
+     * @param list<string> $values
+     */
+    private function validateAllowlist(array $values, string $parameterName): void
+    {
+        if ($values === [] || !array_is_list($values)) {
+            throw new \InvalidArgumentException($parameterName . ' must be a non-empty list of non-empty strings.');
+        }
+
+        foreach ($values as $value) {
+            if (!is_string($value) || trim($value) === '') {
+                throw new \InvalidArgumentException($parameterName . ' must be a non-empty list of non-empty strings.');
+            }
+        }
+    }
+
+    /**
+     * @param list<string> $allowedAudiences
+     */
+    private function verifyAudience(JsonWebToken $token, array $allowedAudiences): bool
+    {
+        return array_any(
+            $token->getPayload()->getAud(),
+            static fn (string $audience): bool => in_array($audience, $allowedAudiences, true),
         );
     }
 
