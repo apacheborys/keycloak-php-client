@@ -19,8 +19,10 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
     }
 
     #[Override]
-    public function verifyJwt(string $jwt): bool
+    public function verifyJwt(string $jwt, array $allowedIssuers, array $allowedAudiences): bool
     {
+        $this->validateAllowlist($allowedIssuers, 'allowedIssuers');
+        $this->validateAllowlist($allowedAudiences, 'allowedAudiences');
         $jwtFingerprint = sha1(string: $jwt);
 
         try {
@@ -33,6 +35,24 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
                     'exception_message' => $exception->getMessage(),
                 ],
             );
+
+            return false;
+        }
+
+        if (!in_array($token->getPayload()->getIss(), $allowedIssuers, true)) {
+            $this->debug('JWT verification failed: issuer is not allowed.', [
+                'jwt_fingerprint' => $jwtFingerprint,
+                'reason' => 'issuer_not_allowed',
+            ]);
+
+            return false;
+        }
+
+        if (!$this->verifyAudience($token, $allowedAudiences)) {
+            $this->debug('JWT verification failed: audience is not allowed.', [
+                'jwt_fingerprint' => $jwtFingerprint,
+                'reason' => 'audience_not_allowed',
+            ]);
 
             return false;
         }
@@ -67,6 +87,15 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
 
         try {
             $openIdConfiguration = $this->httpClient->getOpenIdConfiguration(realm: $realm);
+
+            if ($openIdConfiguration->getIssuer() !== $token->getPayload()->getIss()) {
+                $this->debug('JWT verification failed: discovery issuer does not match token issuer.', [
+                    'jwt_fingerprint' => $jwtFingerprint,
+                    'reason' => 'discovery_issuer_mismatch',
+                ]);
+
+                return false;
+            }
 
             $jwk = $this->httpClient->getJwk(
                 realm: $realm,
@@ -130,6 +159,33 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
         );
 
         return true;
+    }
+
+    /**
+     * @param list<string> $values
+     */
+    private function validateAllowlist(array $values, string $parameterName): void
+    {
+        if ($values === [] || !array_is_list($values)) {
+            throw new \InvalidArgumentException($parameterName . ' must be a non-empty list of non-empty strings.');
+        }
+
+        foreach ($values as $value) {
+            if (!is_string($value) || trim($value) === '') {
+                throw new \InvalidArgumentException($parameterName . ' must be a non-empty list of non-empty strings.');
+            }
+        }
+    }
+
+    /**
+     * @param list<string> $allowedAudiences
+     */
+    private function verifyAudience(JsonWebToken $token, array $allowedAudiences): bool
+    {
+        return array_any(
+            $token->getPayload()->getAud(),
+            static fn (string $audience): bool => in_array($audience, $allowedAudiences, true),
+        );
     }
 
     private function verifyTemporalClaims(JsonWebToken $token, ?string &$failureReason = null): bool

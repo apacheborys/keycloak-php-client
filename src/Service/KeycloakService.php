@@ -120,9 +120,13 @@ final readonly class KeycloakService implements KeycloakServiceInterface
     }
 
     #[Override]
-    public function verifyJwt(string $jwt): bool
+    public function verifyJwt(string $jwt, array $allowedIssuers, array $allowedAudiences): bool
     {
-        return $this->jwtVerificationService->verifyJwt(jwt: $jwt);
+        return $this->jwtVerificationService->verifyJwt(
+            jwt: $jwt,
+            allowedIssuers: $allowedIssuers,
+            allowedAudiences: $allowedAudiences,
+        );
     }
 
     #[Override]

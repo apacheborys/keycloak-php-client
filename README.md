@@ -125,7 +125,11 @@ $service = $serviceFactory->create(
 );
 
 $tokenResponse = $service->loginUser($localUser, 'PlainPassword123!');
-$isValid = $service->verifyJwt($tokenResponse->getAccessToken()->getRawToken());
+$isValid = $service->verifyJwt(
+    jwt: $tokenResponse->getAccessToken()->getRawToken(),
+    allowedIssuers: ['http://localhost:8080/realms/master'],
+    allowedAudiences: ['my-api'], // Configure Keycloak to include this resource in aud.
+);
 $freshKeycloakUser = $service->findUser($localUser);
 $matchedUsers = $service->searchUsers(
     new SearchUsersDto(

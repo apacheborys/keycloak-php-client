@@ -122,7 +122,43 @@ The method intentionally hides the multi-step orchestration required to make thi
 
 ### `verifyJwt`
 
-- delegated to `KeycloakJwtVerificationService`.
+Delegates to `KeycloakJwtVerificationService` and requires both allowlists:
+
+```php
+$valid = $service->verifyJwt(
+    jwt: $rawAccessToken,
+    allowedIssuers: ['https://identity.example.test/realms/demo'],
+    allowedAudiences: ['orders-api'],
+);
+```
+
+The two lists must come from trusted application configuration, independently of
+the token. Empty lists, associative arrays and blank/non-string entries throw
+`InvalidArgumentException`. There are no defaults that silently disable checks.
+
+- `iss` must exactly match an allowed issuer, including scheme, host, port and path.
+  No URL normalization is performed.
+- `aud` may be a non-empty string or a non-empty JSON array of non-empty strings.
+  At least one audience must exactly match an allowed value; additional audiences
+  are permitted. JSON objects and other types are rejected.
+- `azp` identifies the requesting client. It is not compared with `aud`, is not an
+  additional client allowlist and never replaces a missing or mismatched audience.
+- Claims that fail these checks are rejected before discovery/JWKS HTTP calls.
+  The discovery document's issuer must also exactly match the token's issuer before
+  its signing key is requested.
+- Signature and existing `exp`/`iat` checks still apply. Failed verification returns
+  `false`; discovery/JWK request failures retain their existing `false` behavior.
+
+Keycloak can populate `aud` through an Audience or Audience Resolve protocol
+mapper. An OAuth client ID in `azp` does not automatically make it an access-token
+audience. The two independent lists trust every allowed issuer for every allowed
+audience; issuer-specific audience mappings are not represented by this API.
+
+**Breaking change:** the former `verifyJwt($jwt)` call must now pass both lists.
+This applies to the facade, direct verifier and implementations/test doubles of
+`KeycloakJwtVerificationServiceInterface`. Integrations such as the Symfony bundle
+must pass their application configuration explicitly; do not upgrade consumers
+without updating their call sites.
 
 ## Service Boundary Notes
 

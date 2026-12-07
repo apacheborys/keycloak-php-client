@@ -165,7 +165,7 @@ jq -r '.problems[]' build/e2e/report.json
 
 | Test class | Scenario |
 |---|---|
-| `ConnectivityE2ETest` | Client Credentials token, JWT signature verification (valid and tampered), OIDC discovery, JWKS, realm listing, `401`/`404` mapping to typed exceptions |
+| `ConnectivityE2ETest` | Client Credentials token, JWT verification with the configured realm issuer and realm-management audience (valid and tampered), OIDC discovery, JWKS, realm listing, `401`/`404` mapping to typed exceptions |
 | `UserLifecycleE2ETest` | User management through the service facade: `ensureUserIdentifierAttribute` (idempotent, claim exposed through the realm `profile` scope) -> `createUser` with role sync -> `findUser` by local identifier only -> `searchUsers` -> `loginUser` (roles and identifier claim present in the real access token) -> `verifyJwt` -> `refreshToken` -> wrong password -> `updateUser` (profile change and role replacement) -> `deleteUser`; plus importing a user with a **bcrypt** password hash and logging in with the original password |
 | `ClientScopeE2ETest` | Client scope create/read/update/delete with realm assignment, protocol mapper create/update/delete |
 
@@ -182,6 +182,13 @@ The bcrypt import test needs a `bcrypt` password-hashing provider. Stock Keycloa
 `bcrypt`, `md5` and `argon` (the names `HashAlgorithm` uses) come from a custom provider extension. The suite reads the
 provider list from `/admin/serverinfo` (in mode 1 with the API client's token). If that is not possible it skips the
 test with a hint; set `KEYCLOAK_E2E_PASSWORD_HASHING_PROVIDERS=bcrypt` when you know the server supports it.
+
+JWT verification uses expected values from the stand configuration, not from the
+token being checked. The client-credentials test expects the realm-management
+client audience (`realm-management`, or `master-realm` for master). The user-login
+test expects `account`, supplied by the standard account client role mappings.
+Preconfigured stands must expose these audiences in access tokens through their
+client scopes/mappers.
 
 Not covered: `createRealm(...)`, because it needs `create-realm` in `master`, which is deliberately outside the API
 client's least-privilege setup.
