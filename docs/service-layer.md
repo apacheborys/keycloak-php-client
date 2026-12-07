@@ -8,7 +8,7 @@
 - role management;
 - user identifier attribute management;
 - OIDC authentication;
-- JWT verification;
+- application JWT acceptance;
 - realm listing.
 
 In practice, the facade mixes two kinds of operations:
@@ -122,7 +122,61 @@ The method intentionally hides the multi-step orchestration required to make thi
 
 ### `verifyJwt`
 
-- delegated to `KeycloakJwtVerificationService`.
+`KeycloakService` owns the receiving application's issuer/audience restrictions.
+It requires both allowlists and applies them before calling the lower-level verifier:
+
+```php
+$valid = $service->verifyJwt(
+    jwt: $rawAccessToken,
+    allowedIssuers: ['https://identity.example.test/realms/demo'],
+    allowedAudiences: ['orders-api'],
+);
+```
+
+The two lists must come from trusted application configuration, independently of
+the token. Empty lists, associative arrays and blank/non-string entries throw
+`InvalidArgumentException`. There are no defaults that silently disable checks.
+
+- `iss` must exactly match an allowed issuer, including scheme, host, port and path.
+  No URL normalization is performed.
+- `aud` may be a non-empty string or a non-empty JSON array of non-empty strings.
+  At least one audience must exactly match an allowed value; additional audiences
+  are permitted. JSON objects and other types are rejected.
+- `azp` identifies the requesting client. It is not compared with `aud`, is not an
+  additional client allowlist and never replaces a missing or mismatched audience.
+- Claims that fail these checks are rejected by the facade before delegating to
+  the verifier, so no discovery/JWKS HTTP calls occur for them.
+- `KeycloakJwtVerificationService` owns signature verification, existing `exp`/`iat`
+  checks, and discovery issuer/key binding. The discovery document's issuer must
+  exactly match the token's issuer before its signing key is requested.
+- Failed acceptance/verification returns `false`; discovery/JWK request failures
+  retain their existing `false` behavior.
+
+Keycloak can populate `aud` through an Audience or Audience Resolve protocol
+mapper. An OAuth client ID in `azp` does not automatically make it an access-token
+audience. The two independent lists trust every allowed issuer for every allowed
+audience; issuer-specific audience mappings are not represented by this API.
+
+The two contracts are deliberately separate:
+
+| Contract | Implementation | Method | Meaning of success |
+| --- | --- | --- | --- |
+| `KeycloakJwtAcceptanceServiceInterface` | `KeycloakService` | `verifyJwt($jwt, $allowedIssuers, $allowedAudiences)` | Token passes the application restrictions and the lower-level checks |
+| `KeycloakJwtVerificationServiceInterface` | `KeycloakJwtVerificationService` | `verifyJwt($jwt)` | Signature, time and discovery issuer/key binding checks pass |
+
+`KeycloakServiceInterface` extends the acceptance contract, not the lower-level
+verification contract. Neither JWT contract extends the other. The facade injects
+the lower-level verification interface; the factory wires the existing verifier.
+A direct lower-level success does not establish that the token is intended for
+the receiving API. API authentication should use the acceptance contract.
+
+**Breaking change:** facade callers must now pass both lists. The lower-level
+verifier keeps its one-argument signature. Integrations such as the Symfony bundle
+must inject/alias `KeycloakJwtAcceptanceServiceInterface` to the facade and supply
+their application configuration explicitly. An existing alias from
+`KeycloakJwtVerificationServiceInterface` to `KeycloakService` is no longer valid:
+that interface describes the lower-level verifier only. Update call sites and
+service bindings together before upgrading.
 
 ## Service Boundary Notes
 
@@ -158,7 +212,8 @@ flowchart LR
 
 Interpretation:
 
-- orchestration lives in focused services rather than in the facade itself;
+- user, role and attribute orchestration lives in focused services;
+- the facade owns the application JWT acceptance policy and delegates technical token verification;
 - mapper resolution is a dependency of user- and role-oriented workflows, not of the HTTP layer;
 - the facade stays small and coordinates service composition rather than re-implementing workflow logic.
 - application code should depend on this facade/service graph rather than on transport clients directly.

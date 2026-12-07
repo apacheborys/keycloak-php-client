@@ -32,6 +32,7 @@ use Apacheborys\KeycloakPhpClient\ValueObject\OidcGrantType;
 use LogicException;
 use OpenSSLAsymmetricKey;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Ramsey\Uuid\Uuid;
 use RuntimeException;
 
@@ -825,7 +826,11 @@ final class KeycloakServiceTest extends TestCase
         );
         $service = $this->createService($httpClient, $mapper);
 
-        self::assertFalse($service->verifyJwt('malformed.jwt.token'));
+        self::assertFalse($service->verifyJwt(
+            'malformed.jwt.token',
+            ['http://localhost:8080/realms/master'],
+            ['account'],
+        ));
         self::assertSame([], $httpClient->getCalls());
     }
 
@@ -848,7 +853,11 @@ final class KeycloakServiceTest extends TestCase
         );
         $httpClient->queueResult('getJwk', $bundle['jwks']->findByKid(kid: 'test-kid'));
 
-        self::assertTrue($service->verifyJwt($bundle['jwt']));
+        self::assertTrue($service->verifyJwt(
+            $bundle['jwt'],
+            ['http://localhost:8080/realms/master'],
+            ['account'],
+        ));
         self::assertSame(
             [
                 [
@@ -869,6 +878,24 @@ final class KeycloakServiceTest extends TestCase
         );
     }
 
+    #[DataProvider('unacceptableJwtPolicies')]
+    public function testVerifyJwtAppliesCallerIssuerAndAudienceRestrictions(array $issuers, array $audiences): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $mapper = new ServiceTestMapper($this->buildProfileDto(), $this->buildTokenRequestDto());
+        $service = $this->createService($httpClient, $mapper);
+        $bundle = $this->buildSignedTokenAndJwks(realm: 'master');
+
+        self::assertFalse($service->verifyJwt($bundle['jwt'], $issuers, $audiences));
+        self::assertSame([], $httpClient->getCalls());
+    }
+
+    public static function unacceptableJwtPolicies(): iterable
+    {
+        yield 'issuer mismatch' => [['https://another.example.test/realms/master'], ['account']];
+        yield 'audience mismatch despite matching azp' => [['http://localhost:8080/realms/master'], ['backend']];
+    }
+
     public function testVerifyJwtReturnsFalseWhenOpenIdConfigurationRequestFails(): void
     {
         $httpClient = new TestKeycloakHttpClient();
@@ -884,7 +911,11 @@ final class KeycloakServiceTest extends TestCase
             new RuntimeException('OpenID configuration is unavailable')
         );
 
-        self::assertFalse($service->verifyJwt($bundle['jwt']));
+        self::assertFalse($service->verifyJwt(
+            $bundle['jwt'],
+            ['http://localhost:8080/realms/master'],
+            ['account'],
+        ));
         self::assertSame(
             [
                 [

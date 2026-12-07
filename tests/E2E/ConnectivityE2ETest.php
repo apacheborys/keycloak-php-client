@@ -9,6 +9,7 @@ use Apacheborys\KeycloakPhpClient\Entity\KeycloakRealm;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakAuthenticationException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakNotFoundException;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ETestCase;
+use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2EStand;
 use PHPUnit\Framework\Attributes\Group;
 use Ramsey\Uuid\Uuid;
 
@@ -34,8 +35,11 @@ final class ConnectivityE2ETest extends E2ETestCase
         $service = self::createService(httpClient: self::createHttpClient(), mappers: []);
         $rawToken = self::createTokenProvider()->getAccessToken()->getRawToken();
 
-        self::assertTrue($service->verifyJwt($rawToken));
-        self::assertFalse($service->verifyJwt(self::tamperSignature($rawToken)));
+        $issuers = [self::$config->baseUrl . '/realms/' . self::$config->realm];
+        $audiences = [E2EStand::managementClientId(self::$config->realm)];
+
+        self::assertTrue($service->verifyJwt($rawToken, $issuers, $audiences));
+        self::assertFalse($service->verifyJwt(self::tamperSignature($rawToken), $issuers, $audiences));
     }
 
     public function testOpenIdConfigurationAndJwksAreDiscovered(): void

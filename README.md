@@ -56,6 +56,12 @@ Main service components:
 - `KeycloakJwtVerificationService`
 - `KeycloakRealmService`
 
+For incoming API tokens, use `KeycloakJwtAcceptanceServiceInterface`, implemented
+by `KeycloakService`, to enforce issuer/audience restrictions as well as technical
+verification. `KeycloakJwtVerificationServiceInterface` belongs only to the
+lower-level `KeycloakJwtVerificationService` (signature, time and discovery/key
+binding); its result alone does not determine acceptance by an application.
+
 Recommended composition flow:
 
 1. Build transport dependencies via `KeycloakHttpClientFactory`.
@@ -125,7 +131,11 @@ $service = $serviceFactory->create(
 );
 
 $tokenResponse = $service->loginUser($localUser, 'PlainPassword123!');
-$isValid = $service->verifyJwt($tokenResponse->getAccessToken()->getRawToken());
+$isValid = $service->verifyJwt(
+    jwt: $tokenResponse->getAccessToken()->getRawToken(),
+    allowedIssuers: ['http://localhost:8080/realms/master'],
+    allowedAudiences: ['my-api'], // Configure Keycloak to include this resource in aud.
+);
 $freshKeycloakUser = $service->findUser($localUser);
 $matchedUsers = $service->searchUsers(
     new SearchUsersDto(

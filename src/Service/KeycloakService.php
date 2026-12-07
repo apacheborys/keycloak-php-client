@@ -12,8 +12,10 @@ use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakRealm;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserInterface;
+use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Service\Internal\LocalUserMapperResolver;
 use Override;
+use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
@@ -27,6 +29,7 @@ final readonly class KeycloakService implements KeycloakServiceInterface
         private KeycloakJwtVerificationServiceInterface $jwtVerificationService,
         private KeycloakRealmServiceInterface $realmService,
         private LocalUserMapperResolver $mapperResolver,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -120,9 +123,69 @@ final readonly class KeycloakService implements KeycloakServiceInterface
     }
 
     #[Override]
-    public function verifyJwt(string $jwt): bool
+    public function verifyJwt(string $jwt, array $allowedIssuers, array $allowedAudiences): bool
     {
+        $this->validateAllowlist($allowedIssuers, 'allowedIssuers');
+        $this->validateAllowlist($allowedAudiences, 'allowedAudiences');
+        $jwtFingerprint = sha1(string: $jwt);
+
+        try {
+            $token = JsonWebToken::fromRawToken(rawToken: $jwt);
+        } catch (\Throwable) {
+            $this->logger?->debug('JWT acceptance failed: unable to parse token.', [
+                'jwt_fingerprint' => $jwtFingerprint,
+                'reason' => 'token_parse_failed',
+            ]);
+
+            return false;
+        }
+
+        if (!in_array($token->getPayload()->getIss(), $allowedIssuers, true)) {
+            $this->logger?->debug('JWT acceptance failed: issuer is not allowed.', [
+                'jwt_fingerprint' => $jwtFingerprint,
+                'reason' => 'issuer_not_allowed',
+            ]);
+
+            return false;
+        }
+
+        if (!$this->verifyAudience($token, $allowedAudiences)) {
+            $this->logger?->debug('JWT acceptance failed: audience is not allowed.', [
+                'jwt_fingerprint' => $jwtFingerprint,
+                'reason' => 'audience_not_allowed',
+            ]);
+
+            return false;
+        }
+
         return $this->jwtVerificationService->verifyJwt(jwt: $jwt);
+    }
+
+    /**
+     * @param list<string> $values
+     */
+    private function validateAllowlist(array $values, string $parameterName): void
+    {
+        if ($values === [] || !array_is_list($values)) {
+            throw new \InvalidArgumentException($parameterName . ' must be a non-empty list of non-empty strings.');
+        }
+
+        foreach ($values as $value) {
+            if (!is_string($value) || trim($value) === '') {
+                throw new \InvalidArgumentException($parameterName . ' must be a non-empty list of non-empty strings.');
+            }
+        }
+    }
+
+    /**
+     * @param list<string> $allowedAudiences
+     */
+    private function verifyAudience(JsonWebToken $token, array $allowedAudiences): bool
+    {
+        return array_any(
+            $token->getPayload()->getAud(),
+            static fn (string $audience): bool => in_array($audience, $allowedAudiences, true),
+        );
     }
 
     #[Override]

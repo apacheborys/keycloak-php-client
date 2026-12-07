@@ -66,6 +66,16 @@ final readonly class JsonWebToken implements JsonSerializable
         $decodedPayload = json_decode(json: $payloadJson, associative: true, flags: JSON_THROW_ON_ERROR);
         Assert::that($decodedPayload)->isArray();
 
+        // Preserve the JSON type of aud: an object (including numeric keys) is not an audience array.
+        $payloadObject = json_decode(json: $payloadJson, flags: JSON_THROW_ON_ERROR);
+        if (
+            is_array($decodedPayload)
+            && $payloadObject instanceof \stdClass
+            && property_exists($payloadObject, 'aud')
+        ) {
+            $decodedPayload['aud'] = $payloadObject->aud;
+        }
+
         /** @var array $decodedPayload */
 
         return new self(
