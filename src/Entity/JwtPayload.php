@@ -330,6 +330,7 @@ final readonly class JwtPayload
         Assert::that($data)->isArray()->notEmpty();
 
         /** @var array $data */
+        Assert::that(array_is_list($data))->true();
         $values = [];
         foreach ($data as $value) {
             Assert::that($value)->string()->notEmpty();

@@ -107,6 +107,13 @@ For application code, the service layer is the intended runtime boundary. The HT
 - `KeycloakHttpClientFactory` creates `KeycloakHttpClientInterface`.
 - `KeycloakServiceFactory` creates `KeycloakServiceInterface`.
 
+JWT acceptance and token verification use distinct contracts. The facade
+implements `KeycloakJwtAcceptanceServiceInterface` and owns the application's
+allowed issuers/audiences. It delegates signature, temporal and discovery issuer/key
+binding checks to `KeycloakJwtVerificationServiceInterface`, implemented by
+`KeycloakJwtVerificationService`. The facade does not implement that lower-level
+interface; a direct verifier success does not establish acceptance by an API.
+
 ## HTTP Composition
 
 `KeycloakHttpClient` is a facade over specialized clients:

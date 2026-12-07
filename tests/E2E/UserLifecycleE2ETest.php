@@ -182,7 +182,11 @@ final class UserLifecycleE2ETest extends E2ETestCase
         self::assertTrue($payload->getSub()->equals(self::requireUserId()));
         self::assertContains(self::resourceName('reader'), $payload->getRealmAccess()['roles']);
         self::assertSame(self::localId(), $payload->getClaim(self::$claimName));
-        self::assertTrue(self::$service->verifyJwt($tokens->getAccessToken()->getRawToken()));
+        self::assertTrue(self::$service->verifyJwt(
+            $tokens->getAccessToken()->getRawToken(),
+            [self::$config->baseUrl . '/realms/' . self::$config->realm],
+            ['account'],
+        ));
 
         $refreshToken = $tokens->getRefreshToken();
         self::assertNotNull($refreshToken);

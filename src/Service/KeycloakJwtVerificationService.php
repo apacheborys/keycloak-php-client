@@ -68,6 +68,15 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
         try {
             $openIdConfiguration = $this->httpClient->getOpenIdConfiguration(realm: $realm);
 
+            if ($openIdConfiguration->getIssuer() !== $token->getPayload()->getIss()) {
+                $this->debug('JWT verification failed: discovery issuer does not match token issuer.', [
+                    'jwt_fingerprint' => $jwtFingerprint,
+                    'reason' => 'discovery_issuer_mismatch',
+                ]);
+
+                return false;
+            }
+
             $jwk = $this->httpClient->getJwk(
                 realm: $realm,
                 kid: $token->getHeader()->getKid(),
