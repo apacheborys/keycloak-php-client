@@ -15,7 +15,7 @@
 - [DTO Layout](dto-layout.md)
   Request/response namespace grouping, placement rules, and migration notes for DTO imports.
 - [User Profile Attributes](user-profile-attributes.md)
-  Bootstrap flow for application-specific identifier attributes and JWT exposure.
+  The user-profile schema: attributes, groups, validators, annotations, and the identifier-attribute bootstrap flow.
 - [Client Scopes and Mappers](client-scopes-and-mappers.md)
   Scope and mapper DTOs, dedicated mapper lookup, and protocol-mapper upsert behavior.
 - [Testing and Quality](testing-and-quality.md)

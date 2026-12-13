@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\E2E\Support;
 
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\AttributeValueDto;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientFactory;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Mapper\LocalKeycloakUserBridgeMapperInterface;
@@ -85,6 +87,33 @@ abstract class E2ETestCase extends TestCase
     protected static function resourceName(string $suffix): string
     {
         return 'e2e-' . static::$runId . '-' . $suffix;
+    }
+
+    /**
+     * Values for user-profile attributes the realm requires from an administrator but the test does
+     * not set itself. Without them Keycloak rejects every user creation in a realm that already
+     * carries a required application attribute; see E2ERequiredAttributes.
+     *
+     * @param list<string> $managedAttributeNames attributes the test sets itself
+     * @return list<AttributeValueDto>
+     */
+    protected static function requiredRealmAttributeValues(
+        KeycloakHttpClientInterface $httpClient,
+        array $managedAttributeNames = [],
+    ): array {
+        $profile = $httpClient->getUserProfile(
+            dto: new GetUserProfileDto(realm: static::$config->realm),
+        );
+
+        try {
+            return E2ERequiredAttributes::valuesFor(
+                profile: $profile,
+                managedAttributeNames: $managedAttributeNames,
+                runId: static::$runId,
+            );
+        } catch (E2EUnsupportedRealmException $exception) {
+            self::markTestSkipped($exception->getMessage());
+        }
     }
 
     /**

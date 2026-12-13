@@ -17,6 +17,9 @@ src/DTO/
   Response/
     Oidc/
     Realm/
+  Realm/
+    UserProfile/
+      Validators/
 ```
 
 The test tree mirrors this structure:
@@ -53,7 +56,21 @@ The goal is to group by bounded context, not by CRUD verb.
 ### Response DTOs follow upstream API surfaces
 
 - `DTO\Response\Oidc\*` for OpenID configuration, JWK and token response models
-- `DTO\Response\Realm\*` for Admin REST realm models such as client scopes and user-profile documents
+- `DTO\Response\Realm\*` for Admin REST realm models such as client scopes
+
+### Document models that are read *and* written live outside `Request`/`Response`
+
+Some Admin REST resources are documents: the client reads the whole document, changes a part of it
+and writes it back. The same DTO is then both the response model and the request payload, and
+putting it under `Response\*` would misname half of its use.
+
+- `DTO\Realm\UserProfile\*` for the realm user-profile document (`UserProfileDto`, `AttributeDto`,
+  `AttributeRequiredDto`, `UserProfileGroupDto`) and `DTO\Realm\UserProfile\Validators\*` for
+  attribute validators.
+
+These are returned by `getUserProfile()` and, at the same time, carried into Keycloak by
+`CreateUserProfileAttributeDto` / `UpdateUserProfileAttributeDto`, which stay under `Request\*`
+because they are genuine request payloads (realm plus the attribute to write).
 
 ## Why This Layout Is Better Than a Flat Directory
 
@@ -63,6 +80,20 @@ The goal is to group by bounded context, not by CRUD verb.
 - adding new features does not make one directory increasingly noisy.
 
 ## Namespace Migration Examples
+
+### Breaking change: the user-profile model moved out of `Response`
+
+The user-profile document model moved from `DTO\Response\Realm\UserProfile\*` to
+`DTO\Realm\UserProfile\*`. Only the namespace changed; class names and behaviour did not. Update
+imports with a search and replace:
+
+```text
+Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\   ->   Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\
+```
+
+Affected classes: `UserProfileDto`, `AttributeDto`, `AttributeRequiredDto`, `UserProfileGroupDto`
+and everything under `Validators\`. `DTO\Response\Realm\ClientScopeDto` and the protocol-mapper DTOs
+are unaffected.
 
 Examples of grouped imports:
 

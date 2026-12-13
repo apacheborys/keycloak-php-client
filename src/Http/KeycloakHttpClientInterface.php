@@ -15,7 +15,7 @@ interface KeycloakHttpClientInterface extends
     UserManagementHttpClientInterface,
     RoleManagementHttpClientInterface,
     ClientScopeManagementHttpClientInterface,
-    RealmSettingsManagementHttpClientInterface
+    UserProfileManagementHttpClientInterface
 {
     public function getOpenIdConfiguration(string $realm, bool $allowToUseCache = true): OpenIdConfigurationDto;
 

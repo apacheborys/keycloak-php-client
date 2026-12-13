@@ -23,9 +23,14 @@ use Ramsey\Uuid\Uuid;
  */
 final readonly class E2EUserMapper implements LocalKeycloakUserBridgeMapperInterface
 {
+    /**
+     * @param list<AttributeValueDto> $requiredRealmAttributes attributes the realm demands from an
+     *        administrator but the local user does not carry, as a real mapper would supply them
+     */
     public function __construct(
         private E2EConfig $config,
         private string $localUserIdAttributeName,
+        private array $requiredRealmAttributes = [],
     ) {
     }
 
@@ -52,7 +57,7 @@ final readonly class E2EUserMapper implements LocalKeycloakUserBridgeMapperInter
             firstName: $localUser->getFirstName(),
             lastName: $localUser->getLastName(),
             realm: $this->config->realm,
-            attributes: [$this->getLocalUserIdAttribute($localUser)],
+            attributes: $this->attributesOf($localUser),
         );
     }
 
@@ -103,8 +108,8 @@ final readonly class E2EUserMapper implements LocalKeycloakUserBridgeMapperInter
                 enabled: $newUserVersion->isEnabled(),
                 firstName: $newUserVersion->getFirstName(),
                 lastName: $newUserVersion->getLastName(),
-                // Keycloak replaces the attribute map on update, so the identifier must be resent.
-                attributes: [$this->getLocalUserIdAttribute($newUserVersion)],
+                // Keycloak replaces the attribute map on update, so every attribute must be resent.
+                attributes: $this->attributesOf($newUserVersion),
             ),
             userId: $keycloakId !== null ? Uuid::fromString($keycloakId) : null,
             localUserId: $newUserVersion->getId(),
@@ -122,6 +127,14 @@ final readonly class E2EUserMapper implements LocalKeycloakUserBridgeMapperInter
     public function support(KeycloakUserInterface $localUser): bool
     {
         return true;
+    }
+
+    /**
+     * @return list<AttributeValueDto>
+     */
+    private function attributesOf(KeycloakUserInterface $localUser): array
+    {
+        return [$this->getLocalUserIdAttribute($localUser), ...$this->requiredRealmAttributes];
     }
 
     private function rolesOf(KeycloakUserInterface $localUser): UserRolesDto

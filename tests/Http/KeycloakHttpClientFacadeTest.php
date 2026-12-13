@@ -19,9 +19,12 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\AttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\UserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\UserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
@@ -29,7 +32,7 @@ use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\ClientScopeManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\OidcInteractionHttpClientInterface;
-use Apacheborys\KeycloakPhpClient\Http\RealmSettingsManagementHttpClientInterface;
+use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\RoleManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\UserManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
@@ -264,7 +267,7 @@ final class KeycloakHttpClientFacadeTest extends TestCase
         self::assertSame($expected, $client->getOpenIdConfiguration('master'));
     }
 
-    public function testGetUserProfileDelegatesToRealmSettingsManagement(): void
+    public function testGetUserProfileDelegatesToUserProfileManagement(): void
     {
         $dto = new GetUserProfileDto(realm: 'master');
         $expected = new UserProfileDto(
@@ -276,18 +279,42 @@ final class KeycloakHttpClientFacadeTest extends TestCase
             ],
         );
 
-        $realmSettingsManagement = $this->createMock(RealmSettingsManagementHttpClientInterface::class);
-        $realmSettingsManagement
+        $userProfileManagement = $this->createMock(UserProfileManagementHttpClientInterface::class);
+        $userProfileManagement
             ->expects(self::once())
             ->method('getUserProfile')
             ->with($dto)
             ->willReturn($expected);
 
         $client = $this->createClient(
-            realmSettingsManagement: $realmSettingsManagement,
+            userProfileManagement: $userProfileManagement,
         );
 
         self::assertSame($expected, $client->getUserProfile($dto));
+    }
+
+    public function testUserProfileGroupOperationsDelegateToTheUserProfileClient(): void
+    {
+        $group = new UserProfileGroupDto(name: 'company');
+        $expected = new UserProfileDto(groups: [$group]);
+
+        $createDto = new CreateUserProfileGroupDto(realm: 'master', group: $group);
+        $updateDto = new UpdateUserProfileGroupDto(realm: 'master', group: $group);
+        $deleteDto = new DeleteUserProfileGroupDto(realm: 'master', groupName: 'company');
+
+        $userProfileManagement = $this->createMock(UserProfileManagementHttpClientInterface::class);
+        $userProfileManagement->expects(self::once())->method('createUserProfileGroup')
+            ->with($createDto)->willReturn($expected);
+        $userProfileManagement->expects(self::once())->method('updateUserProfileGroup')
+            ->with($updateDto)->willReturn($expected);
+        $userProfileManagement->expects(self::once())->method('deleteUserProfileGroup')
+            ->with($deleteDto)->willReturn($expected);
+
+        $client = $this->createClient(userProfileManagement: $userProfileManagement);
+
+        self::assertSame($expected, $client->createUserProfileGroup($createDto));
+        self::assertSame($expected, $client->updateUserProfileGroup($updateDto));
+        self::assertSame($expected, $client->deleteUserProfileGroup($deleteDto));
     }
 
     public function testRequestOidcTokenDelegatesToOidcInteractionRequestToken(): void
@@ -358,14 +385,14 @@ final class KeycloakHttpClientFacadeTest extends TestCase
         ?UserManagementHttpClientInterface $userManagement = null,
         ?RoleManagementHttpClientInterface $roleManagement = null,
         ?ClientScopeManagementHttpClientInterface $clientScopeManagement = null,
-        ?RealmSettingsManagementHttpClientInterface $realmSettingsManagement = null,
+        ?UserProfileManagementHttpClientInterface $userProfileManagement = null,
         ?OidcInteractionHttpClientInterface $oidcInteraction = null,
     ): KeycloakHttpClient {
         return new KeycloakHttpClient(
             userManagement: $userManagement ?? $this->createStub(UserManagementHttpClientInterface::class),
             roleManagement: $roleManagement ?? $this->createStub(RoleManagementHttpClientInterface::class),
             clientScopeManagement: $clientScopeManagement ?? $this->createStub(ClientScopeManagementHttpClientInterface::class),
-            realmSettingsManagement: $realmSettingsManagement ?? $this->createStub(RealmSettingsManagementHttpClientInterface::class),
+            userProfileManagement: $userProfileManagement ?? $this->createStub(UserProfileManagementHttpClientInterface::class),
             oidcInteraction: $oidcInteraction ?? $this->createStub(OidcInteractionHttpClientInterface::class),
         );
     }

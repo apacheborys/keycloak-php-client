@@ -7,11 +7,15 @@ namespace Apacheborys\KeycloakPhpClient\Tests\Service;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\AttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\UserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\PatternValidatorDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakUserIdentifierAttributeService;
 use LogicException;
@@ -290,6 +294,154 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
                 createIfMissing: false,
                 exposeInJwt: true,
             ),
+        );
+    }
+
+    public function testDeclaredValidatorsAreWrittenWhenTheAttributeIsCreated(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(httpClient: $httpClient);
+
+        $httpClient->queueResult('getUserProfile', new UserProfileDto());
+        $httpClient->queueResult('createUserProfileAttribute', new UserProfileDto());
+
+        $service->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                createIfMissing: true,
+                validators: new AttributeValidatorsDto([
+                    new LengthValidatorDto(min: 3, max: 64),
+                    new PatternValidatorDto(pattern: '^[a-z0-9-]+$', errorMessage: 'invalid-external-user-id'),
+                ]),
+            ),
+        );
+
+        /** @var CreateUserProfileAttributeDto $createDto */
+        $createDto = $httpClient->getCalls()[1]['args'][0];
+        self::assertSame(
+            [
+                'length' => ['min' => 3, 'max' => 64],
+                'pattern' => ['pattern' => '^[a-z0-9-]+$', 'error-message' => 'invalid-external-user-id'],
+            ],
+            $createDto->getAttribute()->getValidations(),
+        );
+    }
+
+    public function testDeclaredValidatorsAreAppliedToAnExistingAttributeWithoutDroppingRealmOnes(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(httpClient: $httpClient);
+
+        // The attribute already exists and somebody configured validators for it in Keycloak.
+        $httpClient->queueResult(
+            'getUserProfile',
+            new UserProfileDto(
+                attributes: [
+                    AttributeDto::fromArray([
+                        'name' => 'external-user-id',
+                        'displayName' => 'External user id',
+                        'validations' => [
+                            'length' => ['min' => 1],
+                            'up-username-not-idn-homograph' => [],
+                            'custom-validator' => ['flag' => true],
+                        ],
+                    ]),
+                ],
+            ),
+        );
+        $httpClient->queueResult('updateUserProfileAttribute', new UserProfileDto());
+
+        $service->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                createIfMissing: false,
+                validators: new AttributeValidatorsDto([new LengthValidatorDto(min: 3, max: 64)]),
+            ),
+        );
+
+        self::assertSame(
+            ['getUserProfile', 'updateUserProfileAttribute'],
+            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+        );
+
+        /** @var UpdateUserProfileAttributeDto $updateDto */
+        $updateDto = $httpClient->getCalls()[1]['args'][0];
+        self::assertSame(
+            [
+                'length' => ['min' => 3, 'max' => 64],
+                'up-username-not-idn-homograph' => [],
+                'custom-validator' => ['flag' => true],
+            ],
+            $updateDto->getAttribute()->getValidations(),
+        );
+    }
+
+    public function testNothingIsWrittenWhenTheExistingAttributeAlreadyMatchesTheDeclaration(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(httpClient: $httpClient);
+
+        $httpClient->queueResult(
+            'getUserProfile',
+            new UserProfileDto(
+                attributes: [
+                    AttributeDto::fromArray([
+                        'name' => 'external-user-id',
+                        'validations' => ['length' => ['min' => 3, 'max' => 64]],
+                    ]),
+                ],
+            ),
+        );
+
+        $service->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                createIfMissing: false,
+                validators: new AttributeValidatorsDto([new LengthValidatorDto(min: 3, max: 64)]),
+            ),
+        );
+
+        self::assertSame(
+            ['getUserProfile'],
+            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+        );
+    }
+
+    public function testExistingAttributeIsNotTouchedWhenNoValidatorsAreDeclared(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(httpClient: $httpClient);
+
+        $httpClient->queueResult(
+            'getUserProfile',
+            new UserProfileDto(
+                attributes: [
+                    AttributeDto::fromArray([
+                        'name' => 'external-user-id',
+                        'validations' => ['length' => ['min' => 3]],
+                    ]),
+                ],
+            ),
+        );
+
+        $service->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                createIfMissing: false,
+            ),
+        );
+
+        self::assertSame(
+            ['getUserProfile'],
+            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 

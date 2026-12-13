@@ -14,6 +14,9 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeProto
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\DeleteRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeByIdDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
@@ -28,7 +31,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\UserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwksDto;
@@ -254,6 +257,33 @@ final class TestKeycloakHttpClient implements KeycloakHttpClientInterface
 
     #[Override]
     public function deleteUserProfileAttribute(DeleteUserProfileAttributeDto $dto): UserProfileDto
+    {
+        /** @var UserProfileDto $result */
+        $result = $this->nextResult(method: __FUNCTION__, args: [$dto]);
+
+        return $result;
+    }
+
+    #[Override]
+    public function createUserProfileGroup(CreateUserProfileGroupDto $dto): UserProfileDto
+    {
+        /** @var UserProfileDto $result */
+        $result = $this->nextResult(method: __FUNCTION__, args: [$dto]);
+
+        return $result;
+    }
+
+    #[Override]
+    public function updateUserProfileGroup(UpdateUserProfileGroupDto $dto): UserProfileDto
+    {
+        /** @var UserProfileDto $result */
+        $result = $this->nextResult(method: __FUNCTION__, args: [$dto]);
+
+        return $result;
+    }
+
+    #[Override]
+    public function deleteUserProfileGroup(DeleteUserProfileGroupDto $dto): UserProfileDto
     {
         /** @var UserProfileDto $result */
         $result = $this->nextResult(method: __FUNCTION__, args: [$dto]);

@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\Tests\Http\Internal;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\ClientScopeManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\RoleManagementHttpClientInterface;
-use Apacheborys\KeycloakPhpClient\Http\RealmSettingsManagementHttpClientInterface;
+use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\UserManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\Internal\KeycloakHttpCore;
 use Apacheborys\KeycloakPhpClient\Http\Internal\OidcInteractionHttpClient;
@@ -68,7 +68,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
             userManagement: $this->createStub(UserManagementHttpClientInterface::class),
             roleManagement: $this->createStub(RoleManagementHttpClientInterface::class),
             clientScopeManagement: $this->createStub(ClientScopeManagementHttpClientInterface::class),
-            realmSettingsManagement: $this->createStub(RealmSettingsManagementHttpClientInterface::class),
+            userProfileManagement: $this->createStub(UserProfileManagementHttpClientInterface::class),
             oidcInteraction: $oidcInteraction,
             baseUrl: $this->server->getBaseUrl(),
             clientId: 'backend',

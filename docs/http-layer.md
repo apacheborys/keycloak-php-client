@@ -9,7 +9,7 @@ This document describes the transport foundation used by the service layer. It i
 - `UserManagementHttpClientInterface`
 - `RoleManagementHttpClientInterface`
 - `ClientScopeManagementHttpClientInterface`
-- `RealmSettingsManagementHttpClientInterface`
+- `UserProfileManagementHttpClientInterface`
 
 Plus OIDC/JWT helper methods:
 
@@ -26,9 +26,41 @@ flowchart LR
     Facade --> User["UserManagementHttpClientInterface"]
     Facade --> Role["RoleManagementHttpClientInterface"]
     Facade --> Scope["ClientScopeManagementHttpClientInterface"]
-    Facade --> Realm["RealmSettingsManagementHttpClientInterface"]
+    Facade --> Profile["UserProfileManagementHttpClientInterface"]
     Facade --> Oidc["OIDC helper methods"]
 ```
+
+### Breaking change: `RealmSettingsManagementHttpClient` was renamed
+
+`RealmSettingsManagementHttpClientInterface` is now `UserProfileManagementHttpClientInterface` (and
+`Internal\RealmSettingsManagementHttpClient` is `Internal\UserProfileManagementHttpClient`). It never
+managed realm settings in general - only Realm Settings -> **User profile** - and the broad name both
+oversold it and blocked the name for the other tabs of that screen. Method names did not change, so
+code using the facade is unaffected.
+
+Note the neighbouring contract: `UserManagementHttpClientInterface` manages **users**, this one
+manages the realm's **user-profile schema** that those users are validated against.
+
+### Using One Client Directly
+
+An application does not have to go through the service layer or the facade. Every specialized
+interface is part of `KeycloakHttpClientInterface`, so a class can depend on just the narrow contract
+it needs and be handed the client the factory returns:
+
+```php
+final readonly class ProfileSchemaInstaller
+{
+    public function __construct(private UserProfileManagementHttpClientInterface $client)
+    {
+    }
+}
+
+// $httpClient comes from KeycloakHttpClientFactory::create(...)
+$installer = new ProfileSchemaInstaller(client: $httpClient);
+```
+
+`UserProfileManagementHttpClientInterface` is covered end to end this way by
+`UserProfileManagementE2ETest`, which never touches the service layer.
 
 ## Transport Philosophy
 
@@ -87,7 +119,7 @@ flowchart TB
     User["UserManagementHttpClient"] --> UserEndpoints["/users\n/users/{id}\n/users/{id}/reset-password"]
     Role["RoleManagementHttpClient"] --> RoleEndpoints["/roles\n/users/{id}/role-mappings"]
     Scope["ClientScopeManagementHttpClient"] --> ScopeEndpoints["/client-scopes\n/protocol-mappers/models"]
-    Realm["RealmSettingsManagementHttpClient"] --> RealmEndpoints["/users/profile"]
+    Profile["UserProfileManagementHttpClient"] --> ProfileEndpoints["/users/profile"]
     Oidc["OidcInteractionHttpClient"] --> OidcEndpoints["/protocol/openid-connect/*"]
 ```
 

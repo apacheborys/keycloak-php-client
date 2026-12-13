@@ -121,7 +121,7 @@ interface; a direct verifier success does not establish acceptance by an API.
 - `UserManagementHttpClient`
 - `RoleManagementHttpClient`
 - `ClientScopeManagementHttpClient`
-- `RealmSettingsManagementHttpClient`
+- `UserProfileManagementHttpClient`
 - `OidcInteractionHttpClient`
 
 ## Service Composition

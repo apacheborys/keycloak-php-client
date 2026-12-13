@@ -37,8 +37,9 @@ passed to the library under test, so a green run also proves that the documented
 
 1. **Pick a realm** that is not used by real users or live applications. A dedicated realm is strongly recommended.
    During a run the tests create and remove users, realm roles and client scopes (all named `e2e-<random>-...`), and
-   they **temporarily** add a *required* user-profile attribute plus a protocol mapper in the realm's `profile` client
-   scope. While that attribute exists, other users of the realm may be asked to complete their profile on login.
+   they **temporarily** add *required* user-profile attributes (one of them with validators) plus a protocol mapper in
+   the realm's `profile` client scope. While those attributes exist, other users of the realm may be asked to complete
+   their profile on login.
    Do not use `master` or any realm shared with running services.
 2. **Create the API client** in that realm by following
    [Keycloak API Client Setup](keycloak-api-client-setup.md) (Admin Console or Admin REST API), with:
@@ -168,6 +169,10 @@ jq -r '.problems[]' build/e2e/report.json
 | `ConnectivityE2ETest` | Client Credentials token, JWT verification with the configured realm issuer and realm-management audience (valid and tampered), OIDC discovery, JWKS, realm listing, `401`/`404` mapping to typed exceptions |
 | `UserLifecycleE2ETest` | User management through the service facade: `ensureUserIdentifierAttribute` (idempotent, claim exposed through the realm `profile` scope) -> `createUser` with role sync -> `findUser` by local identifier only -> `searchUsers` -> `loginUser` (roles and identifier claim present in the real access token) -> `verifyJwt` -> `refreshToken` -> wrong password -> `updateUser` (profile change and role replacement) -> `deleteUser`; plus importing a user with a **bcrypt** password hash and logging in with the original password |
 | `ClientScopeE2ETest` | Client scope create/read/update/delete with realm assignment, protocol mapper create/update/delete |
+| `UserProfileManagementE2ETest` | Realm Settings -> User profile through `UserProfileManagementHttpClientInterface` alone, without the service layer: read the profile, create/update/delete an attribute group, create an attribute carrying every console field (display name, group, "Enabled when", "Required for"/"Required when", permissions, multivalued, annotations, validators), set and remove single annotations, the scalar
+representation of an annotation surviving a rewrite, an unknown input type being refused on declaration
+but accepted through the lenient entry point, update it without losing untouched fields, the refusal to delete a group an attribute still references, and the library's own guards against creating what exists or deleting what does not |
+| `UserProfileValidatorsE2ETest` | User-profile attribute validators: declared validators are written and read back unchanged, Keycloak **enforces** them when a user is saved (invalid value rejected with the declared error message, valid value accepted), a validator configured outside the library survives the next `ensureUserIdentifierAttribute`, declaring a type replaces only that type, a repeated declaration writes nothing, and the realm's own attributes keep their validators |
 
 About the identifier attribute: applications normally use the shared `external-user-id` attribute
 (`LocalKeycloakUserBridgeMapperInterface::DEFAULT_LOCAL_USER_ID_ATTRIBUTE_NAME`) to keep one user identifier across
@@ -177,6 +182,24 @@ so it is safe for realms where that identifier is already in use. (Keycloak save
 so adding the temporary attribute rewrites the profile. All other attributes, including `external-user-id`, are sent
 back unchanged; the only normalization is an empty `"annotations": {}` on entries that had none, which Keycloak
 treats the same as an absent value.)
+
+### Realms That Already Require Attributes
+
+An attribute that the realm marks as required for the `admin` role (or required unconditionally)
+makes Keycloak reject **every** user created through the Admin REST API that omits it, with
+`error-user-attribute-required`. That is common in a realm an application already uses - for example
+one carrying a required `external-user-id`.
+
+The suite therefore reads the realm's user profile before creating users and fills every attribute it
+does not manage itself, deriving a value from that attribute's own validators (`options` -> an
+allowed option, `length` -> padded or truncated, `email`, `uri`, `iso-date`, `integer`, `double`,
+`multivalued` -> as many values as required, otherwise `e2e-<random>`). An attribute required only
+for the `user` role does not affect administrative creation and is left alone.
+
+If an attribute's validators make the value impossible to guess - in practice a `pattern` no generated
+value matches - the affected tests are **skipped** with a message naming the attribute and its
+pattern, instead of failing inside a user-creation call. Make that attribute optional for the `admin`
+role, or use a different realm.
 
 The bcrypt import test needs a `bcrypt` password-hashing provider. Stock Keycloak ships `pbkdf2*` and `argon2*` only;
 `bcrypt`, `md5` and `argon` (the names `HashAlgorithm` uses) come from a custom provider extension. The suite reads the
@@ -201,7 +224,8 @@ Cleanup cannot run if the PHP process is killed (for example `kill -9`, or closi
   Admin Console: realm settings -> **Action** -> **Delete**; or `DELETE /admin/realms/<realm>`. Deleting the realm
   also deletes the client.
 - Mode 1: in your realm, delete users, realm roles and client scopes whose names start with `e2e-`, user-profile
-  attributes named `e2e-...-external-id`, and protocol mappers in the `profile` client scope that map such attributes.
+  attributes named `e2e-...-external-id` and `e2e-...-validated-id`, and protocol mappers in the `profile` client
+  scope that map such attributes.
 
 ## Troubleshooting
 
@@ -215,5 +239,6 @@ Cleanup cannot run if the PHP process is killed (for example `kill -9`, or closi
 | `E2E preflight: ... cannot obtain a token` | wrong realm/client ID/secret, or **Service accounts roles** disabled on the client |
 | `E2E preflight: ... is missing client roles of "realm-management"` (or `"master-realm"`) | assign the listed roles to the client's service account; in `master` they are on the `master-realm` client |
 | `KeycloakAuthorizationException` (403) in a functional test | the token passed preflight but Keycloak still denies a call; please report it, the documented role list may be incomplete |
+| `KeycloakTransportException` (400) with `error-user-attribute-required` | a user-profile attribute of the realm is required but could not be filled; see [Realms That Already Require Attributes](#realms-that-already-require-attributes). The attribute named in the response body is the one to make optional for the `admin` role |
 | login tests fail with `unauthorized_client` | **Direct access grants** is not enabled on the client |
 | issuer assertions fail | `KEYCLOAK_E2E_BASE_URL` differs from the issuer Keycloak advertises (for example `localhost` vs `127.0.0.1`, or a proxy host) |
