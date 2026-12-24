@@ -259,6 +259,10 @@ Detailed docs are in [`docs/README.md`](docs/README.md):
 - testing strategy and local checks;
 - optional E2E tests against a real Keycloak ([guide](docs/e2e-testing.md)).
 
+Changes and upgrade notes are in [`CHANGELOG.md`](CHANGELOG.md). Design decisions (ADRs) for this
+library and its Symfony bundle are kept in
+[keycloak-cluster/docs/architecture](https://github.com/apacheborys/keycloak-cluster/blob/main/docs/architecture/README.md).
+
 ## Quality Checks
 
 ```bash
