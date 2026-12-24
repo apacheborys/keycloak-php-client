@@ -24,6 +24,13 @@ use Ramsey\Uuid\Uuid;
 
 final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 {
+    /**
+     * What Keycloak stores for an identifier attribute this library created: administrators edit it,
+     * users only see it. Fixtures of existing attributes use it so that tests about other fields are
+     * not affected by the edit-permission reconciliation.
+     */
+    private const array REALISTIC_PERMISSIONS = ['view' => ['admin', 'user'], 'edit' => ['admin']];
+
     public function testEnsureUserIdentifierAttributeThrowsWhenMissingAndAutoCreateDisabled(): void
     {
         $httpClient = new TestKeycloakHttpClient();
@@ -94,6 +101,11 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
             ['admin', 'user'],
             $createAttributeDto->getAttribute()->getRequired()?->getRoles(),
         );
+        self::assertSame(
+            ['view' => ['admin', 'user'], 'edit' => ['admin']],
+            $createAttributeDto->getAttribute()->getPermissions(),
+            'Only administrators may edit the identifier attribute: it decides which local user a token belongs to.',
+        );
     }
 
     public function testEnsureUserIdentifierAttributeCreatesProtocolMapperWhenExposeEnabled(): void
@@ -114,6 +126,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
                 attributes: [
                     new AttributeDto(
                         name: 'external-user-id',
+                        permissions: self::REALISTIC_PERMISSIONS,
                         displayName: 'External user id',
                     ),
                 ],
@@ -174,6 +187,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
                 attributes: [
                     new AttributeDto(
                         name: 'external-user-id',
+                        permissions: self::REALISTIC_PERMISSIONS,
                         displayName: 'External user id',
                     ),
                 ],
@@ -240,6 +254,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
                 attributes: [
                     new AttributeDto(
                         name: 'external-user-id',
+                        permissions: self::REALISTIC_PERMISSIONS,
                         displayName: 'External user id',
                     ),
                 ],
@@ -276,6 +291,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
                 attributes: [
                     new AttributeDto(
                         name: 'external-user-id',
+                        permissions: self::REALISTIC_PERMISSIONS,
                         displayName: 'External user id',
                     ),
                 ],
@@ -341,6 +357,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
                 attributes: [
                     AttributeDto::fromArray([
                         'name' => 'external-user-id',
+                        'permissions' => self::REALISTIC_PERMISSIONS,
                         'displayName' => 'External user id',
                         'validations' => [
                             'length' => ['min' => 1],
@@ -391,6 +408,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
                 attributes: [
                     AttributeDto::fromArray([
                         'name' => 'external-user-id',
+                        'permissions' => self::REALISTIC_PERMISSIONS,
                         'validations' => ['length' => ['min' => 3, 'max' => 64]],
                     ]),
                 ],
@@ -424,7 +442,156 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
                 attributes: [
                     AttributeDto::fromArray([
                         'name' => 'external-user-id',
+                        'permissions' => self::REALISTIC_PERMISSIONS,
                         'validations' => ['length' => ['min' => 3]],
+                    ]),
+                ],
+            ),
+        );
+
+        $service->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                createIfMissing: false,
+            ),
+        );
+
+        self::assertSame(
+            ['getUserProfile'],
+            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+        );
+    }
+
+    public function testUserEditPermissionIsRemovedFromAnExistingAttributeKeepingOtherEntries(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(httpClient: $httpClient);
+
+        $httpClient->queueResult(
+            'getUserProfile',
+            new UserProfileDto(
+                attributes: [
+                    AttributeDto::fromArray([
+                        'name' => 'external-user-id',
+                        'permissions' => ['view' => ['admin', 'user'], 'edit' => ['admin', 'user', 'custom-role']],
+                    ]),
+                ],
+            ),
+        );
+        $httpClient->queueResult('updateUserProfileAttribute', new UserProfileDto());
+
+        $service->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                createIfMissing: false,
+            ),
+        );
+
+        self::assertSame(
+            ['getUserProfile', 'updateUserProfileAttribute'],
+            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+        );
+
+        /** @var UpdateUserProfileAttributeDto $updateDto */
+        $updateDto = $httpClient->getCalls()[1]['args'][0];
+        self::assertSame(
+            ['view' => ['admin', 'user'], 'edit' => ['admin', 'custom-role']],
+            $updateDto->getAttribute()->getPermissions(),
+        );
+    }
+
+    public function testValidatorsAndPermissionsAreReconciledInASingleWrite(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(httpClient: $httpClient);
+
+        $httpClient->queueResult(
+            'getUserProfile',
+            new UserProfileDto(
+                attributes: [
+                    AttributeDto::fromArray([
+                        'name' => 'external-user-id',
+                        'permissions' => ['view' => ['admin', 'user'], 'edit' => ['admin', 'user']],
+                        'validations' => ['length' => ['min' => 1]],
+                    ]),
+                ],
+            ),
+        );
+        $httpClient->queueResult('updateUserProfileAttribute', new UserProfileDto());
+
+        $service->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                createIfMissing: false,
+                validators: new AttributeValidatorsDto([new LengthValidatorDto(min: 3, max: 64)]),
+            ),
+        );
+
+        self::assertSame(
+            ['getUserProfile', 'updateUserProfileAttribute'],
+            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+        );
+
+        /** @var UpdateUserProfileAttributeDto $updateDto */
+        $updateDto = $httpClient->getCalls()[1]['args'][0];
+        self::assertSame(['admin'], $updateDto->getAttribute()->getPermissions()['edit']);
+        self::assertSame(['length' => ['min' => 3, 'max' => 64]], $updateDto->getAttribute()->getValidations());
+    }
+
+    /**
+     * The application writes the attribute through the admin API, which Keycloak only allows when
+     * "admin" may edit it; taking "user" away must never leave the attribute uneditable for everyone.
+     */
+    public function testAdministratorsAreGrantedEditWhenTheRealmLetOnlyUsersEditTheAttribute(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(httpClient: $httpClient);
+
+        $httpClient->queueResult(
+            'getUserProfile',
+            new UserProfileDto(
+                attributes: [
+                    AttributeDto::fromArray([
+                        'name' => 'external-user-id',
+                        'permissions' => ['view' => ['user'], 'edit' => ['user']],
+                    ]),
+                ],
+            ),
+        );
+        $httpClient->queueResult('updateUserProfileAttribute', new UserProfileDto());
+
+        $service->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                createIfMissing: false,
+            ),
+        );
+
+        /** @var UpdateUserProfileAttributeDto $updateDto */
+        $updateDto = $httpClient->getCalls()[1]['args'][0];
+        self::assertSame(['view' => ['user'], 'edit' => ['admin']], $updateDto->getAttribute()->getPermissions());
+    }
+
+    public function testNothingIsWrittenWhenOnlyAdministratorsCanEditAlready(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(httpClient: $httpClient);
+
+        $httpClient->queueResult(
+            'getUserProfile',
+            new UserProfileDto(
+                attributes: [
+                    AttributeDto::fromArray([
+                        'name' => 'external-user-id',
+                        'permissions' => ['view' => ['admin', 'user'], 'edit' => ['admin']],
                     ]),
                 ],
             ),

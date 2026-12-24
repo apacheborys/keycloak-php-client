@@ -74,7 +74,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
                 ],
             );
         } else {
-            $this->reconcileValidators(
+            $this->reconcileAttribute(
                 realm: $realm,
                 dto: $dto,
                 attribute: $profile->getAttribute(attributeName: $dto->getAttributeName()),
@@ -161,7 +161,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
             displayName: $dto->getDisplayName(),
             permissions: [
                 'view' => [AttributePermission::ADMIN->value, AttributePermission::USER->value],
-                'edit' => [AttributePermission::ADMIN->value, AttributePermission::USER->value],
+                'edit' => [AttributePermission::ADMIN->value],
             ],
             multivalued: false,
             required: new AttributeRequiredDto(
@@ -175,29 +175,49 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
     }
 
     /**
-     * Writes the declared validators onto an attribute that already exists.
+     * Brings an attribute that already exists in line with what the application needs, in one write.
      *
      * Validators configured in Keycloak for types the caller did not declare are left untouched:
-     * the realm, not the application, owns everything the application does not ask for. When the
-     * attribute already carries exactly the declared configuration, nothing is written at all, so
-     * calling ensureUserIdentifierAttribute() repeatedly stays a read-only operation.
+     * the realm, not the application, owns everything the application does not ask for. The one
+     * exception is the edit permission: the attribute decides which local user a token belongs to,
+     * so users must never be able to edit it and administrators always must, whatever the realm
+     * says. When nothing has to change,
+     * nothing is written, so calling ensureUserIdentifierAttribute() repeatedly stays read-only.
      */
-    private function reconcileValidators(
+    private function reconcileAttribute(
         string $realm,
         EnsureUserIdentifierAttributeDto $dto,
         ?AttributeDto $attribute,
     ): void {
-        $declared = $dto->getValidators();
-        if ($declared === null || $attribute === null) {
+        if ($attribute === null) {
             return;
         }
 
         $updated = $attribute;
-        foreach ($declared->getValidators() as $validator) {
-            $updated = $updated->withValidator(validator: $validator);
+        $changedFields = [];
+
+        $declared = $dto->getValidators();
+        if ($declared !== null) {
+            foreach ($declared->getValidators() as $validator) {
+                $updated = $updated->withValidator(validator: $validator);
+            }
+
+            if ($updated->getValidations() !== $attribute->getValidations()) {
+                $changedFields[] = 'validations';
+            }
         }
 
-        if ($updated->getValidations() === $attribute->getValidations()) {
+        $permissions = $updated->getPermissions();
+        $editors = self::safeEditors(editors: $permissions['edit']);
+        if ($editors !== $permissions['edit']) {
+            $updated = $updated->withPermissions(permissions: [
+                'view' => $permissions['view'],
+                'edit' => $editors,
+            ]);
+            $changedFields[] = 'permissions.edit';
+        }
+
+        if ($changedFields === []) {
             return;
         }
 
@@ -208,13 +228,34 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
             ),
         );
         $this->debug(
-            message: 'User identifier attribute validators were updated.',
+            message: 'User identifier attribute was reconciled.',
             context: [
                 'realm' => $realm,
                 'attribute_name' => $dto->getAttributeName(),
+                'changed_fields' => $changedFields,
                 'validators' => array_keys($updated->getValidations()),
             ],
         );
+    }
+
+    /**
+     * Users must never edit the identifier attribute, and administrators must always be able to:
+     * the application writes it through the admin API. Other entries the realm added are kept.
+     *
+     * @param list<string> $editors
+     * @return list<string>
+     */
+    private static function safeEditors(array $editors): array
+    {
+        $safe = array_values(array_filter(
+            $editors,
+            static fn (string $role): bool => $role !== AttributePermission::USER->value,
+        ));
+        if (!in_array(AttributePermission::ADMIN->value, $safe, true)) {
+            array_unshift($safe, AttributePermission::ADMIN->value);
+        }
+
+        return $safe;
     }
 
     private function resolveClientScopeByName(string $realm, string $clientScopeName): ClientScopeDto
