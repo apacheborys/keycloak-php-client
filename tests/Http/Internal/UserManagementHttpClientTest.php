@@ -17,7 +17,7 @@ use Apacheborys\KeycloakPhpClient\Exception\KeycloakTransportException;
 use Apacheborys\KeycloakPhpClient\Http\Internal\KeycloakHttpCore;
 use Apacheborys\KeycloakPhpClient\Http\Internal\OidcInteractionHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\UserManagementHttpClient;
-use Apacheborys\KeycloakPhpClient\Tests\Support\Cache\InMemoryCachePool;
+use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleRequestFactory;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleResponse;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleStream;

@@ -20,7 +20,7 @@ use Apacheborys\KeycloakPhpClient\Service\KeycloakServiceInterface;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ETestCase;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2EUserMapper;
 use Apacheborys\KeycloakPhpClient\Tests\Service\Fixtures\ServiceTestUser;
-use Apacheborys\KeycloakPhpClient\Tests\Support\Cache\InMemoryCachePool;
+use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\NativePsr18Client;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleRequestFactory;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleStreamFactory;

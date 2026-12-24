@@ -14,16 +14,16 @@ final readonly class JwkDto
     public function __construct(
         private string $kty,
         private string $kid,
-        private string $use,
-        private string $alg,
+        private ?string $use,
+        private ?string $alg,
         private string $n,
         private string $e,
         private array $x5c = [],
     ) {
         Assert::that($this->kty)->notBlank();
         Assert::that($this->kid)->notBlank();
-        Assert::that($this->use)->notBlank();
-        Assert::that($this->alg)->notBlank();
+        Assert::that($this->use)->nullOr()->notBlank();
+        Assert::that($this->alg)->nullOr()->notBlank();
         Assert::that($this->n)->notBlank();
         Assert::that($this->e)->notBlank();
 
@@ -42,12 +42,12 @@ final readonly class JwkDto
         return $this->kid;
     }
 
-    public function getUse(): string
+    public function getUse(): ?string
     {
         return $this->use;
     }
 
-    public function getAlg(): string
+    public function getAlg(): ?string
     {
         return $this->alg;
     }
@@ -79,8 +79,8 @@ final readonly class JwkDto
      * @return array{
      *     kty: string,
      *     kid: string,
-     *     use: string,
-     *     alg: string,
+     *     use?: string,
+     *     alg?: string,
      *     n: string,
      *     e: string,
      *     x5c: list<string>
@@ -88,15 +88,18 @@ final readonly class JwkDto
      */
     public function toArray(): array
     {
-        return [
-            'kty' => $this->kty,
-            'kid' => $this->kid,
-            'use' => $this->use,
-            'alg' => $this->alg,
-            'n' => $this->n,
-            'e' => $this->e,
-            'x5c' => $this->x5c,
-        ];
+        return array_filter(
+            [
+                'kty' => $this->kty,
+                'kid' => $this->kid,
+                'use' => $this->use,
+                'alg' => $this->alg,
+                'n' => $this->n,
+                'e' => $this->e,
+                'x5c' => $this->x5c,
+            ],
+            static fn (mixed $value): bool => $value !== null,
+        );
     }
 
     /**
@@ -110,11 +113,8 @@ final readonly class JwkDto
         Assert::that($data)->keyExists('kid');
         Assert::that($data['kid'])->string()->notBlank();
 
-        Assert::that($data)->keyExists('use');
-        Assert::that($data['use'])->string()->notBlank();
-
-        Assert::that($data)->keyExists('alg');
-        Assert::that($data['alg'])->string()->notBlank();
+        Assert::that($data['use'] ?? null)->nullOr()->string()->notBlank();
+        Assert::that($data['alg'] ?? null)->nullOr()->string()->notBlank();
 
         Assert::that($data)->keyExists('n');
         Assert::that($data['n'])->string()->notBlank();
@@ -122,7 +122,7 @@ final readonly class JwkDto
         Assert::that($data)->keyExists('e');
         Assert::that($data['e'])->string()->notBlank();
 
-        /** @var array{kty: string, kid: string, use: string, alg: string, n: string, e: string, x5c?: array<int, mixed>} $data */
+        /** @var array{kty: string, kid: string, use?: string, alg?: string, n: string, e: string, x5c?: array<int, mixed>} $data */
 
         $x5cData = $data['x5c'] ?? [];
         Assert::that($x5cData)->isArray();
@@ -139,8 +139,8 @@ final readonly class JwkDto
         return new self(
             kty: $data['kty'],
             kid: $data['kid'],
-            use: $data['use'],
-            alg: $data['alg'],
+            use: $data['use'] ?? null,
+            alg: $data['alg'] ?? null,
             n: $data['n'],
             e: $data['e'],
             x5c: $x5c,

@@ -11,7 +11,7 @@ use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\UserManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\Internal\KeycloakHttpCore;
 use Apacheborys\KeycloakPhpClient\Http\Internal\OidcInteractionHttpClient;
-use Apacheborys\KeycloakPhpClient\Tests\Support\Cache\InMemoryCachePool;
+use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\NativePsr18Client;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleRequestFactory;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleStreamFactory;
@@ -148,46 +148,34 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
         self::assertCount(2, $this->server->getRequests());
     }
 
-    public function testGetJwkSupportsCacheMissHitAndRefresh(): void
+    public function testSigningKeyIsFetchedOnceOverHttpAndServedFromThePool(): void
     {
+        $certsUri = $this->server->getBaseUrl() . '/realms/master/protocol/openid-connect/certs';
         $this->server->setScenario(
             [
-                'GET /realms/master/protocol/openid-connect/certs' => [
+                'GET /realms/master/.well-known/openid-configuration' => [
                     [
                         'status' => 200,
                         'headers' => ['Content-Type' => 'application/json'],
                         'body' => json_encode(
-                            [
-                                'keys' => [
-                                    [
-                                        'kid' => 'kid-1',
-                                        'kty' => 'RSA',
-                                        'use' => 'sig',
-                                        'alg' => 'RS256',
-                                        'n' => 'first-modulus',
-                                        'e' => 'AQAB',
-                                        'x5c' => [],
-                                    ],
-                                ],
-                            ],
+                            ['issuer' => 'http://issuer.example/realms/master', 'jwks_uri' => $certsUri],
                             JSON_THROW_ON_ERROR
                         ),
                     ],
+                ],
+                'GET /realms/master/protocol/openid-connect/certs' => [
                     [
                         'status' => 200,
-                        'headers' => ['Content-Type' => 'application/json'],
+                        'headers' => ['Content-Type' => 'application/json', 'Cache-Control' => 'no-cache'],
                         'body' => json_encode(
                             [
                                 'keys' => [
-                                    [
-                                        'kid' => 'kid-1',
-                                        'kty' => 'RSA',
-                                        'use' => 'sig',
-                                        'alg' => 'RS256',
-                                        'n' => 'second-modulus',
-                                        'e' => 'AQAB',
-                                        'x5c' => [],
-                                    ],
+                                    ['kid' => 'sig-1', 'kty' => 'RSA', 'use' => 'sig', 'alg' => 'RS256',
+                                        'n' => 'signing-modulus', 'e' => 'AQAB'],
+                                    ['kid' => 'enc-1', 'kty' => 'RSA', 'use' => 'enc', 'alg' => 'RSA-OAEP',
+                                        'n' => 'encryption-modulus', 'e' => 'AQAB'],
+                                    ['kid' => 'ec-1', 'kty' => 'EC', 'use' => 'sig', 'alg' => 'ES256',
+                                        'crv' => 'P-256', 'x' => 'x', 'y' => 'y'],
                                 ],
                             ],
                             JSON_THROW_ON_ERROR
@@ -197,37 +185,16 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
             ],
         );
 
-        $jwksUri = $this->server->getBaseUrl() . '/realms/master/protocol/openid-connect/certs';
-
-        $fromMiss = $this->client->getJwk(
-            realm: 'master',
-            kid: 'kid-1',
-            jwksUri: $jwksUri,
-            allowToUseCache: true,
-        );
+        $fromMiss = $this->client->findSigningKey('master', 'sig-1', 'RS256');
         self::assertNotNull($fromMiss);
-        self::assertSame('first-modulus', $fromMiss->getN());
-        self::assertCount(1, $this->server->getRequests());
+        self::assertSame('signing-modulus', $fromMiss->getN());
+        self::assertCount(2, $this->server->getRequests(), 'discovery + certs');
 
-        $fromCache = $this->client->getJwk(
-            realm: 'master',
-            kid: 'kid-1',
-            jwksUri: $jwksUri,
-            allowToUseCache: true,
-        );
-        self::assertNotNull($fromCache);
-        self::assertSame('first-modulus', $fromCache->getN());
-        self::assertCount(1, $this->server->getRequests());
-
-        $refreshed = $this->client->getJwk(
-            realm: 'master',
-            kid: 'kid-1',
-            jwksUri: $jwksUri,
-            allowToUseCache: false,
-        );
-        self::assertNotNull($refreshed);
-        self::assertSame('second-modulus', $refreshed->getN());
-        self::assertCount(2, $this->server->getRequests());
+        self::assertSame('signing-modulus', $this->client->findSigningKey('master', 'sig-1', 'RS256')?->getN());
+        self::assertNull($this->client->findSigningKey('master', 'enc-1', 'RS256'), 'encryption key never used');
+        self::assertNull($this->client->findSigningKey('master', 'sig-1', 'RS512'), 'alg must match');
+        self::assertCount(2, $this->server->getRequests(), 'served from the pool; Cache-Control ignored');
+        self::assertCount(2, $this->client->getJwks('master')->getKeys(), 'EC key skipped, set still usable');
     }
 
     public function testAvailableRealmsCacheHitAfterMiss(): void

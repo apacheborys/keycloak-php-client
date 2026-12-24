@@ -301,23 +301,19 @@ final class TestKeycloakHttpClient implements KeycloakHttpClientInterface
     }
 
     #[Override]
-    public function getJwk(
-        string $realm,
-        string $kid,
-        string $jwksUri,
-        bool $allowToUseCache = true,
-    ): ?JwkDto {
+    public function findSigningKey(string $realm, string $kid, string $alg): ?JwkDto
+    {
         /** @var ?JwkDto $result */
-        $result = $this->nextResult(method: __FUNCTION__, args: [$realm, $kid, $jwksUri, $allowToUseCache]);
+        $result = $this->nextResult(method: __FUNCTION__, args: [$realm, $kid, $alg]);
 
         return $result;
     }
 
     #[Override]
-    public function getJwks(string $realm, string $jwksUri): JwksDto
+    public function getJwks(string $realm): JwksDto
     {
         /** @var JwksDto $result */
-        $result = $this->nextResult(method: __FUNCTION__, args: [$realm, $jwksUri]);
+        $result = $this->nextResult(method: __FUNCTION__, args: [$realm]);
 
         return $result;
     }

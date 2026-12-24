@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Service;
 
+use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtAcceptanceServiceInterface;
@@ -28,7 +29,7 @@ final class KeycloakJwtVerificationServiceTest extends TestCase
         self::assertTrue($verifier->verifyJwt(JwtTestFactory::buildSignedJwtToken(
             payloadOverrides: ['aud' => 'account', 'azp' => 'orders-api'],
         )));
-        self::assertSame(['getOpenIdConfiguration', 'getJwk'], array_column($http->getCalls(), 'method'));
+        self::assertSame(['getOpenIdConfiguration', 'findSigningKey'], array_column($http->getCalls(), 'method'));
     }
 
     public function testRejectsDiscoveryIssuerMismatchBeforeFetchingItsKey(): void
@@ -87,6 +88,65 @@ final class KeycloakJwtVerificationServiceTest extends TestCase
         self::assertSame(['getOpenIdConfiguration'], array_column($http->getCalls(), 'method'));
     }
 
+    #[DataProvider('unsupportedAlgorithms')]
+    public function testRejectsUnsupportedAlgorithmsBeforeHttp(string $alg): void
+    {
+        $http = new TestKeycloakHttpClient();
+
+        self::assertFalse(new KeycloakJwtVerificationService($http)->verifyJwt(
+            JwtTestFactory::buildSignedJwtToken(headerOverrides: ['alg' => $alg]),
+        ));
+        self::assertSame([], $http->getCalls());
+    }
+
+    public static function unsupportedAlgorithms(): iterable
+    {
+        yield 'none' => ['none'];
+        yield 'HMAC' => ['HS256'];
+        yield 'not yet supported (ADR 0008)' => ['ES256'];
+    }
+
+    public function testVerifiesWithAKeyBuiltFromModulusAndExponentWithoutCertificate(): void
+    {
+        $withCertificate = JwtTestFactory::signingJwk();
+        $http = new TestKeycloakHttpClient();
+        $http->queueResult('getOpenIdConfiguration', new OpenIdConfigurationDto(
+            issuer: self::ISSUER,
+            jwksUri: self::ISSUER . '/protocol/openid-connect/certs',
+        ));
+        $http->queueResult('findSigningKey', new JwkDto(
+            kty: 'RSA',
+            kid: $withCertificate->getKid(),
+            use: null,
+            alg: null,
+            n: $withCertificate->getN(),
+            e: $withCertificate->getE(),
+        ));
+
+        self::assertTrue(new KeycloakJwtVerificationService($http)->verifyJwt(JwtTestFactory::buildSignedJwtToken()));
+    }
+
+    public function testRejectsWhenTheKeyDoesNotMatchTheSignature(): void
+    {
+        $http = new TestKeycloakHttpClient();
+        $http->queueResult('getOpenIdConfiguration', new OpenIdConfigurationDto(
+            issuer: self::ISSUER,
+            jwksUri: self::ISSUER . '/protocol/openid-connect/certs',
+        ));
+        $details = openssl_pkey_get_details(openssl_pkey_new(['private_key_bits' => 2048]));
+        self::assertIsArray($details);
+        $http->queueResult('findSigningKey', new JwkDto(
+            kty: 'RSA',
+            kid: 'test-key',
+            use: 'sig',
+            alg: 'RS256',
+            n: rtrim(strtr(base64_encode($details['rsa']['n']), '+/', '-_'), '='),
+            e: rtrim(strtr(base64_encode($details['rsa']['e']), '+/', '-_'), '='),
+        ));
+
+        self::assertFalse(new KeycloakJwtVerificationService($http)->verifyJwt(JwtTestFactory::buildSignedJwtToken()));
+    }
+
     private function configuredHttpClient(): TestKeycloakHttpClient
     {
         $http = new TestKeycloakHttpClient();
@@ -94,7 +154,7 @@ final class KeycloakJwtVerificationServiceTest extends TestCase
             issuer: self::ISSUER,
             jwksUri: self::ISSUER . '/protocol/openid-connect/certs',
         ));
-        $http->queueResult('getJwk', JwtTestFactory::signingJwk());
+        $http->queueResult('findSigningKey', JwtTestFactory::signingJwk());
 
         return $http;
     }

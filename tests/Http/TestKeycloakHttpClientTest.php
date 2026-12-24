@@ -567,20 +567,20 @@ final class TestKeycloakHttpClientTest extends TestCase
 
         self::assertSame(
             $expected,
-            $client->getJwks('master', 'http://localhost:8080/realms/master/protocol/openid-connect/certs')
+            $client->getJwks('master')
         );
         self::assertSame(
             [
                 [
                     'method' => 'getJwks',
-                    'args' => ['master', 'http://localhost:8080/realms/master/protocol/openid-connect/certs'],
+                    'args' => ['master'],
                 ],
             ],
             $client->getCalls(),
         );
     }
 
-    public function testGetJwkConsumesQueue(): void
+    public function testFindSigningKeyConsumesQueue(): void
     {
         $client = new TestKeycloakHttpClient();
         $expected = new JwkDto(
@@ -593,17 +593,17 @@ final class TestKeycloakHttpClientTest extends TestCase
             x5c: ['certificate'],
         );
 
-        $client->queueResult('getJwk', $expected);
+        $client->queueResult('findSigningKey', $expected);
 
         self::assertSame(
             $expected,
-            $client->getJwk('master', 'kid', 'http://localhost:8080/realms/master/protocol/openid-connect/certs')
+            $client->findSigningKey('master', 'kid', 'RS256')
         );
         self::assertSame(
             [
                 [
-                    'method' => 'getJwk',
-                    'args' => ['master', 'kid', 'http://localhost:8080/realms/master/protocol/openid-connect/certs', true],
+                    'method' => 'findSigningKey',
+                    'args' => ['master', 'kid', 'RS256'],
                 ],
             ],
             $client->getCalls(),

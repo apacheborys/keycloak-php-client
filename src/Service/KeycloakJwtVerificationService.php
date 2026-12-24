@@ -52,6 +52,20 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
             return false;
         }
 
+        // Checked before any lookup: `none`, HMAC or unknown algorithms never cost a network call.
+        $opensslAlgorithm = $this->resolveOpenSslAlgorithm(algorithm: $token->getHeader()->getAlg());
+        if ($opensslAlgorithm === null) {
+            $this->debug(
+                message: 'JWT verification failed: unsupported signing algorithm.',
+                context: [
+                    'jwt_fingerprint' => $jwtFingerprint,
+                    'alg' => $token->getHeader()->getAlg(),
+                ],
+            );
+
+            return false;
+        }
+
         $realm = $this->extractRealmFromIssuer(issuer: $token->getPayload()->getIss());
         if ($realm === null) {
             $this->debug(
@@ -77,14 +91,14 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
                 return false;
             }
 
-            $jwk = $this->httpClient->getJwk(
+            $jwk = $this->httpClient->findSigningKey(
                 realm: $realm,
                 kid: $token->getHeader()->getKid(),
-                jwksUri: $openIdConfiguration->getJwksUri(),
+                alg: $token->getHeader()->getAlg(),
             );
         } catch (\Throwable $exception) {
             $this->debug(
-                message: 'JWT verification failed: unable to obtain OpenID configuration or JWK.',
+                message: 'JWT verification failed: unable to obtain OpenID configuration or signing key.',
                 context: [
                     'jwt_fingerprint' => $jwtFingerprint,
                     'realm' => $realm,
@@ -98,7 +112,7 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
 
         if (!$jwk instanceof JwkDto) {
             $this->debug(
-                message: 'JWT verification failed: JWK was not found for token kid.',
+                message: 'JWT verification failed: no signing key for token kid and alg.',
                 context: [
                     'jwt_fingerprint' => $jwtFingerprint,
                     'realm' => $realm,
@@ -112,7 +126,7 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
         if (
             !$this->verifySignatureWithJwk(
                 jwt: $jwt,
-                algorithm: $token->getHeader()->getAlg(),
+                opensslAlgorithm: $opensslAlgorithm,
                 jwk: $jwk
             )
         ) {
@@ -183,19 +197,13 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
         return null;
     }
 
-    private function verifySignatureWithJwk(string $jwt, string $algorithm, JwkDto $jwk): bool
+    private function verifySignatureWithJwk(string $jwt, int $opensslAlgorithm, JwkDto $jwk): bool
     {
-        $opensslAlgorithm = $this->resolveOpenSslAlgorithm(algorithm: $algorithm);
-        if ($opensslAlgorithm === null) {
+        $pem = $this->buildPublicKeyPem(jwk: $jwk);
+        if ($pem === null) {
             return false;
         }
 
-        $certificate = $jwk->getFirstCertificate();
-        if ($certificate === null) {
-            return false;
-        }
-
-        $pem = $this->buildCertificatePem(certificate: $certificate);
         $publicKey = openssl_pkey_get_public(public_key: $pem);
 
         if ($publicKey === false) {
@@ -233,11 +241,55 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
         };
     }
 
-    private function buildCertificatePem(string $certificate): string
+    /**
+     * SubjectPublicKeyInfo PEM from the RSA modulus and exponent (RFC 7518 §6.3.1), so keys without
+     * `x5c` verify too.
+     */
+    private function buildPublicKeyPem(JwkDto $jwk): ?string
     {
-        return "-----BEGIN CERTIFICATE-----\n"
-            . chunk_split(string: $certificate, length: 64, separator: "\n")
-            . "-----END CERTIFICATE-----\n";
+        $modulus = $this->decodeBase64Url(value: $jwk->getN());
+        $exponent = $this->decodeBase64Url(value: $jwk->getE());
+        if ($modulus === null || $exponent === null || $modulus === '' || $exponent === '') {
+            return null;
+        }
+
+        $rsaPublicKey = $this->derSequence(
+            content: $this->derUnsignedInteger(bytes: $modulus) . $this->derUnsignedInteger(bytes: $exponent),
+        );
+        // AlgorithmIdentifier { rsaEncryption, NULL }
+        $algorithmIdentifier = (string) hex2bin(string: '300d06092a864886f70d0101010500');
+        $bitString = "\x03" . $this->derLength(length: strlen(string: $rsaPublicKey) + 1) . "\x00" . $rsaPublicKey;
+        $subjectPublicKeyInfo = $this->derSequence(content: $algorithmIdentifier . $bitString);
+
+        return "-----BEGIN PUBLIC KEY-----\n"
+            . chunk_split(string: base64_encode(string: $subjectPublicKeyInfo), length: 64, separator: "\n")
+            . "-----END PUBLIC KEY-----\n";
+    }
+
+    private function derSequence(string $content): string
+    {
+        return "\x30" . $this->derLength(length: strlen(string: $content)) . $content;
+    }
+
+    private function derUnsignedInteger(string $bytes): string
+    {
+        $bytes = ltrim(string: $bytes, characters: "\x00");
+        if ($bytes === '' || ord(character: $bytes[0]) > 0x7f) {
+            $bytes = "\x00" . $bytes;
+        }
+
+        return "\x02" . $this->derLength(length: strlen(string: $bytes)) . $bytes;
+    }
+
+    private function derLength(int $length): string
+    {
+        if ($length < 0x80) {
+            return chr(codepoint: $length);
+        }
+
+        $encoded = ltrim(string: pack('N', $length), characters: "\x00");
+
+        return chr(codepoint: 0x80 | strlen(string: $encoded)) . $encoded;
     }
 
     private function decodeBase64Url(string $value): ?string

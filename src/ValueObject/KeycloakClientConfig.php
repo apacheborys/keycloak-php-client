@@ -14,6 +14,7 @@ final readonly class KeycloakClientConfig
         private string $clientId,
         private string $clientSecret,
         private ?int $realmListTtl = null,
+        private ?SigningKeyCachePolicy $signingKeyCachePolicy = null,
     ) {
         Assert::that($this->baseUrl)->notEmpty()->url();
         Assert::that($this->clientRealm)->notEmpty();
@@ -48,5 +49,10 @@ final readonly class KeycloakClientConfig
     public function getRealmListTtl(): ?int
     {
         return $this->realmListTtl;
+    }
+
+    public function getSigningKeyCachePolicy(): SigningKeyCachePolicy
+    {
+        return $this->signingKeyCachePolicy ?? new SigningKeyCachePolicy();
     }
 }
