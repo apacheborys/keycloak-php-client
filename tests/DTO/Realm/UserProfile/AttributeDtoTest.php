@@ -480,4 +480,69 @@ final class AttributeDtoTest extends TestCase
         );
         self::assertSame('Renamed', $updated->getDisplayName());
     }
+    public function testWithRequiredSetsReplacesAndRemovesTheRuleKeepingEverythingElse(): void
+    {
+        $attribute = AttributeDto::fromArray([
+            'name' => 'external-user-id',
+            'displayName' => 'External user id',
+            'permissions' => ['view' => ['admin'], 'edit' => ['admin']],
+            'unknownField' => 'kept',
+        ]);
+
+        $required = $attribute->withRequired(new AttributeRequiredDto(roles: ['admin']));
+        self::assertSame(['roles' => ['admin']], $required->toArray()['required']);
+
+        $replaced = $required->withRequired(new AttributeRequiredDto(scopes: ['profile']));
+        self::assertSame(['scopes' => ['profile']], $replaced->toArray()['required']);
+
+        $removed = $replaced->withRequired(null);
+        self::assertArrayNotHasKey('required', $removed->toArray());
+        self::assertNull($removed->getRequired());
+
+        self::assertSame('kept', $removed->toArray()['unknownField']);
+        self::assertSame('External user id', $removed->getDisplayName());
+        self::assertSame(['view' => ['admin'], 'edit' => ['admin']], $removed->getPermissions());
+        self::assertArrayNotHasKey('required', $attribute->toArray(), 'the original is not changed');
+    }
+
+    public function testWithPermissionsReplacesPermissionsAndKeepsEverythingElse(): void
+    {
+        $current = AttributeDto::fromArray([
+            'name' => 'external-user-id',
+            'displayName' => 'External user id',
+            'permissions' => ['view' => ['admin', 'user'], 'edit' => ['admin', 'user']],
+            'validations' => ['length' => ['min' => 3]],
+            'custom-field' => 'kept',
+        ]);
+
+        $updated = $current->withPermissions(['view' => ['admin', 'user'], 'edit' => ['admin']]);
+
+        self::assertSame(['view' => ['admin', 'user'], 'edit' => ['admin']], $updated->getPermissions());
+        self::assertSame(['view' => ['admin', 'user'], 'edit' => ['admin', 'user']], $current->getPermissions());
+        self::assertSame('External user id', $updated->getDisplayName());
+        self::assertSame(['length' => ['min' => 3]], $updated->getValidations());
+        self::assertSame('kept', $updated->toArray()['custom-field']);
+    }
+
+    public function testReplacedPermissionsSurviveTheUpdateMerge(): void
+    {
+        $current = AttributeDto::fromArray([
+            'name' => 'external-user-id',
+            'permissions' => ['view' => ['admin', 'user'], 'edit' => ['admin', 'user']],
+        ]);
+
+        $updated = $current
+            ->withPermissions(['view' => ['admin', 'user'], 'edit' => ['admin']])
+            ->withPreservedUnknownFieldsFrom($current);
+
+        self::assertSame(['admin'], $updated->getPermissions()['edit']);
+    }
+
+    public function testWithPermissionsRejectsAMissingKey(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        /** @phpstan-ignore argument.type */
+        new AttributeDto(name: 'external-user-id')->withPermissions(['view' => ['admin']]);
+    }
 }

@@ -231,6 +231,46 @@ final readonly class AttributeDto
     }
 
     /**
+     * Replaces who may view and edit the attribute.
+     *
+     * @param array{view: list<string>, edit: list<string>} $permissions
+     */
+    public function withPermissions(array $permissions): self
+    {
+        return new self(
+            name: $this->name,
+            displayName: $this->displayName,
+            permissions: $permissions,
+            multivalued: $this->multivalued,
+            annotations: $this->annotations,
+            required: $this->required,
+            validators: $this->validators,
+            group: $this->group,
+            selector: $this->selector,
+            extra: $this->extra,
+        );
+    }
+
+    /**
+     * Makes the attribute required by the given rule, or optional with `null`.
+     */
+    public function withRequired(?AttributeRequiredDto $required): self
+    {
+        return new self(
+            name: $this->name,
+            displayName: $this->displayName,
+            permissions: $this->permissions,
+            multivalued: $this->multivalued,
+            annotations: $this->annotations,
+            required: $required,
+            validators: $this->validators,
+            group: $this->group,
+            selector: $this->selector,
+            extra: $this->extra,
+        );
+    }
+
+    /**
      * Copies the attribute with the four fields the withers replace. Every value is passed
      * explicitly, so `null` always means `null` and never "leave this one alone" - clearing a field
      * has to work, or `withGroup(null)` would be unable to move an attribute out of its group.

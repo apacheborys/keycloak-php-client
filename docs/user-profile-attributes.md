@@ -389,10 +389,16 @@ Practical outcomes:
 When auto-creating attribute, default payload includes:
 
 - `permissions.view`: `admin`, `user`
-- `permissions.edit`: `admin`, `user`
-- `required.roles`: `admin`, `user`
+- `permissions.edit`: `admin` (on an existing attribute `user` is removed from `edit` and `admin` is
+  guaranteed; other entries are kept)
+- no `required`, unless `requirement` is declared on `EnsureUserIdentifierAttributeDto`:
+  `AttributeRequirement::optional()` or `AttributeRequirement::required($rule)`, where an empty rule means
+  "always required"
 - `annotations.inputType`: `text`
 - `multivalued`: `false`
+
+A required attribute that a user has no value for blocks that user's login ("Account is not fully set
+up"), so declare it required only after every existing user has a value.
 
 Example shape of `required`:
 
@@ -423,6 +429,20 @@ So the two cases that look alike are deliberately different: `withValidators(nul
 manage validators" and keeps the realm's, while `withValidators(new AttributeValidatorsDto())` says
 "there are none" and clears them. `withoutValidator()` produces the second kind, so a removal
 reaches Keycloak instead of being restored from the copy that was read first.
+
+`required` has no "empty" value that means "not required" (an empty rule means *always* required),
+so removing a rule is said on the update itself:
+
+```php
+$client->updateUserProfileAttribute(new UpdateUserProfileAttributeDto(
+    realm: 'master',
+    attribute: $attribute->withRequired(null),
+    requirement: AttributeRequirement::optional(),     // removes the rule
+));
+```
+
+`AttributeRequirement::required($rule)` there replaces the rule, keeping unknown fields of the realm's
+rule; leaving `requirement` out keeps the old behavior (a `null` rule keeps the realm's).
 
 Annotations, permissions, display name, multivalued and group are always taken from the attribute
 you pass; read the attribute first and change it with the withers if you only mean to touch one.

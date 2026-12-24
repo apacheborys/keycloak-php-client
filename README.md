@@ -215,9 +215,13 @@ Behavior:
 - if the user-profile attribute is missing and `createIfMissing=false` -> throws exception;
 - if missing and `createIfMissing=true` -> creates attribute in realm user profile;
 - if `exposeInJwt=true` -> resolves the target client scope and creates or updates protocol mapper in selected client scope;
-- if `validators` is given -> declares those validators on the attribute, keeping validators configured in Keycloak for other types.
+- if `validators` is given -> declares those validators on the attribute, keeping validators configured in Keycloak for other types;
+- only administrators may edit the attribute (it decides which local user a token belongs to): it is created that way, and `user` is removed from the edit permission of an existing attribute.
 
-For auto-created identifier attributes, the default user-profile payload also marks the attribute as required for `admin` and `user`.
+An auto-created identifier attribute is optional unless you declare otherwise with `requirement`:
+`AttributeRequirement::required(new AttributeRequiredDto(roles: ['admin', 'user']))`. Keycloak blocks the login
+of a user who lacks a required attribute ("Account is not fully set up"), so make it required only once every
+existing user has a value.
 
 Attribute validators (the realm settings **User profile** tab) are modelled as typed DTOs, one per Keycloak validator type:
 
