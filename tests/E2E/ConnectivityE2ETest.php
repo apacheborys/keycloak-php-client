@@ -50,7 +50,7 @@ final class ConnectivityE2ETest extends E2ETestCase
         self::assertSame(self::$config->baseUrl . '/realms/' . self::$config->realm, $configuration->getIssuer());
         self::assertContains('client_credentials', $configuration->getGrantTypesSupported());
 
-        $jwks = $httpClient->getJwks(realm: self::$config->realm, jwksUri: $configuration->getJwksUri());
+        $jwks = $httpClient->getJwks(realm: self::$config->realm);
         self::assertNotEmpty($jwks->getKeys());
     }
 

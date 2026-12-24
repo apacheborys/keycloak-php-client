@@ -10,6 +10,8 @@
   Application-facing workflows and the recommended integration boundary.
 - [HTTP Layer](http-layer.md)
   Transport contracts, specialized clients, and the internal Keycloak endpoint mapping used by services.
+- [Signing-Key Cache](signing-key-cache.md)
+  How signing keys and discovery are cached for JWT verification, and how to choose the cache pool.
 - [Client Credentials Token Flow](client-credentials-token-flow.md)
   `ClientCredentialsTokenProvider`: public token provider for the configured client, caching and token-error semantics.
 - [DTO Layout](dto-layout.md)

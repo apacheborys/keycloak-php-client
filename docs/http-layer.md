@@ -16,7 +16,7 @@ Plus OIDC/JWT helper methods:
 - `requestTokenByPassword`
 - `refreshToken`
 - `getOpenIdConfiguration`
-- `getJwk`
+- `findSigningKey`
 - `getJwks`
 - `getAvailableRealms`
 
@@ -110,7 +110,8 @@ This keeps transport code predictable and easy to reason about as the infrastruc
 
 - password grant token request;
 - refresh token flow;
-- OpenID configuration and JWK retrieval.
+- OpenID configuration and JWKS retrieval (uncached; the facade caches them as described in
+  [Signing-Key Cache](signing-key-cache.md)).
 
 ## Endpoint Grouping
 

@@ -253,6 +253,7 @@ Detailed docs are in [`docs/README.md`](docs/README.md):
 - local user and mapper contract;
 - service-layer orchestration and responsibilities;
 - transport-layer modules and contracts;
+- the signing-key cache for JWT verification and choosing a cache pool ([guide](docs/signing-key-cache.md));
 - DTO namespace layout and placement rules;
 - user profile attributes and JWT exposure flow;
 - client scopes and protocol mappers;
