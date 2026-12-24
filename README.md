@@ -122,6 +122,8 @@ $httpClient = $httpFactory->create(
     httpClient: $psr18Client,
     requestFactory: $psr17RequestFactory,
     streamFactory: $psr17StreamFactory,
+    cache: $psr6Pool, // shared and private to the app; see docs/signing-key-cache.md
+    logger: $logger,  // optional: signing-key refresh failures are logged as warnings
 );
 
 $serviceFactory = new KeycloakServiceFactory();

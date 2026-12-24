@@ -235,6 +235,53 @@ final class SigningKeyCacheTest extends TestCase
         self::assertSame(3, $this->oidc->discoveryCalls);
     }
 
+    public function testDiscoveryOutageServesTheLastGoodDocumentWithinGraceOncePerInterval(): void
+    {
+        $this->oidc->answerDiscovery(self::discovery(self::JWKS_URI), self::outage());
+        $cache = $this->cache();
+        $cache->getOpenIdConfiguration('app');
+
+        $this->clock->advance(3600);
+        for ($i = 0; $i < 10; $i++) {
+            self::assertSame(self::JWKS_URI, $cache->getOpenIdConfiguration('app')->getJwksUri());
+        }
+        self::assertSame(2, $this->oidc->discoveryCalls, 'one retry per refresh interval');
+        self::assertCount(1, $this->logger->recordsAt('warning'));
+
+        $this->clock->advance(30);
+        $cache->getOpenIdConfiguration('app');
+        self::assertSame(3, $this->oidc->discoveryCalls);
+
+        $this->clock->advance(3600);
+        try {
+            $cache->getOpenIdConfiguration('app');
+            self::fail('past the grace period discovery must fail closed');
+        } catch (KeycloakServerException) {
+            // Fails closed with the cause of the last attempt.
+        }
+
+        $this->expectException(SigningKeysUnavailableException::class);
+        $cache->getOpenIdConfiguration('app'); // inside the interval: no request, nothing to serve
+    }
+
+    public function testVerificationPathSurvivesAnOutageLongerThanTheDiscoveryTtl(): void
+    {
+        $this->oidc->answerDiscovery(self::discovery(self::JWKS_URI), self::outage());
+        $this->oidc->answerJwks(self::set('k1'), self::outage());
+        $cache = $this->cache(new SigningKeyCachePolicy(jwksTtl: 3600, discoveryTtl: 600));
+        $cache->getOpenIdConfiguration('app');
+        $cache->findSigningKey('app', 'k1', 'RS256');
+
+        $this->clock->advance(3600);
+        for ($i = 0; $i < 20; $i++) {
+            // The verifier asks for discovery (issuer check), then for the key, on every request.
+            $cache->getOpenIdConfiguration('app');
+            self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
+        }
+
+        self::assertLessThanOrEqual(3, $this->oidc->discoveryCalls + $this->oidc->jwksCalls() - 2);
+    }
+
     public function testJwks404RefetchesDiscoveryOnceAndUsesTheNewUri(): void
     {
         $movedUri = 'http://kc.example/realms/app/certs-v2';

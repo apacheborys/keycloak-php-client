@@ -12,7 +12,7 @@ and survives short Keycloak outages. Design: ADR 0008 and TDD-002 in
 | The realm's key set is cached as one entry and trusted for the TTL | 10 min | 1 min – 24 h |
 | A token with an unknown `kid` refreshes the set at most once per interval per realm; inside the interval it is rejected without a request | 30 s | 1 s – TTL |
 | When a refresh fails, the last good set is used for a grace period after the TTL, then verification fails closed | 1 h | 0 – 24 h (0 disables) |
-| The discovery document is cached; a 404 from its `jwks_uri` refetches it early | 1 h | 1 min – 24 h |
+| The discovery document is cached with the same refresh interval and grace; a 404 from its `jwks_uri` refetches it early | 1 h | 1 min – 24 h |
 
 - Every refresh attempt starts the interval, whether it succeeds or fails, and whatever triggered it (expiry or an
   unknown `kid`). During an outage the client therefore retries, and logs a warning, at most once per interval per realm.
@@ -22,6 +22,10 @@ and survives short Keycloak outages. Design: ADR 0008 and TDD-002 in
   the token's `alg` (or is absent). Encryption keys and other key types in the set are never used for verification.
   Keys are built from `n`/`e`, so keys without `x5c` work. Accepted algorithms: RS256, RS384, RS512.
 - A token whose `alg` is not supported is rejected before any lookup, so it never causes a request.
+- Use `KeycloakJwtAcceptanceServiceInterface` (or the facade's `verifyJwt($jwt, $issuers, $audiences)`) for
+  incoming tokens. It checks the issuer against your allowlist before any lookup. The low-level
+  `KeycloakJwtVerificationService` takes the realm from the token's own `iss`: each new realm name costs one
+  discovery request and one cache entry, so call it only for tokens whose issuer you already trust.
 
 ## Configuration
 

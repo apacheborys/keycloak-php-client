@@ -20,7 +20,8 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   so arbitrary `kid` values no longer turn into requests to Keycloak.
 - **Keycloak outages are tolerated for a bounded time:** when a refresh fails, the last good set is used
   for up to 1 hour after it expires, with one warning per retry interval. Then verification fails closed.
-- **Discovery is cached for 1 hour** (it was 24 hours) and refetched early when its `jwks_uri` answers 404.
+- **Discovery is cached for 1 hour** (it was 24 hours), with the same retry limit and grace period during
+  outages, and is refetched early when its `jwks_uri` answers 404.
 - **Without a cache pool, keys are still cached** in memory for the lifetime of the client object. Before,
   nothing was cached.
 - **Key selection is strict:** the key must be RSA, have `use` `sig` (or none) and the token's `alg` (or

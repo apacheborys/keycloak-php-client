@@ -34,6 +34,7 @@ final readonly class SigningKeyCache
     private const string JWKS_PREFIX = 'keycloak.jwks.';
     private const string REFRESH_PREFIX = 'keycloak.jwks_refresh.';
     private const string DISCOVERY_PREFIX = 'keycloak.openid_configuration.';
+    private const string DISCOVERY_REFRESH_PREFIX = 'keycloak.openid_configuration_refresh.';
 
     public function __construct(
         private OidcInteractionHttpClientInterface $oidcInteraction,
@@ -45,30 +46,59 @@ final readonly class SigningKeyCache
     ) {
     }
 
+    /**
+     * Discovery follows the same rules as the key set: fresh for its TTL, at most one refresh attempt
+     * per interval, and the last good document within the grace period while refreshes fail. The
+     * verifier asks for it on every request, so without these rules an outage longer than the
+     * discovery TTL would turn every request into a failing call to Keycloak.
+     *
+     * @throws SigningKeysUnavailableException when no document can be trusted and none may be fetched
+     */
     public function getOpenIdConfiguration(string $realm, bool $allowToUseCache = true): OpenIdConfigurationDto
     {
         $key = self::DISCOVERY_PREFIX . $this->scope($realm);
-
-        if ($allowToUseCache) {
-            $entry = $this->readEntry($key, 'configuration');
-            if ($entry !== null && $this->now() - $entry['fetched_at'] < $this->policy->getDiscoveryTtl()) {
-                try {
-                    return OpenIdConfigurationDto::fromArray(data: $entry['data']);
-                } catch (Throwable) {
-                    // Undecodable entry: treated as a miss.
-                }
-            }
+        if (!$allowToUseCache) {
+            return $this->fetchOpenIdConfiguration($realm, $key);
         }
 
-        $configuration = $this->oidcInteraction->getOpenIdConfiguration(realm: $realm);
-        $this->writeEntry(
-            key: $key,
-            field: 'configuration',
-            data: $configuration->toArray(),
-            lifetime: $this->policy->getDiscoveryTtl(),
-        );
+        $entry = $this->readEntry($key, 'configuration');
+        $cached = $entry === null ? null : $this->decodeConfiguration($entry['data']);
+        $age = $entry === null ? null : $this->now() - $entry['fetched_at'];
+        $withinGrace = $cached !== null
+            && $age < $this->policy->getDiscoveryTtl() + $this->policy->getStaleGrace();
 
-        return $configuration;
+        if ($cached !== null && $age < $this->policy->getDiscoveryTtl()) {
+            return $cached;
+        }
+
+        if (!$this->claimRefresh(self::DISCOVERY_REFRESH_PREFIX, $realm)) {
+            return $withinGrace ? $cached : throw new SigningKeysUnavailableException(sprintf(
+                'No discovery document can be trusted for realm "%s": refresh failed or is rate-limited.',
+                $realm,
+            ));
+        }
+
+        try {
+            return $this->fetchOpenIdConfiguration($realm, $key);
+        } catch (Throwable $exception) {
+            if (!$withinGrace) {
+                throw $exception;
+            }
+
+            $this->logger?->warning(
+                message: 'Keycloak discovery document could not be refreshed; the last good one is used '
+                    . 'within its grace period.',
+                context: [
+                    'realm' => $realm,
+                    'exception_class' => $exception::class,
+                    'exception_message' => $exception->getMessage(),
+                    'last_good_age_seconds' => $age,
+                    'next_attempt_in_seconds' => $this->policy->getRefreshInterval(),
+                ],
+            );
+
+            return $cached;
+        }
     }
 
     public function findSigningKey(string $realm, string $kid, string $alg): ?JwkDto
@@ -77,7 +107,7 @@ final readonly class SigningKeyCache
 
         if ($set !== null && $this->isFresh($set)) {
             $key = $set['jwks']->findSigningKey(kid: $kid, alg: $alg);
-            if ($key instanceof JwkDto || !$this->claimRefresh($realm)) {
+            if ($key instanceof JwkDto || !$this->claimRefresh(self::REFRESH_PREFIX, $realm)) {
                 return $key;
             }
 
@@ -112,7 +142,7 @@ final readonly class SigningKeyCache
      */
     private function usableSet(string $realm, ?array $set): ?JwksDto
     {
-        if ($this->claimRefresh($realm)) {
+        if ($this->claimRefresh(self::REFRESH_PREFIX, $realm)) {
             $fresh = $this->refresh($realm, $set);
             if ($fresh instanceof JwksDto) {
                 return $fresh;
@@ -162,6 +192,31 @@ final readonly class SigningKeyCache
         return $jwks;
     }
 
+    private function fetchOpenIdConfiguration(string $realm, string $key): OpenIdConfigurationDto
+    {
+        $configuration = $this->oidcInteraction->getOpenIdConfiguration(realm: $realm);
+        $this->writeEntry(
+            key: $key,
+            field: 'configuration',
+            data: $configuration->toArray(),
+            lifetime: $this->policy->getDiscoveryTtl() + $this->policy->getStaleGrace(),
+        );
+
+        return $configuration;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function decodeConfiguration(array $data): ?OpenIdConfigurationDto
+    {
+        try {
+            return OpenIdConfigurationDto::fromArray(data: $data);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
     private function fetchJwks(string $realm): JwksDto
     {
         $jwksUri = $this->getOpenIdConfiguration($realm)->getJwksUri();
@@ -182,9 +237,9 @@ final readonly class SigningKeyCache
      * Starts the refresh interval. Returns false when an attempt was already made inside it.
      * PSR-6 has no compare-and-set: concurrent processes may each claim once (ADR 0008 rule 2).
      */
-    private function claimRefresh(string $realm): bool
+    private function claimRefresh(string $prefix, string $realm): bool
     {
-        $item = $this->cache->getItem(key: self::REFRESH_PREFIX . $this->scope($realm));
+        $item = $this->cache->getItem(key: $prefix . $this->scope($realm));
         $attemptedAt = $item->isHit() ? $item->get() : null;
         $now = $this->now();
 
