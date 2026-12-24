@@ -4,7 +4,7 @@ Framework-agnostic Keycloak client with a service layer and a thin orchestration
 
 ## Requirements
 
-- PHP 8.4+
+- PHP 8.4+ (tested on 8.4, 8.5 and 8.6)
 
 ## Installation
 
