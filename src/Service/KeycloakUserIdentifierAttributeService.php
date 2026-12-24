@@ -15,7 +15,6 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfil
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\AttributePermission;
 use LogicException;
@@ -164,9 +163,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
                 'edit' => [AttributePermission::ADMIN->value],
             ],
             multivalued: false,
-            required: new AttributeRequiredDto(
-                roles: [AttributePermission::ADMIN->value, AttributePermission::USER->value],
-            ),
+            required: $dto->getRequirement()?->getRule(),
             annotations: [
                 'inputType' => 'text',
             ],

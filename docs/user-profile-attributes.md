@@ -389,10 +389,16 @@ Practical outcomes:
 When auto-creating attribute, default payload includes:
 
 - `permissions.view`: `admin`, `user`
-- `permissions.edit`: `admin`, `user`
-- `required.roles`: `admin`, `user`
+- `permissions.edit`: `admin` (on an existing attribute `user` is removed from `edit` and `admin` is
+  guaranteed; other entries are kept)
+- no `required`, unless `requirement` is declared on `EnsureUserIdentifierAttributeDto`:
+  `AttributeRequirement::optional()` or `AttributeRequirement::required($rule)`, where an empty rule means
+  "always required"
 - `annotations.inputType`: `text`
 - `multivalued`: `false`
+
+A required attribute that a user has no value for blocks that user's login ("Account is not fully set
+up"), so declare it required only after every existing user has a value.
 
 Example shape of `required`:
 

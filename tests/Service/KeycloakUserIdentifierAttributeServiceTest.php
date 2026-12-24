@@ -12,13 +12,16 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProto
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\PatternValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakUserIdentifierAttributeService;
+use Apacheborys\KeycloakPhpClient\ValueObject\AttributeRequirement;
 use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Ramsey\Uuid\Uuid;
 
@@ -97,9 +100,10 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
         self::assertSame('master', $createAttributeDto->getRealm());
         self::assertSame('external-user-id', $createAttributeDto->getAttribute()->getName());
         self::assertSame('External user id', $createAttributeDto->getAttribute()->getDisplayName());
-        self::assertSame(
-            ['admin', 'user'],
-            $createAttributeDto->getAttribute()->getRequired()?->getRoles(),
+        self::assertNull(
+            $createAttributeDto->getAttribute()->getRequired(),
+            'FF-1 (ADR 0003): without a declared requirement the attribute is created optional,'
+            . ' or Keycloak blocks the login of every user who has no value yet.',
         );
         self::assertSame(
             ['view' => ['admin', 'user'], 'edit' => ['admin']],
@@ -462,6 +466,51 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
             ['getUserProfile'],
             array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
         );
+    }
+
+    /**
+     * @return iterable<string, array{AttributeRequirement, array<string, mixed>|null}>
+     */
+    public static function declaredRequirementOnCreate(): iterable
+    {
+        yield 'optional' => [AttributeRequirement::optional(), null];
+        yield 'required for admin' => [
+            AttributeRequirement::required(new AttributeRequiredDto(roles: ['admin'])),
+            ['roles' => ['admin']],
+        ];
+        yield 'always required' => [AttributeRequirement::required(new AttributeRequiredDto()), []];
+    }
+
+    /**
+     * @param array<string, mixed>|null $expectedRequired
+     */
+    #[DataProvider('declaredRequirementOnCreate')]
+    public function testCreatedAttributeCarriesExactlyTheDeclaredRequirement(
+        AttributeRequirement $requirement,
+        ?array $expectedRequired,
+    ): void {
+        $httpClient = new TestKeycloakHttpClient();
+        $httpClient->queueResult('getUserProfile', new UserProfileDto());
+        $httpClient->queueResult('createUserProfileAttribute', new UserProfileDto());
+
+        $this->createService(httpClient: $httpClient)->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                createIfMissing: true,
+                requirement: $requirement,
+            ),
+        );
+
+        /** @var CreateUserProfileAttributeDto $createDto */
+        $createDto = $httpClient->getCalls()[1]['args'][0];
+        $payload = $createDto->getAttribute()->toArray();
+        if ($expectedRequired === null) {
+            self::assertArrayNotHasKey('required', $payload);
+        } else {
+            self::assertSame($expectedRequired, $payload['required']);
+        }
     }
 
     public function testUserEditPermissionIsRemovedFromAnExistingAttributeKeepingOtherEntries(): void
