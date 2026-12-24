@@ -480,6 +480,31 @@ final class AttributeDtoTest extends TestCase
         );
         self::assertSame('Renamed', $updated->getDisplayName());
     }
+    public function testWithRequiredSetsReplacesAndRemovesTheRuleKeepingEverythingElse(): void
+    {
+        $attribute = AttributeDto::fromArray([
+            'name' => 'external-user-id',
+            'displayName' => 'External user id',
+            'permissions' => ['view' => ['admin'], 'edit' => ['admin']],
+            'unknownField' => 'kept',
+        ]);
+
+        $required = $attribute->withRequired(new AttributeRequiredDto(roles: ['admin']));
+        self::assertSame(['roles' => ['admin']], $required->toArray()['required']);
+
+        $replaced = $required->withRequired(new AttributeRequiredDto(scopes: ['profile']));
+        self::assertSame(['scopes' => ['profile']], $replaced->toArray()['required']);
+
+        $removed = $replaced->withRequired(null);
+        self::assertArrayNotHasKey('required', $removed->toArray());
+        self::assertNull($removed->getRequired());
+
+        self::assertSame('kept', $removed->toArray()['unknownField']);
+        self::assertSame('External user id', $removed->getDisplayName());
+        self::assertSame(['view' => ['admin'], 'edit' => ['admin']], $removed->getPermissions());
+        self::assertArrayNotHasKey('required', $attribute->toArray(), 'the original is not changed');
+    }
+
     public function testWithPermissionsReplacesPermissionsAndKeepsEverythingElse(): void
     {
         $current = AttributeDto::fromArray([
