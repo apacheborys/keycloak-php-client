@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Apacheborys\KeycloakPhpClient\Http\Internal;
 
 use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwksDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
@@ -50,18 +49,6 @@ final readonly class OidcInteractionHttpClient implements OidcInteractionHttpCli
             response: $response,
             mapper: static fn (array $data): OpenIdConfigurationDto => OpenIdConfigurationDto::fromArray(data: $data),
         );
-    }
-
-    #[\Override]
-    public function getJwk(
-        string $kid,
-        string $jwksUri,
-    ): ?JwkDto {
-        $jwks = $this->getJwks(
-            jwksUri: $jwksUri,
-        );
-
-        return $jwks->findByKid(kid: $kid);
     }
 
     #[\Override]

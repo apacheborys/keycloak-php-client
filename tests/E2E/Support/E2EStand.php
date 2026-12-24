@@ -59,6 +59,16 @@ final class E2EStand
         return self::$config;
     }
 
+    /**
+     * The administrator side of a provisioned stand, for tests that must change the realm itself
+     * (for example rotate its keys). Null in preconfigured mode, where no administrator is given.
+     * The library under test still runs with the API client's credentials only.
+     */
+    public static function administrator(): ?KeycloakTestStand
+    {
+        return self::$stand;
+    }
+
     public static function destroy(): void
     {
         $stand = self::$stand;

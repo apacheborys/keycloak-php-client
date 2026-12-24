@@ -27,10 +27,18 @@ final readonly class JwksDto
         return $this->keys;
     }
 
-    public function findByKid(string $kid): ?JwkDto
+    /**
+     * The key that may verify a token with this `kid` and `alg` (ADR 0008 rule 5): RSA (guaranteed
+     * by parsing), `use` absent or `sig`, `alg` absent or equal to the token's.
+     */
+    public function findSigningKey(string $kid, string $alg): ?JwkDto
     {
         foreach ($this->keys as $key) {
-            if ($key->getKid() === $kid) {
+            if (
+                $key->getKid() === $kid
+                && in_array($key->getUse(), [null, 'sig'], true)
+                && in_array($key->getAlg(), [null, $alg], true)
+            ) {
                 return $key;
             }
         }
@@ -42,8 +50,8 @@ final readonly class JwksDto
      * @return array{keys: list<array{
      *     kty: string,
      *     kid: string,
-     *     use: string,
-     *     alg: string,
+     *     use?: string,
+     *     alg?: string,
      *     n: string,
      *     e: string,
      *     x5c: list<string>
@@ -60,6 +68,9 @@ final readonly class JwksDto
     }
 
     /**
+     * Keeps only usable RSA keys. Other entries (EC or symmetric keys, or RSA keys missing a field)
+     * are skipped, so one such key does not make the whole realm's set unusable.
+     *
      * @param array<string, mixed> $data
      */
     public static function fromArray(array $data): self
@@ -72,9 +83,16 @@ final readonly class JwksDto
 
         $keys = [];
         foreach ($keysData as $item) {
-            Assert::that($item)->isArray();
-            /** @var array<string, mixed> $item */
-            $keys[] = JwkDto::fromArray($item);
+            if (!is_array($item) || ($item['kty'] ?? null) !== 'RSA') {
+                continue;
+            }
+
+            try {
+                /** @var array<string, mixed> $item */
+                $keys[] = JwkDto::fromArray($item);
+            } catch (\Assert\InvalidArgumentException) {
+                continue;
+            }
         }
 
         return new self(keys: $keys);

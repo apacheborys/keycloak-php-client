@@ -7,7 +7,63 @@ public API, so `^0.1` does not pull it: upgrading is an explicit step, described
 
 Design decisions behind these changes are recorded in
 [keycloak-cluster/docs/architecture](https://github.com/apacheborys/keycloak-cluster/blob/main/docs/architecture/README.md)
-(ADR 0003–0007).
+(ADR 0003–0008).
+
+## [0.3.0] — 2026-12-24
+
+Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/signing-key-cache.md), ADR 0008).
+
+### Changed
+
+- **The realm's signing keys are cached as one set**, trusted for 10 minutes (it was one entry per `kid`
+  for 24 hours). A token with an unknown `kid` refreshes the set at most once per 30 seconds per realm,
+  so arbitrary `kid` values no longer turn into requests to Keycloak.
+- **Keycloak outages are tolerated for a bounded time:** when a refresh fails, the last good set is used
+  for up to 1 hour after it expires, with one warning per retry interval. Then verification fails closed.
+- **Discovery is cached for 1 hour** (it was 24 hours), with the same retry limit and grace period during
+  outages, and is refetched early when its `jwks_uri` answers 404.
+- **Without a cache pool, keys are still cached** in memory for the lifetime of the client object. Before,
+  nothing was cached.
+- **Key selection is strict:** the key must be RSA, have `use` `sig` (or none) and the token's `alg` (or
+  none). Encryption keys in the realm's set are never used. Keys are built from `n`/`e`, so keys
+  without `x5c` verify.
+- A JWKS that contains other key types (EC, symmetric) or an incomplete key no longer fails as a whole:
+  those entries are skipped.
+- **No avalanche of refreshes from many processes:** near the end of each TTL, lookups refresh early with a
+  rising probability, so processes sharing a pool do not all refresh at expiry. After a deploy or a cache clear,
+  processes that lose the refresh wait for the winner's result (up to 1 second each for discovery and keys)
+  instead of rejecting valid tokens.
+- A token with an unsupported `alg` is rejected before any request.
+- **BC break:** `KeycloakHttpClientInterface::getJwk()` is removed. Use `findSigningKey(realm, kid, alg)`.
+- **BC break:** `KeycloakHttpClientInterface::getJwks(realm, jwksUri)` is now `getJwks(realm)`. It returns
+  the set the cache trusts and throws `SigningKeysUnavailableException` when there is none.
+- **BC break:** `OidcInteractionHttpClientInterface::getJwk()` and `JwksDto::findByKid()` are removed
+  (use `JwksDto::findSigningKey(kid, alg)`). `JwkDto::getUse()` / `getAlg()` may return null.
+- **BC break:** the `KeycloakHttpClient` constructor takes `?SigningKeyCachePolicy`, `?ClockInterface` and
+  `?LoggerInterface` in place of `$openIdConfigurationTtl` / `$jwkByKidTtl`; the constants
+  `OPENID_CONFIGURATION_TTL` and `JWK_BY_KID_TTL` are removed. Most code builds it through the factory
+  and is not affected.
+
+### Added
+
+- `ValueObject\SigningKeyCachePolicy` (TTL, refresh interval, stale grace, discovery TTL, refresh-ahead
+  ratio, cold-start wait) and the
+  optional `signingKeyCachePolicy` argument of `KeycloakClientConfig`.
+- Optional `logger` and `clock` (PSR-20) arguments of `KeycloakHttpClientFactory::create()`.
+  New dependency: `psr/clock ^1.0`.
+- `Exception\SigningKeysUnavailableException`.
+- `KeycloakHttpClientInterface::refreshSigningKeys(realm)` for a scheduled command (cron). See
+  [Scheduled refresh](docs/signing-key-cache.md#scheduled-refresh-cron).
+
+### Upgrading from 0.2
+
+1. Require `apacheborys/keycloak-php-client: ^0.3`.
+2. If you call `getJwk()` directly, use `findSigningKey($realm, $kid, $alg)`. If you call `getJwks()`, drop the
+   `jwksUri` argument.
+3. Pass a PSR-6 pool shared by your application's processes, and keep it private to the application:
+   cached keys are trusted. See [Choosing the cache pool](docs/signing-key-cache.md#choosing-the-cache-pool).
+4. Optionally pass a logger to see refresh failures, and a `SigningKeyCachePolicy` to change the defaults.
+5. Optionally schedule `refreshSigningKeys()` every 5 minutes with the same pool as your web processes.
 
 ## [0.2.0] — 2026-12-24
 
@@ -88,6 +144,7 @@ Design decisions behind these changes are recorded in
   from `edit` of an existing attribute. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
+[0.3.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.1.2...0.2.0
 [0.1.2]: https://github.com/apacheborys/keycloak-php-client/compare/0.1.1...0.1.2
 [0.1.1]: https://github.com/apacheborys/keycloak-php-client/compare/0.1.0...0.1.1

@@ -11,7 +11,7 @@ use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Mapper\LocalKeycloakUserBridgeMapperInterface;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakServiceFactory;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakServiceInterface;
-use Apacheborys\KeycloakPhpClient\Tests\Support\Cache\InMemoryCachePool;
+use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\NativePsr18Client;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleRequestFactory;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleStreamFactory;

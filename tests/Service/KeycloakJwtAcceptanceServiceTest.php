@@ -30,7 +30,7 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
             ['https://identity.example.test/realms/other', self::ISSUER],
             $audiences,
         ));
-        self::assertSame(['getOpenIdConfiguration', 'getJwk'], array_column($http->getCalls(), 'method'));
+        self::assertSame(['getOpenIdConfiguration', 'findSigningKey'], array_column($http->getCalls(), 'method'));
     }
 
     public static function acceptedClaims(): iterable
@@ -192,7 +192,7 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
             issuer: self::ISSUER,
             jwksUri: self::JWKS_URI,
         ));
-        $http->queueResult('getJwk', JwtTestFactory::signingJwk());
+        $http->queueResult('findSigningKey', JwtTestFactory::signingJwk());
 
         return $http;
     }

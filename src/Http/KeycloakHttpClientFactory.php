@@ -15,22 +15,24 @@ use Apacheborys\KeycloakPhpClient\Token\AccessTokenProviderInterface;
 use Apacheborys\KeycloakPhpClient\Token\ClientCredentialsTokenProvider;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakClientConfig;
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Clock\ClockInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Log\LoggerInterface;
 
 final class KeycloakHttpClientFactory
 {
     private const int DEFAULT_REALM_LIST_TTL = 3600;
-    private const int DEFAULT_OPENID_CONFIGURATION_TTL = 86400;
-    private const int DEFAULT_JWK_BY_KID_TTL = 86400;
 
     public function create(
         KeycloakClientConfig $config,
         ClientInterface $httpClient,
         RequestFactoryInterface $requestFactory,
         StreamFactoryInterface $streamFactory,
-        ?CacheItemPoolInterface $cache = null
+        ?CacheItemPoolInterface $cache = null,
+        ?LoggerInterface $logger = null,
+        ?ClockInterface $clock = null,
     ): KeycloakHttpClientInterface {
         $httpCore = new KeycloakHttpCore(
             baseUrl: $config->getBaseUrl(),
@@ -82,8 +84,9 @@ final class KeycloakHttpClientFactory
             clientId: $config->getClientId(),
             cache: $cache,
             realmListTtl: $config->getRealmListTtl() ?? self::DEFAULT_REALM_LIST_TTL,
-            openIdConfigurationTtl: self::DEFAULT_OPENID_CONFIGURATION_TTL,
-            jwkByKidTtl: self::DEFAULT_JWK_BY_KID_TTL,
+            signingKeyCachePolicy: $config->getSigningKeyCachePolicy(),
+            clock: $clock,
+            logger: $logger,
         );
     }
 

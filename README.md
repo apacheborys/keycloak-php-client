@@ -122,6 +122,8 @@ $httpClient = $httpFactory->create(
     httpClient: $psr18Client,
     requestFactory: $psr17RequestFactory,
     streamFactory: $psr17StreamFactory,
+    cache: $psr6Pool, // shared and private to the app; see docs/signing-key-cache.md
+    logger: $logger,  // optional: signing-key refresh failures are logged as warnings
 );
 
 $serviceFactory = new KeycloakServiceFactory();
@@ -253,6 +255,7 @@ Detailed docs are in [`docs/README.md`](docs/README.md):
 - local user and mapper contract;
 - service-layer orchestration and responsibilities;
 - transport-layer modules and contracts;
+- the signing-key cache for JWT verification and choosing a cache pool ([guide](docs/signing-key-cache.md));
 - DTO namespace layout and placement rules;
 - user profile attributes and JWT exposure flow;
 - client scopes and protocol mappers;

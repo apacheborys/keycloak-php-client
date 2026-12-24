@@ -17,16 +17,33 @@ interface KeycloakHttpClientInterface extends
     ClientScopeManagementHttpClientInterface,
     UserProfileManagementHttpClientInterface
 {
+    /**
+     * The realm's discovery document, cached for the signing-key policy's discovery TTL.
+     */
     public function getOpenIdConfiguration(string $realm, bool $allowToUseCache = true): OpenIdConfigurationDto;
 
-    public function getJwk(
-        string $realm,
-        string $kid,
-        string $jwksUri,
-        bool $allowToUseCache = true,
-    ): ?JwkDto;
+    /**
+     * The key that may verify a token with this `kid` and `alg`, or null (ADR 0008 rules 1–5):
+     * served from the realm's cached key set; an unknown `kid` refreshes the set at most once per
+     * refresh interval; during an outage the last good set is used within its grace period.
+     */
+    public function findSigningKey(string $realm, string $kid, string $alg): ?JwkDto;
 
-    public function getJwks(string $realm, string $jwksUri): JwksDto;
+    /**
+     * The key set currently trusted for the realm, refreshed by the same rules.
+     *
+     * @throws \Apacheborys\KeycloakPhpClient\Exception\SigningKeysUnavailableException
+     */
+    public function getJwks(string $realm): JwksDto;
+
+    /**
+     * Refetches the realm's discovery document and key set and stores them (ADR 0008 rule 10), for a
+     * scheduled command (cron). Run it every TTL / 2 or more often with the pool the web processes use;
+     * request paths then never see an expired set. The last good set stays in place on failure.
+     *
+     * @throws \Throwable when Keycloak cannot be reached or answers with an error
+     */
+    public function refreshSigningKeys(string $realm): JwksDto;
 
     /**
      * @return list<KeycloakRealm>

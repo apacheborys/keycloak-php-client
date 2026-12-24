@@ -163,9 +163,11 @@ final class KeycloakTestStand
     }
 
     /**
+     * Administrator request, also used by e2e tests that change the stand itself (key rotation).
+     *
      * @return array<mixed>
      */
-    private function json(string $method, string $path): array
+    public function json(string $method, string $path): array
     {
         $decoded = json_decode((string) $this->request($method, $path, expect: 200)->getBody(), true);
 
@@ -173,9 +175,11 @@ final class KeycloakTestStand
     }
 
     /**
+     * Administrator request, also used by e2e tests that change the stand itself (key rotation).
+     *
      * @param int|list<int> $expect
      */
-    private function request(
+    public function request(
         string $method,
         string $path,
         mixed $body = null,

@@ -851,7 +851,7 @@ final class KeycloakServiceTest extends TestCase
                 jwksUri: 'http://localhost:8080/realms/master/protocol/openid-connect/certs',
             )
         );
-        $httpClient->queueResult('getJwk', $bundle['jwks']->findByKid(kid: 'test-kid'));
+        $httpClient->queueResult('findSigningKey', $bundle['jwks']->findSigningKey(kid: 'test-kid', alg: 'RS256'));
 
         self::assertTrue($service->verifyJwt(
             $bundle['jwt'],
@@ -865,13 +865,8 @@ final class KeycloakServiceTest extends TestCase
                     'args' => ['master', true],
                 ],
                 [
-                    'method' => 'getJwk',
-                    'args' => [
-                        'master',
-                        'test-kid',
-                        'http://localhost:8080/realms/master/protocol/openid-connect/certs',
-                        true,
-                    ],
+                    'method' => 'findSigningKey',
+                    'args' => ['master', 'test-kid', 'RS256'],
                 ],
             ],
             $httpClient->getCalls(),
