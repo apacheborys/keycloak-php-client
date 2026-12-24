@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile;
 
+use Apacheborys\KeycloakPhpClient\ValueObject\AttributeRequirement;
 use Assert\Assert;
 
 final readonly class UserProfileDto
@@ -181,14 +182,31 @@ final readonly class UserProfileDto
         );
     }
 
-    public function withUpdatedAttribute(AttributeDto $attribute): self
+    /**
+     * Replaces the attribute of the same name, keeping what the caller does not manage (see
+     * AttributeDto::withPreservedUnknownFieldsFrom()). A declared $requirement decides the
+     * `required` rule explicitly: optional() removes it, required() replaces it keeping unknown
+     * fields of the current rule.
+     */
+    public function withUpdatedAttribute(AttributeDto $attribute, ?AttributeRequirement $requirement = null): self
     {
         $attributes = [];
         $updated = false;
 
         foreach ($this->attributes as $item) {
             if ($item->getName() === $attribute->getName()) {
-                $attributes[] = $attribute->withPreservedUnknownFieldsFrom(attribute: $item);
+                $merged = $attribute->withPreservedUnknownFieldsFrom(attribute: $item);
+                if ($requirement !== null) {
+                    $rule = $requirement->getRule();
+                    $current = $item->getRequired();
+                    $merged = $merged->withRequired(
+                        required: $rule !== null && $current !== null
+                            ? $rule->withPreservedUnknownFieldsFrom(required: $current)
+                            : $rule,
+                    );
+                }
+
+                $attributes[] = $merged;
                 $updated = true;
                 continue;
             }

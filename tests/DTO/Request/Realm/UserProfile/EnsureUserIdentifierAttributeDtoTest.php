@@ -8,6 +8,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeVali
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
+use Apacheborys\KeycloakPhpClient\ValueObject\AttributeRequirement;
 use Assert\InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -71,5 +72,26 @@ final class EnsureUserIdentifierAttributeDtoTest extends TestCase
             attributeName: '',
             displayName: 'External user id',
         );
+    }
+
+    public function testRequirementIsUndeclaredByDefault(): void
+    {
+        $dto = new EnsureUserIdentifierAttributeDto(attributeName: 'external-user-id', displayName: 'External');
+
+        self::assertNull($dto->getRequirement());
+        self::assertFalse($dto->hasDeclaredRequirement());
+    }
+
+    public function testDeclaredRequirementIsExposed(): void
+    {
+        $requirement = AttributeRequirement::optional();
+        $dto = new EnsureUserIdentifierAttributeDto(
+            attributeName: 'external-user-id',
+            displayName: 'External',
+            requirement: $requirement,
+        );
+
+        self::assertSame($requirement, $dto->getRequirement());
+        self::assertTrue($dto->hasDeclaredRequirement());
     }
 }
