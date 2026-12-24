@@ -472,6 +472,19 @@ final class SigningKeyCacheTest extends TestCase
         self::assertSame(300_000, $this->sleptMicroseconds);
     }
 
+    public function testWaitIsCappedAtTheRefreshIntervalBecauseAStuckMarkerExpiresThen(): void
+    {
+        $this->holdMarker('keycloak.openid_configuration_refresh.');
+        $cache = $this->cache(new SigningKeyCachePolicy(refreshInterval: 1, coldStartWaitMs: 5000));
+
+        try {
+            $cache->getOpenIdConfiguration('app');
+        } catch (SigningKeysUnavailableException) {
+        }
+
+        self::assertSame(1_000_000, $this->sleptMicroseconds);
+    }
+
     public function testZeroColdStartWaitDoesNotWait(): void
     {
         $this->holdMarker('keycloak.jwks_refresh.');

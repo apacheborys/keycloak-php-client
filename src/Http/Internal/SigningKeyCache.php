@@ -195,7 +195,7 @@ final readonly class SigningKeyCache
 
     /**
      * Rule 9: with nothing usable, poll for another process's result until it stores one, reports
-     * failure, or the cold-start wait is over.
+     * failure, or the cold-start wait (capped at the refresh interval) is over.
      *
      * @param array{fetched_at: int, value: object}|null $entry
      * @return array{fetched_at: int, value: object}|null
@@ -203,7 +203,8 @@ final readonly class SigningKeyCache
     private function waitForOther(string $kind, string $realm, ?array $entry): ?array
     {
         $waited = 0;
-        $limit = $this->policy->getColdStartWaitMs() * 1000;
+        // A marker whose holder crashed expires after the refresh interval: waiting longer gains nothing.
+        $limit = min($this->policy->getColdStartWaitMs(), $this->policy->getRefreshInterval() * 1000) * 1000;
 
         while (true) {
             $entry = $this->read($kind, $realm) ?? $entry;

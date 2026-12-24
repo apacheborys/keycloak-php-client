@@ -31,7 +31,8 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   those entries are skipped.
 - **No avalanche of refreshes from many processes:** near the end of each TTL, lookups refresh early with a
   rising probability, so processes sharing a pool do not all refresh at expiry. After a deploy or a cache clear,
-  processes that lose the refresh wait up to 1 second for the winner's result instead of rejecting valid tokens.
+  processes that lose the refresh wait for the winner's result (up to 1 second each for discovery and keys)
+  instead of rejecting valid tokens.
 - A token with an unsupported `alg` is rejected before any request.
 - **BC break:** `KeycloakHttpClientInterface::getJwk()` is removed. Use `findSigningKey(realm, kid, alg)`.
 - **BC break:** `KeycloakHttpClientInterface::getJwks(realm, jwksUri)` is now `getJwks(realm)`. It returns

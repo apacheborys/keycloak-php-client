@@ -14,7 +14,7 @@ and survives short Keycloak outages. Design: ADR 0008 and TDD-002 in
 | When a refresh fails, the last good set is used for a grace period after the TTL, then verification fails closed | 1 h | 0 – 24 h (0 disables) |
 | The discovery document is cached with the same refresh interval and grace; a 404 from its `jwks_uri` refetches it early | 1 h | 1 min – 24 h |
 | In the last part of each TTL, lookups refresh early with a probability rising towards the TTL | 20 % | 0 – 50 % (0 disables) |
-| A lookup that finds nothing usable while another process refreshes waits for its result | 1 s | 0 – 5 s (0 disables) |
+| A lookup that finds nothing usable while another process refreshes waits for its result | 1 s | 0 – 5 s (0 disables), never longer than the refresh interval |
 
 - Every refresh attempt starts the interval, whether it succeeds or fails, and whatever triggered it (expiry or an
   unknown `kid`). During an outage the client therefore retries, and logs a warning, at most once per interval per realm.
@@ -23,8 +23,14 @@ and survives short Keycloak outages. Design: ADR 0008 and TDD-002 in
   refresh marker, and the others keep using the fresh set. PSR-6 has no atomic "set if absent", so two processes
   can still occasionally refresh at the same moment. That is rare and bounded.
 - **No 401s on a cold start.** Right after a deploy or a cache clear, only one process fetches. The others wait up to
-  the cold-start wait for its result instead of rejecting valid tokens. If that refresh fails, the waiting
-  processes stop at once.
+  the cold-start wait for its result instead of rejecting valid tokens. Discovery and the key set are waited for
+  separately, so a cold start can cost a request up to twice the wait (2 s by default). If that refresh fails, the
+  waiting processes stop at once. Processes never wait when a usable set exists, including a stale one within grace.
+- **Give your PSR-18 client a short timeout (2–5 s).** If Keycloak hangs instead of failing, the process holding
+  the refresh waits for its HTTP timeout, and on a cold start the other requests wait too, up to the cold-start
+  wait each. Set `coldStartWaitMs: 0` if you prefer an immediate rejection over waiting.
+- The request that refreshes ahead pays for the fetch, once per TTL per pool. A [scheduled refresh](#scheduled-refresh-cron)
+  takes even that off the request path.
 - Keycloak sends `Cache-Control: no-cache` for the JWKS and `no-store` for discovery. The client ignores those
   headers on purpose: following them would mean no cache at all.
 - A key is used only if its `kid` matches, it is an RSA key, its `use` is `sig` (or absent), and its `alg` equals
