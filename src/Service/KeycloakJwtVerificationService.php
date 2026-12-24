@@ -284,12 +284,12 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
     private function derLength(int $length): string
     {
         if ($length < 0x80) {
-            return chr(codepoint: $length);
+            return pack('C', $length);
         }
 
         $encoded = ltrim(string: pack('N', $length), characters: "\x00");
 
-        return chr(codepoint: 0x80 | strlen(string: $encoded)) . $encoded;
+        return pack('C', 0x80 | strlen(string: $encoded)) . $encoded;
     }
 
     private function decodeBase64Url(string $value): ?string
