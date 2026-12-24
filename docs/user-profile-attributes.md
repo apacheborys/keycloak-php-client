@@ -430,6 +430,20 @@ manage validators" and keeps the realm's, while `withValidators(new AttributeVal
 "there are none" and clears them. `withoutValidator()` produces the second kind, so a removal
 reaches Keycloak instead of being restored from the copy that was read first.
 
+`required` has no "empty" value that means "not required" (an empty rule means *always* required),
+so removing a rule is said on the update itself:
+
+```php
+$client->updateUserProfileAttribute(new UpdateUserProfileAttributeDto(
+    realm: 'master',
+    attribute: $attribute->withRequired(null),
+    requirement: AttributeRequirement::optional(),     // removes the rule
+));
+```
+
+`AttributeRequirement::required($rule)` there replaces the rule, keeping unknown fields of the realm's
+rule; leaving `requirement` out keeps the old behavior (a `null` rule keeps the realm's).
+
 Annotations, permissions, display name, multivalued and group are always taken from the attribute
 you pass; read the attribute first and change it with the withers if you only mean to touch one.
 

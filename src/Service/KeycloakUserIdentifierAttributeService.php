@@ -15,6 +15,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfil
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\AttributePermission;
 use LogicException;
@@ -204,6 +205,12 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
             }
         }
 
+        $requirement = $dto->getRequirement();
+        if ($requirement !== null && !self::sameRule($attribute->getRequired(), $requirement->getRule())) {
+            $updated = $updated->withRequired(required: $requirement->getRule());
+            $changedFields[] = 'required';
+        }
+
         $permissions = $updated->getPermissions();
         $editors = self::safeEditors(editors: $permissions['edit']);
         if ($editors !== $permissions['edit']) {
@@ -222,6 +229,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
             dto: new UpdateUserProfileAttributeDto(
                 realm: $realm,
                 attribute: $updated,
+                requirement: $requirement,
             ),
         );
         $this->debug(
@@ -233,6 +241,19 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
                 'validators' => array_keys($updated->getValidations()),
             ],
         );
+    }
+
+    /**
+     * Whether two rules require the same thing. Unknown fields the realm added are not compared:
+     * the update keeps them, so they never call for a write.
+     */
+    private static function sameRule(?AttributeRequiredDto $current, ?AttributeRequiredDto $declared): bool
+    {
+        if ($current === null || $declared === null) {
+            return $current === $declared;
+        }
+
+        return $current->getRoles() === $declared->getRoles() && $current->getScopes() === $declared->getScopes();
     }
 
     /**

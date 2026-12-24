@@ -8,6 +8,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\ValueObject\AttributeRequirement;
 use PHPUnit\Framework\TestCase;
 
 final class UserProfileDtoTest extends TestCase
@@ -315,5 +316,42 @@ final class UserProfileDtoTest extends TestCase
             ],
             'groups' => [['name' => 'company', 'displayHeader' => 'Company']],
         ]);
+    }
+
+    public function testDeclaredRequirementDecidesTheRuleOfAnUpdatedAttribute(): void
+    {
+        $profile = UserProfileDto::fromArray([
+            'attributes' => [
+                [
+                    'name' => 'external-user-id',
+                    'permissions' => ['view' => ['admin'], 'edit' => ['admin']],
+                    'required' => ['roles' => ['admin', 'user'], 'customRequiredProperty' => 'kept'],
+                ],
+            ],
+        ]);
+        $attribute = new AttributeDto(
+            name: 'external-user-id',
+            permissions: ['view' => ['admin'], 'edit' => ['admin']],
+        );
+        $required = static fn (UserProfileDto $updated): mixed
+            => $updated->getAttributes()[0]->toArray()['required'] ?? null;
+
+        self::assertSame(
+            ['customRequiredProperty' => 'kept', 'roles' => ['admin', 'user']],
+            $required($profile->withUpdatedAttribute($attribute)),
+            'no requirement declared: the realm keeps its rule',
+        );
+        self::assertNull(
+            $required($profile->withUpdatedAttribute($attribute, AttributeRequirement::optional())),
+            'optional() removes the rule',
+        );
+        self::assertSame(
+            ['customRequiredProperty' => 'kept', 'roles' => ['admin']],
+            $required($profile->withUpdatedAttribute(
+                $attribute,
+                AttributeRequirement::required(new AttributeRequiredDto(roles: ['admin'])),
+            )),
+            'required() replaces the rule, keeping unknown fields',
+        );
     }
 }

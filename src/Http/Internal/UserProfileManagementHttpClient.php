@@ -60,7 +60,10 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
 
         return $this->saveUserProfile(
             realm: $dto->getRealm(),
-            profile: $profile->withUpdatedAttribute(attribute: $dto->getAttribute()),
+            profile: $profile->withUpdatedAttribute(
+                attribute: $dto->getAttribute(),
+                requirement: $dto->getRequirement(),
+            ),
         );
     }
 

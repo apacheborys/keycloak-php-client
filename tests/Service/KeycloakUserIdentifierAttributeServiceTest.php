@@ -667,4 +667,144 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
             httpClient: $httpClient,
         );
     }
+
+    /**
+     * @param array<string, mixed> $existing
+     */
+    private function ensureOnExisting(
+        TestKeycloakHttpClient $httpClient,
+        array $existing,
+        ?AttributeRequirement $requirement,
+        ?AttributeValidatorsDto $validators = null,
+    ): void {
+        $httpClient->queueResult(
+            'getUserProfile',
+            new UserProfileDto(attributes: [AttributeDto::fromArray($existing + [
+                'name' => 'external-user-id',
+                'permissions' => self::REALISTIC_PERMISSIONS,
+            ])]),
+        );
+        $httpClient->queueResult('updateUserProfileAttribute', new UserProfileDto());
+
+        $this->createService(httpClient: $httpClient)->ensureUserIdentifierAttribute(
+            realm: 'master',
+            dto: new EnsureUserIdentifierAttributeDto(
+                attributeName: 'external-user-id',
+                displayName: 'External user id',
+                validators: $validators,
+                requirement: $requirement,
+            ),
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function methods(TestKeycloakHttpClient $httpClient): array
+    {
+        return array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls());
+    }
+
+    public function testUndeclaredRequirementLeavesTheRealmRuleAlone(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $this->ensureOnExisting($httpClient, ['required' => ['roles' => ['admin', 'user']]], requirement: null);
+
+        self::assertSame(['getUserProfile'], self::methods($httpClient), 'ADR 0002: nothing declared, nothing written');
+    }
+
+    public function testOptionalRemovesAnExistingRule(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $this->ensureOnExisting(
+            $httpClient,
+            ['required' => ['roles' => ['admin', 'user']]],
+            AttributeRequirement::optional(),
+        );
+
+        self::assertSame(['getUserProfile', 'updateUserProfileAttribute'], self::methods($httpClient));
+        /** @var UpdateUserProfileAttributeDto $update */
+        $update = $httpClient->getCalls()[1]['args'][0];
+        self::assertNull($update->getAttribute()->getRequired());
+        self::assertEquals(
+            AttributeRequirement::optional(),
+            $update->getRequirement(),
+            'the update must say "optional" explicitly: a null rule alone means "keep" in the merge',
+        );
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, list<string>}>
+     */
+    public static function existingRuleAndDeclaredAdmin(): iterable
+    {
+        yield 'no rule yet' => [[], ['admin']];
+        yield 'different rule' => [['required' => ['roles' => ['admin', 'user']]], ['admin']];
+    }
+
+    /**
+     * @param array<string, mixed> $existing
+     * @param list<string> $roles
+     */
+    #[DataProvider('existingRuleAndDeclaredAdmin')]
+    public function testRequiredSetsOrChangesTheRule(array $existing, array $roles): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $requirement = AttributeRequirement::required(new AttributeRequiredDto(roles: $roles));
+        $this->ensureOnExisting($httpClient, $existing, $requirement);
+
+        self::assertSame(['getUserProfile', 'updateUserProfileAttribute'], self::methods($httpClient));
+        /** @var UpdateUserProfileAttributeDto $update */
+        $update = $httpClient->getCalls()[1]['args'][0];
+        self::assertSame($roles, $update->getAttribute()->getRequired()?->getRoles());
+        self::assertSame($requirement, $update->getRequirement());
+    }
+
+    public function testValidatorsAndRequirementChangedTogetherAreWrittenOnce(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $this->ensureOnExisting(
+            $httpClient,
+            ['required' => ['roles' => ['admin', 'user']]],
+            AttributeRequirement::optional(),
+            new AttributeValidatorsDto([new LengthValidatorDto(min: 1, max: 64)]),
+        );
+
+        self::assertSame(['getUserProfile', 'updateUserProfileAttribute'], self::methods($httpClient), 'FF-2');
+        /** @var UpdateUserProfileAttributeDto $update */
+        $update = $httpClient->getCalls()[1]['args'][0];
+        self::assertNull($update->getAttribute()->getRequired());
+        self::assertArrayHasKey('length', $update->getAttribute()->getValidations());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, AttributeRequirement}>
+     */
+    public static function requirementAlreadyInPlace(): iterable
+    {
+        yield 'optional, no rule' => [[], AttributeRequirement::optional()];
+        yield 'same rule' => [
+            ['required' => ['roles' => ['admin']]],
+            AttributeRequirement::required(new AttributeRequiredDto(roles: ['admin'])),
+        ];
+        yield 'same rule, realm added unknown fields' => [
+            ['required' => ['roles' => ['admin'], 'customRequiredProperty' => true]],
+            AttributeRequirement::required(new AttributeRequiredDto(roles: ['admin'])),
+        ];
+        yield 'always' => [['required' => []], AttributeRequirement::required(new AttributeRequiredDto())];
+    }
+
+    /**
+     * @param array<string, mixed> $existing
+     */
+    #[DataProvider('requirementAlreadyInPlace')]
+    public function testNothingIsWrittenWhenTheRequirementIsAlreadyInPlace(
+        array $existing,
+        AttributeRequirement $requirement,
+    ): void {
+        $httpClient = new TestKeycloakHttpClient();
+        $this->ensureOnExisting($httpClient, $existing, $requirement);
+
+        self::assertSame(['getUserProfile'], self::methods($httpClient), 'FF-2: equal means zero writes');
+    }
 }
