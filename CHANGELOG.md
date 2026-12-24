@@ -29,6 +29,9 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   without `x5c` verify.
 - A JWKS that contains other key types (EC, symmetric) or an incomplete key no longer fails as a whole:
   those entries are skipped.
+- **No avalanche of refreshes from many processes:** near the end of each TTL, lookups refresh early with a
+  rising probability, so processes sharing a pool do not all refresh at expiry. After a deploy or a cache clear,
+  processes that lose the refresh wait up to 1 second for the winner's result instead of rejecting valid tokens.
 - A token with an unsupported `alg` is rejected before any request.
 - **BC break:** `KeycloakHttpClientInterface::getJwk()` is removed. Use `findSigningKey(realm, kid, alg)`.
 - **BC break:** `KeycloakHttpClientInterface::getJwks(realm, jwksUri)` is now `getJwks(realm)`. It returns
@@ -42,11 +45,14 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
 
 ### Added
 
-- `ValueObject\SigningKeyCachePolicy` (TTL, refresh interval, stale grace, discovery TTL) and the
+- `ValueObject\SigningKeyCachePolicy` (TTL, refresh interval, stale grace, discovery TTL, refresh-ahead
+  ratio, cold-start wait) and the
   optional `signingKeyCachePolicy` argument of `KeycloakClientConfig`.
 - Optional `logger` and `clock` (PSR-20) arguments of `KeycloakHttpClientFactory::create()`.
   New dependency: `psr/clock ^1.0`.
 - `Exception\SigningKeysUnavailableException`.
+- `KeycloakHttpClientInterface::refreshSigningKeys(realm)` for a scheduled command (cron). See
+  [Scheduled refresh](docs/signing-key-cache.md#scheduled-refresh-cron).
 
 ### Upgrading from 0.2
 
@@ -56,6 +62,7 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
 3. Pass a PSR-6 pool shared by your application's processes, and keep it private to the application:
    cached keys are trusted. See [Choosing the cache pool](docs/signing-key-cache.md#choosing-the-cache-pool).
 4. Optionally pass a logger to see refresh failures, and a `SigningKeyCachePolicy` to change the defaults.
+5. Optionally schedule `refreshSigningKeys()` every 5 minutes with the same pool as your web processes.
 
 ## [0.2.0] — 2026-12-24
 

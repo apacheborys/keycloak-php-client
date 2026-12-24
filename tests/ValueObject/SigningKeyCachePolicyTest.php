@@ -20,6 +20,8 @@ final class SigningKeyCachePolicyTest extends TestCase
         self::assertSame(30, $policy->getRefreshInterval());
         self::assertSame(3600, $policy->getStaleGrace());
         self::assertSame(3600, $policy->getDiscoveryTtl());
+        self::assertSame(0.2, $policy->getRefreshAheadRatio());
+        self::assertSame(1000, $policy->getColdStartWaitMs());
     }
 
     public function testBoundaryValuesAreAccepted(): void
@@ -37,7 +39,7 @@ final class SigningKeyCachePolicyTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, int>}>
+     * @return iterable<string, array{array<string, int|float>}>
      */
     public static function invalidPolicies(): iterable
     {
@@ -49,10 +51,14 @@ final class SigningKeyCachePolicyTest extends TestCase
         yield 'grace above 24 h' => [['staleGrace' => 86401]];
         yield 'discovery below 1 min' => [['discoveryTtl' => 59]];
         yield 'discovery above 24 h' => [['discoveryTtl' => 86401]];
+        yield 'negative refresh-ahead ratio' => [['refreshAheadRatio' => -0.1]];
+        yield 'refresh-ahead ratio above half' => [['refreshAheadRatio' => 0.51]];
+        yield 'negative cold-start wait' => [['coldStartWaitMs' => -1]];
+        yield 'cold-start wait above 5 s' => [['coldStartWaitMs' => 5001]];
     }
 
     /**
-     * @param array<string, int> $arguments
+     * @param array<string, int|float> $arguments
      */
     #[DataProvider('invalidPolicies')]
     public function testOutOfRangeValuesAreRejected(array $arguments): void

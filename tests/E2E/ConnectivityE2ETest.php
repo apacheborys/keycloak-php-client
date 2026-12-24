@@ -52,6 +52,9 @@ final class ConnectivityE2ETest extends E2ETestCase
 
         $jwks = $httpClient->getJwks(realm: self::$config->realm);
         self::assertNotEmpty($jwks->getKeys());
+
+        $refreshed = $httpClient->refreshSigningKeys(realm: self::$config->realm);
+        self::assertEquals($jwks, $refreshed, 'a scheduled refresh stores the same set the cache serves');
     }
 
     public function testAvailableRealmsIncludeConfiguredRealm(): void

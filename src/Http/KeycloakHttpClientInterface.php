@@ -37,6 +37,15 @@ interface KeycloakHttpClientInterface extends
     public function getJwks(string $realm): JwksDto;
 
     /**
+     * Refetches the realm's discovery document and key set and stores them (ADR 0008 rule 10), for a
+     * scheduled command (cron). Run it every TTL / 2 or more often with the pool the web processes use;
+     * request paths then never see an expired set. The last good set stays in place on failure.
+     *
+     * @throws \Throwable when Keycloak cannot be reached or answers with an error
+     */
+    public function refreshSigningKeys(string $realm): JwksDto;
+
+    /**
      * @return list<KeycloakRealm>
      */
     public function getAvailableRealms(): array;

@@ -281,6 +281,12 @@ final readonly class KeycloakHttpClient implements KeycloakHttpClientInterface
         return $this->signingKeyCache->getJwks(realm: $realm);
     }
 
+    #[Override]
+    public function refreshSigningKeys(string $realm): JwksDto
+    {
+        return $this->signingKeyCache->refreshSigningKeys(realm: $realm);
+    }
+
     /**
      * @return list<KeycloakRealm>
      */

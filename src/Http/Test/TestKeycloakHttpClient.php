@@ -319,6 +319,15 @@ final class TestKeycloakHttpClient implements KeycloakHttpClientInterface
     }
 
     #[Override]
+    public function refreshSigningKeys(string $realm): JwksDto
+    {
+        /** @var JwksDto $result */
+        $result = $this->nextResult(method: __FUNCTION__, args: [$realm]);
+
+        return $result;
+    }
+
+    #[Override]
     public function getAvailableRealms(): array
     {
         /** @var list<KeycloakRealm> $result */

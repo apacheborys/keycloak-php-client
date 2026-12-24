@@ -16,6 +16,7 @@ use Apacheborys\KeycloakPhpClient\Tests\Support\Clock\MutableClock;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Log\CollectingLogger;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Oidc\CountingOidcInteraction;
 use Apacheborys\KeycloakPhpClient\ValueObject\SigningKeyCachePolicy;
+use Closure;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,6 +31,7 @@ final class SigningKeyCacheTest extends TestCase
     private InMemoryCachePool $pool;
     private MutableClock $clock;
     private CollectingLogger $logger;
+    private int $sleptMicroseconds = 0;
 
     protected function setUp(): void
     {
@@ -318,16 +320,242 @@ final class SigningKeyCacheTest extends TestCase
         $cache->getJwks('app');
     }
 
-    private function cache(?SigningKeyCachePolicy $policy = null, string $baseUrl = self::BASE_URL): SigningKeyCache
+    /**
+     * @param (Closure(): float)|null $random defaults to 1.0: refresh ahead never fires
+     * @param (Closure(int): void)|null $sleep defaults to counting sleeps without waiting
+     */
+    public function testNoRefreshAheadBeforeTheWindow(): void
     {
+        $this->oidc->answerJwks(self::set('k1'));
+        $cache = $this->cache(random: static fn (): float => 0.0);
+        $cache->findSigningKey('app', 'k1', 'RS256');
+
+        $this->clock->advance(480);
+        self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
+
+        self::assertSame(1, $this->oidc->jwksCalls());
+    }
+
+    public function testRefreshAheadInsideTheWindowServesTheFreshSetAndStoresTheNewOne(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'), self::set('k1', 'k2'));
+        $cache = $this->cache(random: static fn (): float => 0.0);
+        $cache->findSigningKey('app', 'k1', 'RS256');
+
+        $this->clock->advance(481);
+        self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
+        self::assertNotNull($cache->findSigningKey('app', 'k2', 'RS256'), 'new set stored');
+        self::assertSame(2, $this->oidc->jwksCalls());
+
+        $this->clock->advance(599);
+        self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'), 'the TTL restarted at the early refresh');
+    }
+
+    public function testRefreshAheadProbabilityRisesAcrossTheWindow(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'));
+        $cache = $this->cache(random: static fn (): float => 0.5);
+        $cache->findSigningKey('app', 'k1', 'RS256');
+
+        $this->clock->advance(510); // (510 - 480) / 120 = 0.25
+        $cache->findSigningKey('app', 'k1', 'RS256');
+        self::assertSame(1, $this->oidc->jwksCalls());
+
+        $this->clock->advance(31); // 0.51
+        $cache->findSigningKey('app', 'k1', 'RS256');
+        self::assertSame(2, $this->oidc->jwksCalls());
+    }
+
+    public function testFailedRefreshAheadKeepsTheFreshSet(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'), self::outage());
+        $cache = $this->cache(random: static fn (): float => 0.0);
+        $cache->findSigningKey('app', 'k1', 'RS256');
+
+        $this->clock->advance(500);
+        for ($i = 0; $i < 10; $i++) {
+            self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
+        }
+
+        self::assertSame(2, $this->oidc->jwksCalls());
+        self::assertCount(1, $this->logger->recordsAt('warning'));
+    }
+
+    public function testZeroRatioDisablesRefreshAhead(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'));
+        $cache = $this->cache(new SigningKeyCachePolicy(refreshAheadRatio: 0.0), random: static fn (): float => 0.0);
+        $cache->findSigningKey('app', 'k1', 'RS256');
+
+        $this->clock->advance(599);
+        $cache->findSigningKey('app', 'k1', 'RS256');
+
+        self::assertSame(1, $this->oidc->jwksCalls());
+    }
+
+    public function testManyLookupsFromManyProcessesSpreadRefreshesWithoutAnExpiry(): void
+    {
+        mt_srand(8);
+        $random = static fn (): float => mt_rand() / mt_getrandmax();
+        $this->oidc->answerJwks(self::set('k1'));
+        $processes = array_map(fn (): SigningKeyCache => $this->cache(random: $random), range(1, 8));
+        $processes[0]->findSigningKey('app', 'k1', 'RS256');
+
+        for ($second = 1; $second <= 1800; $second++) {
+            $this->clock->advance(1);
+            self::assertLessThan(600, $this->setAge(), 'refreshed ahead: the shared set never reaches expiry');
+            foreach ($processes as $process) {
+                self::assertNotNull($process->findSigningKey('app', 'k1', 'RS256'));
+            }
+        }
+
+        // 30 minutes, TTL 10 min: about one refresh per TTL, each one inside the refresh-ahead window.
+        self::assertGreaterThanOrEqual(3, $this->oidc->jwksCalls() - 1);
+        self::assertLessThanOrEqual(4, $this->oidc->jwksCalls() - 1);
+    }
+
+    public function testWaitingProcessPicksUpTheSetAnotherProcessStores(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'));
+        $this->holdMarker('keycloak.openid_configuration_refresh.');
+        $this->holdMarker('keycloak.jwks_refresh.');
+        $winner = new CountingOidcInteraction();
+        $winner->answerDiscovery(self::discovery(self::JWKS_URI));
+        $winner->answerJwks(self::set('k1'));
+        $sleeps = 0;
+        $cache = $this->cache(sleep: function () use (&$sleeps, $winner): void {
+            if (++$sleeps === 2) {
+                $this->cache(oidc: $winner)->refreshSigningKeys('app'); // the "other process" finishes
+            }
+        });
+
+        self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
+        self::assertSame(0, $this->oidc->jwksCalls(), 'the loser never asked Keycloak');
+        self::assertSame(2, $sleeps);
+    }
+
+    public function testDiscoveryColdStartWaitsForTheOtherProcessToo(): void
+    {
+        $this->holdMarker('keycloak.openid_configuration_refresh.');
+        $winner = new CountingOidcInteraction();
+        $winner->answerDiscovery(self::discovery(self::JWKS_URI));
+        $cache = $this->cache(sleep: function () use ($winner): void {
+            $this->cache(oidc: $winner)->getOpenIdConfiguration('app', allowToUseCache: false);
+        });
+
+        self::assertSame(self::JWKS_URI, $cache->getOpenIdConfiguration('app')->getJwksUri());
+        self::assertSame(0, $this->oidc->discoveryCalls);
+    }
+
+    public function testWaitingStopsAtOnceWhenTheOtherRefreshFailed(): void
+    {
+        $this->holdMarker('keycloak.jwks_refresh.', failed: true);
+        $this->holdMarker('keycloak.openid_configuration_refresh.', failed: true);
+        $cache = $this->cache();
+
+        self::assertNull($cache->findSigningKey('app', 'k1', 'RS256'));
+        self::assertSame(0, $this->sleptMicroseconds);
+        self::assertSame(0, $this->oidc->jwksCalls() + $this->oidc->discoveryCalls);
+    }
+
+    public function testWaitingGivesUpAfterTheColdStartWait(): void
+    {
+        $this->holdMarker('keycloak.openid_configuration_refresh.');
+        $cache = $this->cache(new SigningKeyCachePolicy(coldStartWaitMs: 300));
+
+        try {
+            $cache->getOpenIdConfiguration('app');
+            self::fail('no document and no permission to fetch');
+        } catch (SigningKeysUnavailableException) {
+        }
+
+        self::assertSame(300_000, $this->sleptMicroseconds);
+    }
+
+    public function testZeroColdStartWaitDoesNotWait(): void
+    {
+        $this->holdMarker('keycloak.jwks_refresh.');
+        $this->oidc->answerJwks(self::set('k1'));
+        $cache = $this->cache(new SigningKeyCachePolicy(coldStartWaitMs: 0));
+
+        self::assertNull($cache->findSigningKey('app', 'k1', 'RS256'));
+        self::assertSame(0, $this->sleptMicroseconds);
+    }
+
+    public function testScheduledRefreshKeepsRequestPathsOffKeycloak(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'));
+        $cache = $this->cache();
+
+        for ($run = 0; $run < 6; $run++) {
+            $cache->refreshSigningKeys('app');           // cron, every 5 min
+            for ($i = 0; $i < 300; $i += 10) {
+                self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
+                $cache->getOpenIdConfiguration('app');
+                $this->clock->advance(10);
+            }
+        }
+
+        self::assertSame(6, $this->oidc->jwksCalls(), 'one fetch per scheduled run, none from requests');
+        self::assertSame(6, $this->oidc->discoveryCalls);
+    }
+
+    public function testFailedScheduledRefreshThrowsAndKeepsTheLastGoodSet(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'), self::outage());
+        $cache = $this->cache();
+        $cache->refreshSigningKeys('app');
+        $this->clock->advance(300);
+
+        try {
+            $cache->refreshSigningKeys('app');
+            self::fail('a failed scheduled refresh must be reported');
+        } catch (KeycloakServerException) {
+        }
+
+        self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
+        self::assertNull($cache->findSigningKey('app', 'k2', 'RS256'));
+        self::assertSame(2, $this->oidc->jwksCalls(), 'the failed run started the refresh interval');
+    }
+
+    private function cache(
+        ?SigningKeyCachePolicy $policy = null,
+        string $baseUrl = self::BASE_URL,
+        ?Closure $random = null,
+        ?Closure $sleep = null,
+        ?CountingOidcInteraction $oidc = null,
+    ): SigningKeyCache {
         return new SigningKeyCache(
-            oidcInteraction: $this->oidc,
+            oidcInteraction: $oidc ?? $this->oidc,
             cache: $this->pool,
             policy: $policy ?? new SigningKeyCachePolicy(),
             clock: $this->clock,
             logger: $this->logger,
             baseUrl: $baseUrl,
+            random: $random ?? static fn (): float => 1.0,
+            sleep: $sleep ?? function (int $microseconds): void {
+                $this->sleptMicroseconds += $microseconds;
+            },
         );
+    }
+
+    private function setAge(): int
+    {
+        $stored = json_decode((string) $this->pool->getItem('keycloak.jwks.' . sha1(self::BASE_URL . '|app'))->get(), true);
+        self::assertIsArray($stored);
+        self::assertIsInt($stored['fetched_at']);
+
+        return $this->clock->now()->getTimestamp() - $stored['fetched_at'];
+    }
+
+    /**
+     * Another process holds the refresh marker (rule 2), optionally reporting a failed refresh.
+     */
+    private function holdMarker(string $prefix, bool $failed = false): void
+    {
+        $item = $this->pool->getItem($prefix . sha1(self::BASE_URL . '|app'));
+        $item->set(json_encode(['at' => $this->clock->now()->getTimestamp(), 'failed' => $failed], JSON_THROW_ON_ERROR));
+        $this->pool->save($item);
     }
 
     private static function set(string ...$kids): JwksDto
