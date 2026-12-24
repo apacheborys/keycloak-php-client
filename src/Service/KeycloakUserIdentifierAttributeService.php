@@ -11,10 +11,12 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocol
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\AttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\AttributeRequiredDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\AttributePermission;
 use LogicException;
@@ -70,6 +72,12 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
                     'realm' => $realm,
                     'attribute_name' => $dto->getAttributeName(),
                 ],
+            );
+        } else {
+            $this->restrictEditPermission(
+                realm: $realm,
+                dto: $dto,
+                attribute: $this->findAttribute(profile: $profile, attributeName: $dto->getAttributeName()),
             );
         }
 
@@ -146,6 +154,70 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
         );
     }
 
+    /**
+     * The attribute decides which local user a token belongs to, so users must never be able to
+     * edit it, and administrators always must. Removes "user" from the edit permission of an
+     * existing attribute and adds "admin" if missing, keeping every other entry; writes nothing
+     * when the attribute is already safe.
+     */
+    private function restrictEditPermission(
+        string $realm,
+        EnsureUserIdentifierAttributeDto $dto,
+        ?AttributeDto $attribute,
+    ): void {
+        if ($attribute === null) {
+            return;
+        }
+
+        $permissions = $attribute->getPermissions();
+        $editors = array_values(array_filter(
+            $permissions['edit'],
+            static fn (string $role): bool => $role !== AttributePermission::USER->value,
+        ));
+        if (!in_array(AttributePermission::ADMIN->value, $editors, true)) {
+            // The application writes the attribute through the admin API.
+            array_unshift($editors, AttributePermission::ADMIN->value);
+        }
+        if ($editors === $permissions['edit']) {
+            return;
+        }
+
+        $this->httpClient->updateUserProfileAttribute(
+            dto: new UpdateUserProfileAttributeDto(
+                realm: $realm,
+                attribute: new AttributeDto(
+                    name: $attribute->getName(),
+                    displayName: $attribute->getDisplayName(),
+                    permissions: ['view' => $permissions['view'], 'edit' => $editors],
+                    multivalued: $attribute->isMultivalued(),
+                    annotations: $attribute->getAnnotations(),
+                    required: $attribute->getRequired(),
+                    validators: $attribute->getValidators(),
+                    extra: $attribute->getExtra(),
+                ),
+            ),
+        );
+        $this->debug(
+            message: 'User identifier attribute was reconciled.',
+            context: [
+                'realm' => $realm,
+                'attribute_name' => $dto->getAttributeName(),
+                'changed_fields' => ['permissions.edit'],
+            ],
+        );
+    }
+
+    private function findAttribute(UserProfileDto $profile, string $attributeName): ?AttributeDto
+    {
+        foreach ($profile->getAttributes() as $attribute) {
+            if ($attribute->getName() === $attributeName) {
+                return $attribute;
+            }
+        }
+
+        return null;
+    }
+
     private function buildIdentifierAttribute(EnsureUserIdentifierAttributeDto $dto): AttributeDto
     {
         return new AttributeDto(
@@ -153,7 +225,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
             displayName: $dto->getDisplayName(),
             permissions: [
                 'view' => [AttributePermission::ADMIN->value, AttributePermission::USER->value],
-                'edit' => [AttributePermission::ADMIN->value, AttributePermission::USER->value],
+                'edit' => [AttributePermission::ADMIN->value],
             ],
             multivalued: false,
             required: new AttributeRequiredDto(
