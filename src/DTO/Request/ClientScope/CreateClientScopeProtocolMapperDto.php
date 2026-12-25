@@ -8,7 +8,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperD
 use Assert\Assert;
 use Ramsey\Uuid\UuidInterface;
 
-readonly final class CreateClientScopeProtocolMapperDto
+final readonly class CreateClientScopeProtocolMapperDto
 {
     public function __construct(
         private string $realm,

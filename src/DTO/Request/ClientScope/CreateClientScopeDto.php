@@ -8,7 +8,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\ValueObject\ClientScopeRealmAssignmentType;
 use Assert\Assert;
 
-readonly final class CreateClientScopeDto
+final readonly class CreateClientScopeDto
 {
     public function __construct(
         private string $realm,

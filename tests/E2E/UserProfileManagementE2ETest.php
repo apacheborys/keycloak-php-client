@@ -12,8 +12,8 @@ use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeSelectorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileGroupDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\OptionsValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
@@ -24,9 +24,9 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDt
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakException;
-use Assert\AssertionFailedException;
 use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ETestCase;
+use Assert\AssertionFailedException;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
@@ -169,7 +169,7 @@ final class UserProfileManagementE2ETest extends E2ETestCase
         self::assertSame(
             [self::$attributeName],
             array_map(
-                static fn (AttributeDto $item): string => $item->getName(),
+                static fn(AttributeDto $item): string => $item->getName(),
                 self::profile()->getAttributesOfGroup(self::$groupName),
             ),
         );

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Service;
 
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
@@ -76,7 +76,7 @@ final class KeycloakServiceFactoryTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getUsers', [$expectedUser]);
@@ -89,7 +89,7 @@ final class KeycloakServiceFactoryTest extends TestCase
 
         self::assertSame(
             ['getUsers', 'getUserById'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var SearchUsersDto $searchDto */
         $searchDto = $httpClient->getCalls()[0]['args'][0];

@@ -39,8 +39,7 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
         private KeycloakUserAccess $access,
         private array $roles = [],
         private array $attributes = [],
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function getId(): UuidInterface
@@ -164,12 +163,12 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
             'enabled' => $this->enabled,
             'totp' => $this->totp,
             'disableableCredentialTypes' => array_map(
-                static fn (KeycloakCredentialType $type): string => $type->value(),
-                $this->disableableCredentialTypes
+                static fn(KeycloakCredentialType $type): string => $type->value(),
+                $this->disableableCredentialTypes,
             ),
             'requiredActions' => array_map(
-                static fn (KeycloakRequiredAction $action): string => $action->value(),
-                $this->requiredActions
+                static fn(KeycloakRequiredAction $action): string => $action->value(),
+                $this->requiredActions,
             ),
             'notBefore' => $this->notBefore,
             'access' => $this->access->jsonSerialize(),
@@ -232,7 +231,7 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
     {
         $createdAt = DateTimeImmutable::createFromFormat(
             format: 'U.u',
-            datetime: sprintf('%.6f', $timestampMs / 1000)
+            datetime: sprintf('%.6f', $timestampMs / 1000),
         );
 
         Assert::that($createdAt)->isInstanceOf(DateTimeImmutable::class);
@@ -295,7 +294,7 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
             view: false,
             mapRoles: false,
             impersonate: false,
-            manage: false
+            manage: false,
         );
     }
 

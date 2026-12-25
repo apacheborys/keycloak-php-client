@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Apacheborys\KeycloakPhpClient\Service;
 
 use Apacheborys\KeycloakPhpClient\DTO\PasswordDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
+use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakRealm;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserInterface;
-use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Service\Internal\LocalUserMapperResolver;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -30,8 +30,7 @@ final readonly class KeycloakService implements KeycloakServiceInterface
         private KeycloakRealmServiceInterface $realmService,
         private LocalUserMapperResolver $mapperResolver,
         private ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function createUser(KeycloakUserInterface $localUser, PasswordDto $passwordDto): KeycloakUser
@@ -72,7 +71,7 @@ final readonly class KeycloakService implements KeycloakServiceInterface
     #[Override]
     public function updateUser(
         KeycloakUserInterface $oldUserVersion,
-        KeycloakUserInterface $newUserVersion
+        KeycloakUserInterface $newUserVersion,
     ): KeycloakUser {
         $updatedUser = $this->userManagementService->updateUser(
             oldUserVersion: $oldUserVersion,
@@ -105,7 +104,7 @@ final readonly class KeycloakService implements KeycloakServiceInterface
     #[Override]
     public function ensureUserIdentifierAttribute(
         string $realm,
-        EnsureUserIdentifierAttributeDto $dto
+        EnsureUserIdentifierAttributeDto $dto,
     ): void {
         $this->userIdentifierAttributeService->ensureUserIdentifierAttribute(
             realm: $realm,
@@ -184,7 +183,7 @@ final readonly class KeycloakService implements KeycloakServiceInterface
     {
         return array_any(
             $token->getPayload()->getAud(),
-            static fn (string $audience): bool => in_array($audience, $allowedAudiences, true),
+            static fn(string $audience): bool => in_array($audience, $allowedAudiences, true),
         );
     }
 

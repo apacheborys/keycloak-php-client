@@ -7,8 +7,8 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\AttributeAnnotation;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Annotations\AttributeAnnotationsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorInterface;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Assert\Assert;
 
 final readonly class AttributeDto

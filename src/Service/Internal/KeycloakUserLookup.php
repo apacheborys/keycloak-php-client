@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Service\Internal;
 
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\AttributeValueDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use LogicException;
@@ -18,8 +18,7 @@ final readonly class KeycloakUserLookup
     public function __construct(
         private KeycloakHttpClientInterface $httpClient,
         private ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     public function resolveUserId(
         string $realm,
@@ -40,7 +39,7 @@ final readonly class KeycloakUserLookup
                 realm: $realm,
                 localUserIdAttribute: $localUserIdAttribute,
                 operation: $operation,
-            )->getKeycloakId()
+            )->getKeycloakId(),
         );
     }
 
@@ -138,7 +137,7 @@ final readonly class KeycloakUserLookup
                 'attribute_name' => $localUserIdAttributeName,
                 'local_user_id_values' => $localUserIdValues,
                 'found_user_ids' => array_values(array_map(
-                    static fn (KeycloakUser $user): string => $user->getKeycloakId(),
+                    static fn(KeycloakUser $user): string => $user->getKeycloakId(),
                     $users,
                 )),
             ],
@@ -152,7 +151,7 @@ final readonly class KeycloakUserLookup
                 $realm,
                 $operation,
                 count($users),
-            )
+            ),
         );
     }
 

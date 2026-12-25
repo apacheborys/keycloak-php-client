@@ -9,7 +9,7 @@ use Apacheborys\KeycloakPhpClient\ValueObject\ClientScopeRealmAssignmentType;
 use Assert\Assert;
 use Ramsey\Uuid\UuidInterface;
 
-readonly final class UpdateClientScopeDto
+final readonly class UpdateClientScopeDto
 {
     public function __construct(
         private string $realm,

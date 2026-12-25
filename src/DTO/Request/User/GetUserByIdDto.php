@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\User;
 use Assert\Assert;
 use Ramsey\Uuid\UuidInterface;
 
-readonly final class GetUserByIdDto
+final readonly class GetUserByIdDto
 {
     public function __construct(
         private string $realm,

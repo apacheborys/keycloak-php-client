@@ -13,6 +13,6 @@ interface KeycloakRoleManagementServiceInterface
 
     public function synchronizeRolesOnUserUpdate(
         KeycloakUserInterface $oldUserVersion,
-        KeycloakUserInterface $newUserVersion
+        KeycloakUserInterface $newUserVersion,
     ): void;
 }

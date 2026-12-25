@@ -6,8 +6,8 @@ namespace Apacheborys\KeycloakPhpClient\Tests\E2E;
 
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\PatternValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\UpUsernameNotIdnHomographValidatorDto;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\E2E\Support;
 
-use PHPUnit\Event\Code\Throwable;
 use PHPUnit\Event\Code\Test;
 use PHPUnit\Event\Code\TestMethod;
+use PHPUnit\Event\Code\Throwable;
 use PHPUnit\Event\Test\AfterLastTestMethodErrored;
 use PHPUnit\Event\Test\AfterLastTestMethodErroredSubscriber;
 use PHPUnit\Event\Test\BeforeFirstTestMethodErrored;

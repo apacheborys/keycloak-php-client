@@ -16,7 +16,7 @@ final class KeycloakUserTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         self::assertSame('92a372d5-c338-4e77-a1b3-08771241036e', $user->getId()->toString());

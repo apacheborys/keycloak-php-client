@@ -10,8 +10,7 @@ final readonly class ParsedKeycloakErrorResponse
         private string $body,
         private ?string $error,
         private ?string $errorDescription,
-    ) {
-    }
+    ) {}
 
     public function getBody(): string
     {

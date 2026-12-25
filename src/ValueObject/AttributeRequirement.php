@@ -14,9 +14,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
  */
 final readonly class AttributeRequirement
 {
-    private function __construct(private ?AttributeRequiredDto $rule)
-    {
-    }
+    private function __construct(private ?AttributeRequiredDto $rule) {}
 
     public static function optional(): self
     {

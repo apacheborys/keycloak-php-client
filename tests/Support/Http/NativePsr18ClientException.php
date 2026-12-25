@@ -7,6 +7,4 @@ namespace Apacheborys\KeycloakPhpClient\Tests\Support\Http;
 use Psr\Http\Client\ClientExceptionInterface;
 use RuntimeException;
 
-final class NativePsr18ClientException extends RuntimeException implements ClientExceptionInterface
-{
-}
+final class NativePsr18ClientException extends RuntimeException implements ClientExceptionInterface {}

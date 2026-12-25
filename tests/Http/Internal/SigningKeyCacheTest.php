@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Http\Internal;
 
+use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwksDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakErrorContext;
@@ -11,7 +12,6 @@ use Apacheborys\KeycloakPhpClient\Exception\KeycloakNotFoundException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakServerException;
 use Apacheborys\KeycloakPhpClient\Exception\SigningKeysUnavailableException;
 use Apacheborys\KeycloakPhpClient\Http\Internal\SigningKeyCache;
-use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Clock\MutableClock;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Log\CollectingLogger;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Oidc\CountingOidcInteraction;
@@ -327,7 +327,7 @@ final class SigningKeyCacheTest extends TestCase
     public function testNoRefreshAheadBeforeTheWindow(): void
     {
         $this->oidc->answerJwks(self::set('k1'));
-        $cache = $this->cache(random: static fn (): float => 0.0);
+        $cache = $this->cache(random: static fn(): float => 0.0);
         $cache->findSigningKey('app', 'k1', 'RS256');
 
         $this->clock->advance(480);
@@ -339,7 +339,7 @@ final class SigningKeyCacheTest extends TestCase
     public function testRefreshAheadInsideTheWindowServesTheFreshSetAndStoresTheNewOne(): void
     {
         $this->oidc->answerJwks(self::set('k1'), self::set('k1', 'k2'));
-        $cache = $this->cache(random: static fn (): float => 0.0);
+        $cache = $this->cache(random: static fn(): float => 0.0);
         $cache->findSigningKey('app', 'k1', 'RS256');
 
         $this->clock->advance(481);
@@ -354,7 +354,7 @@ final class SigningKeyCacheTest extends TestCase
     public function testRefreshAheadProbabilityRisesAcrossTheWindow(): void
     {
         $this->oidc->answerJwks(self::set('k1'));
-        $cache = $this->cache(random: static fn (): float => 0.5);
+        $cache = $this->cache(random: static fn(): float => 0.5);
         $cache->findSigningKey('app', 'k1', 'RS256');
 
         $this->clock->advance(510); // (510 - 480) / 120 = 0.25
@@ -369,7 +369,7 @@ final class SigningKeyCacheTest extends TestCase
     public function testFailedRefreshAheadKeepsTheFreshSet(): void
     {
         $this->oidc->answerJwks(self::set('k1'), self::outage());
-        $cache = $this->cache(random: static fn (): float => 0.0);
+        $cache = $this->cache(random: static fn(): float => 0.0);
         $cache->findSigningKey('app', 'k1', 'RS256');
 
         $this->clock->advance(500);
@@ -384,7 +384,7 @@ final class SigningKeyCacheTest extends TestCase
     public function testZeroRatioDisablesRefreshAhead(): void
     {
         $this->oidc->answerJwks(self::set('k1'));
-        $cache = $this->cache(new SigningKeyCachePolicy(refreshAheadRatio: 0.0), random: static fn (): float => 0.0);
+        $cache = $this->cache(new SigningKeyCachePolicy(refreshAheadRatio: 0.0), random: static fn(): float => 0.0);
         $cache->findSigningKey('app', 'k1', 'RS256');
 
         $this->clock->advance(599);
@@ -396,9 +396,9 @@ final class SigningKeyCacheTest extends TestCase
     public function testManyLookupsFromManyProcessesSpreadRefreshesWithoutAnExpiry(): void
     {
         mt_srand(8);
-        $random = static fn (): float => mt_rand() / mt_getrandmax();
+        $random = static fn(): float => mt_rand() / mt_getrandmax();
         $this->oidc->answerJwks(self::set('k1'));
-        $processes = array_map(fn (): SigningKeyCache => $this->cache(random: $random), range(1, 8));
+        $processes = array_map(fn(): SigningKeyCache => $this->cache(random: $random), range(1, 8));
         $processes[0]->findSigningKey('app', 'k1', 'RS256');
 
         for ($second = 1; $second <= 1800; $second++) {
@@ -583,7 +583,7 @@ final class SigningKeyCacheTest extends TestCase
             clock: $this->clock,
             logger: $this->logger,
             baseUrl: $baseUrl,
-            random: $random ?? static fn (): float => 1.0,
+            random: $random ?? static fn(): float => 1.0,
             sleep: $sleep ?? function (int $microseconds): void {
                 $this->sleptMicroseconds += $microseconds;
             },
@@ -592,7 +592,8 @@ final class SigningKeyCacheTest extends TestCase
 
     private function setAge(): int
     {
-        $stored = json_decode((string) $this->pool->getItem('keycloak.jwks.' . sha1(self::BASE_URL . '|app'))->get(), true);
+        $key = 'keycloak.jwks.' . sha1(self::BASE_URL . '|app');
+        $stored = json_decode((string) $this->pool->getItem($key)->get(), true);
         self::assertIsArray($stored);
         self::assertIsInt($stored['fetched_at']);
 
@@ -605,7 +606,10 @@ final class SigningKeyCacheTest extends TestCase
     private function holdMarker(string $prefix, bool $failed = false): void
     {
         $item = $this->pool->getItem($prefix . sha1(self::BASE_URL . '|app'));
-        $item->set(json_encode(['at' => $this->clock->now()->getTimestamp(), 'failed' => $failed], JSON_THROW_ON_ERROR));
+        $item->set(json_encode(
+            ['at' => $this->clock->now()->getTimestamp(), 'failed' => $failed],
+            JSON_THROW_ON_ERROR,
+        ));
         $this->pool->save($item);
     }
 
@@ -613,7 +617,7 @@ final class SigningKeyCacheTest extends TestCase
     {
         return JwksDto::fromArray([
             'keys' => array_map(
-                static fn (string $kid): array => [
+                static fn(string $kid): array => [
                     'kty' => 'RSA',
                     'kid' => $kid,
                     'use' => 'sig',

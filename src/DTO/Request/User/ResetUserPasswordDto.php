@@ -15,8 +15,7 @@ final readonly class ResetUserPasswordDto
         private KeycloakCredentialType $type,
         private string $value,
         private bool $temporary = true,
-    ) {
-    }
+    ) {}
 
     public function getRealm(): string
     {

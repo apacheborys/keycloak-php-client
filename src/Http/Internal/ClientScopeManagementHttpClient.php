@@ -28,8 +28,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
     public function __construct(
         private KeycloakHttpCore $httpCore,
         private AccessTokenProviderInterface $accessTokenProvider,
-    ) {
-    }
+    ) {}
 
     /**
      * @return list<ClientScopeDto>
@@ -70,7 +69,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
     {
         $token = $this->accessTokenProvider->getAccessToken();
         $endpoint = $this->httpCore->buildEndpoint(
-            path: '/admin/realms/' . $dto->getRealm() . '/client-scopes/' . $dto->getClientScopeId()->toString()
+            path: '/admin/realms/' . $dto->getRealm() . '/client-scopes/' . $dto->getClientScopeId()->toString(),
         );
 
         $request = $this->httpCore->createRequest(
@@ -83,7 +82,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
         return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
-            mapper: static fn (array $data): ClientScopeDto => ClientScopeDto::fromArray(data: $data),
+            mapper: static fn(array $data): ClientScopeDto => ClientScopeDto::fromArray(data: $data),
         );
     }
 
@@ -99,7 +98,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
                 . $dto->getRealm()
                 . '/client-scopes/'
                 . $dto->getClientScopeId()->toString()
-                . '/protocol-mappers/models'
+                . '/protocol-mappers/models',
         );
 
         $request = $this->httpCore->createRequest(
@@ -174,7 +173,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
     {
         $token = $this->accessTokenProvider->getAccessToken();
         $endpoint = $this->httpCore->buildEndpoint(
-            path: '/admin/realms/' . $dto->getRealm() . '/client-scopes/' . $dto->getClientScopeId()->toString()
+            path: '/admin/realms/' . $dto->getRealm() . '/client-scopes/' . $dto->getClientScopeId()->toString(),
         );
 
         $payload = json_encode(value: $dto->getClientScope()->toArray(), flags: JSON_THROW_ON_ERROR);
@@ -224,7 +223,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
 
         $token = $this->accessTokenProvider->getAccessToken();
         $endpoint = $this->httpCore->buildEndpoint(
-            path: '/admin/realms/' . $dto->getRealm() . '/client-scopes/' . $clientScopeId->toString()
+            path: '/admin/realms/' . $dto->getRealm() . '/client-scopes/' . $clientScopeId->toString(),
         );
         $request = $this->httpCore->createRequest(
             method: 'DELETE',
@@ -248,7 +247,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
                 . $dto->getRealm()
                 . '/client-scopes/'
                 . $dto->getClientScopeId()->toString()
-                . '/protocol-mappers/models'
+                . '/protocol-mappers/models',
         );
 
         $payload = json_encode(value: $dto->getProtocolMapper()->toArray(), flags: JSON_THROW_ON_ERROR);
@@ -280,7 +279,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
                 . '/client-scopes/'
                 . $dto->getClientScopeId()->toString()
                 . '/protocol-mappers/models/'
-                . $dto->getProtocolMapperId()->toString()
+                . $dto->getProtocolMapperId()->toString(),
         );
 
         $payload = json_encode(value: $dto->getProtocolMapper()->toArray(), flags: JSON_THROW_ON_ERROR);
@@ -312,7 +311,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
                 . '/client-scopes/'
                 . $dto->getClientScopeId()->toString()
                 . '/protocol-mappers/models/'
-                . $dto->getProtocolMapperId()->toString()
+                . $dto->getProtocolMapperId()->toString(),
         );
 
         $request = $this->httpCore->createRequest(
@@ -461,7 +460,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
                 'Unable to resolve created client scope id for scope "%s" in realm "%s".',
                 $scopeName,
                 $realm,
-            )
+            ),
         );
     }
 

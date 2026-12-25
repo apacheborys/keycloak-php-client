@@ -98,7 +98,11 @@ final class KeycloakTestStand
             // Keycloak 26.8+ accepts only Admin API tokens whose audience names the Admin API; the built-in
             // client scope kc-admin-api adds it. Earlier versions have no such scope.
             foreach ($this->json('GET', "/admin/realms/{$realm}/client-scopes") as $scope) {
-                if (is_array($scope) && ($scope['name'] ?? null) === 'kc-admin-api' && is_string($scope['id'] ?? null)) {
+                if (
+                    is_array($scope)
+                    && ($scope['name'] ?? null) === 'kc-admin-api'
+                    && is_string($scope['id'] ?? null)
+                ) {
                     $this->request('PUT', "{$clientPath}/default-client-scopes/{$scope['id']}", expect: 204);
                 }
             }

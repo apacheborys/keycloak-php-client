@@ -21,8 +21,7 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
     public function __construct(
         private KeycloakHttpCore $httpCore,
         private AccessTokenProviderInterface $accessTokenProvider,
-    ) {
-    }
+    ) {}
 
     #[\Override]
     public function getUserProfile(GetUserProfileDto $dto): UserProfileDto
@@ -37,7 +36,7 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
         $attributeName = $dto->getAttribute()->getName();
         if ($profile->hasAttribute(attributeName: $attributeName)) {
             throw new RuntimeException(
-                sprintf('User profile attribute "%s" already exists in realm "%s".', $attributeName, $dto->getRealm())
+                sprintf('User profile attribute "%s" already exists in realm "%s".', $attributeName, $dto->getRealm()),
             );
         }
 
@@ -54,7 +53,7 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
         $attributeName = $dto->getAttribute()->getName();
         if (!$profile->hasAttribute(attributeName: $attributeName)) {
             throw new RuntimeException(
-                sprintf('User profile attribute "%s" was not found in realm "%s".', $attributeName, $dto->getRealm())
+                sprintf('User profile attribute "%s" was not found in realm "%s".', $attributeName, $dto->getRealm()),
             );
         }
 
@@ -76,8 +75,8 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
                 sprintf(
                     'User profile attribute "%s" was not found in realm "%s".',
                     $dto->getAttributeName(),
-                    $dto->getRealm()
-                )
+                    $dto->getRealm(),
+                ),
             );
         }
 
@@ -94,7 +93,7 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
         $groupName = $dto->getGroup()->getName();
         if ($profile->hasGroup(groupName: $groupName)) {
             throw new RuntimeException(
-                sprintf('User profile group "%s" already exists in realm "%s".', $groupName, $dto->getRealm())
+                sprintf('User profile group "%s" already exists in realm "%s".', $groupName, $dto->getRealm()),
             );
         }
 
@@ -111,7 +110,7 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
         $groupName = $dto->getGroup()->getName();
         if (!$profile->hasGroup(groupName: $groupName)) {
             throw new RuntimeException(
-                sprintf('User profile group "%s" was not found in realm "%s".', $groupName, $dto->getRealm())
+                sprintf('User profile group "%s" was not found in realm "%s".', $groupName, $dto->getRealm()),
             );
         }
 
@@ -130,8 +129,8 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
                 sprintf(
                     'User profile group "%s" was not found in realm "%s".',
                     $dto->getGroupName(),
-                    $dto->getRealm()
-                )
+                    $dto->getRealm(),
+                ),
             );
         }
 
@@ -158,7 +157,7 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
         return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
-            mapper: static fn (array $data): UserProfileDto => UserProfileDto::fromArray(data: $data),
+            mapper: static fn(array $data): UserProfileDto => UserProfileDto::fromArray(data: $data),
         );
     }
 
@@ -195,7 +194,7 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
         return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
-            mapper: static fn (array $data): UserProfileDto => UserProfileDto::fromArray(data: $data),
+            mapper: static fn(array $data): UserProfileDto => UserProfileDto::fromArray(data: $data),
         );
     }
 }

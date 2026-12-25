@@ -41,7 +41,10 @@ final class JwksDtoTest extends TestCase
         $dto = JwksDto::fromArray(['keys' => [$key]]);
 
         self::assertNotNull($dto->findSigningKey('bare', 'RS384'));
-        self::assertSame(['kty' => 'RSA', 'kid' => 'bare', 'n' => 'modulus', 'e' => 'AQAB', 'x5c' => []], $dto->getKeys()[0]->toArray());
+        self::assertSame(
+            ['kty' => 'RSA', 'kid' => 'bare', 'n' => 'modulus', 'e' => 'AQAB', 'x5c' => []],
+            $dto->getKeys()[0]->toArray(),
+        );
     }
 
     public function testUnusableEntriesAreSkippedInsteadOfFailingTheSet(): void
@@ -51,7 +54,15 @@ final class JwksDtoTest extends TestCase
 
         $dto = JwksDto::fromArray([
             'keys' => [
-                ['kty' => 'EC', 'kid' => 'ec', 'use' => 'sig', 'alg' => 'ES256', 'crv' => 'P-256', 'x' => 'x', 'y' => 'y'],
+                [
+                    'kty' => 'EC',
+                    'kid' => 'ec',
+                    'use' => 'sig',
+                    'alg' => 'ES256',
+                    'crv' => 'P-256',
+                    'x' => 'x',
+                    'y' => 'y',
+                ],
                 ['kty' => 'oct', 'kid' => 'hmac', 'k' => 'secret'],
                 $withoutModulus,
                 'not-a-key',
@@ -59,7 +70,7 @@ final class JwksDtoTest extends TestCase
             ],
         ]);
 
-        self::assertSame(['good'], array_map(static fn (JwkDto $key): string => $key->getKid(), $dto->getKeys()));
+        self::assertSame(['good'], array_map(static fn(JwkDto $key): string => $key->getKid(), $dto->getKeys()));
     }
 
     /**

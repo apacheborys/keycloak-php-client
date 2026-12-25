@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\User;
 use Assert\Assert;
 use Ramsey\Uuid\UuidInterface;
 
-readonly final class UpdateUserDto
+final readonly class UpdateUserDto
 {
     /**
      * @param int|string|UuidInterface|null $localUserId Local application user id, kept out of the Keycloak payload.

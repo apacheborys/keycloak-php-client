@@ -28,8 +28,8 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
 
-      - name: PHPCS
-        run: composer phpcs
+      - name: Code style (PHP CS Fixer, PHP_CodeSniffer)
+        run: composer cs:check
 
       - name: PHPStan
         run: composer phpstan

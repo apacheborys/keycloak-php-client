@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\DTO\Response\Oidc;
 
-use Assert\InvalidArgumentException;
 use Assert\Assert;
+use Assert\InvalidArgumentException;
 
 final readonly class JwksDto
 {
@@ -62,7 +62,7 @@ final readonly class JwksDto
     {
         return [
             'keys' => array_map(
-                static fn (JwkDto $key): array => $key->toArray(),
+                static fn(JwkDto $key): array => $key->toArray(),
                 $this->keys,
             ),
         ];

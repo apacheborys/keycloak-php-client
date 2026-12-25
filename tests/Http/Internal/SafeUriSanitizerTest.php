@@ -17,7 +17,7 @@ final class SafeUriSanitizerTest extends TestCase
             . '&access_token=access-secret'
             . '&refresh_token=refresh-secret'
             . '&password=SuperSecretPassword%212026'
-            . '&code=authorization-code'
+            . '&code=authorization-code',
         );
 
         self::assertSame(

@@ -31,9 +31,7 @@ final readonly class AttributeAnnotationsDto
     /**
      * @param array<string, mixed> $annotations
      */
-    private function __construct(private array $annotations)
-    {
-    }
+    private function __construct(private array $annotations) {}
 
     /**
      * Declares annotations, validating the keys this library knows.
@@ -343,7 +341,7 @@ final readonly class AttributeAnnotationsDto
         Assert::that(InputType::tryFrom($value))->notNull(sprintf(
             'Annotation "%s" must be one of: %s.',
             $name,
-            implode(', ', array_map(static fn (InputType $type): string => $type->value, InputType::cases())),
+            implode(', ', array_map(static fn(InputType $type): string => $type->value, InputType::cases())),
         ));
     }
 

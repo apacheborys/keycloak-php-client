@@ -67,7 +67,10 @@ final class SigningKeyRotationE2ETest extends E2ETestCase
         self::assertNotSame($oldKid, JsonWebToken::fromRawToken($newToken)->getHeader()->getKid());
 
         $clock->advance(60);
-        self::assertTrue($verifier->verifyJwt($oldToken), 'within the TTL the cached set is trusted (bounded by design)');
+        self::assertTrue(
+            $verifier->verifyJwt($oldToken),
+            'within the TTL the cached set is trusted (bounded by design)',
+        );
 
         $clock->advance(SigningKeyCachePolicy::DEFAULT_JWKS_TTL);
         self::assertFalse($verifier->verifyJwt($oldToken), 'after the TTL the removed key is no longer trusted');

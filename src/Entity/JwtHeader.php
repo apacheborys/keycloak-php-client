@@ -21,8 +21,7 @@ final readonly class JwtHeader
          * Key id
          */
         private string $kid,
-    ) {
-    }
+    ) {}
 
     public function getAlg(): string
     {

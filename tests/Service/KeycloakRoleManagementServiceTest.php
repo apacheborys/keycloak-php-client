@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Service;
 
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Service\Internal\KeycloakUserLookup;
@@ -51,7 +51,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
         $role = new RoleDto(
             id: Uuid::fromString('7426cf8e-5827-4eb1-bcc7-b3eaaa703bb8'),
@@ -68,7 +68,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
 
         self::assertSame(
             ['getRoles', 'assignRolesToUser'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var AssignUserRolesDto $dto */
         $dto = $httpClient->getCalls()[1]['args'][0];
@@ -103,7 +103,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
         $createdRole = new RoleDto(
             id: Uuid::fromString('3e7f40af-e8d4-4ead-bb8b-b034e95ffad8'),
@@ -123,7 +123,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
 
         self::assertSame(
             ['getRoles', 'createRole', 'getRoles', 'assignRolesToUser'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 
@@ -148,7 +148,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getRoles', []);
@@ -157,7 +157,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
 
         self::assertSame(
             ['getRoles'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 
@@ -210,7 +210,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
 
         self::assertSame(
             ['getRoles', 'getAvailableUserRoles', 'assignRolesToUser', 'unassignRolesFromUser'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
 
         /** @var AssignUserRolesDto $assignDto */
@@ -244,7 +244,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
         $roleNew = new RoleDto(
             id: Uuid::fromString('246657bd-17c7-4f9d-9ecf-98920f099ad6'),
@@ -263,7 +263,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
 
         self::assertSame(
             ['getRoles', 'getUsers', 'getAvailableUserRoles', 'assignRolesToUser'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var SearchUsersDto $searchDto */
         $searchDto = $httpClient->getCalls()[1]['args'][0];
@@ -307,7 +307,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
 
         self::assertSame(
             ['getRoles', 'getAvailableUserRoles', 'assignRolesToUser'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var AssignUserRolesDto $assignDto */
         $assignDto = $httpClient->getCalls()[2]['args'][0];
@@ -394,7 +394,7 @@ final class KeycloakRoleManagementServiceTest extends TestCase
 
         self::assertSame(
             ['getRoles', 'createRole', 'getRoles', 'getAvailableUserRoles', 'assignRolesToUser'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         self::assertSame('missing-role', $httpClient->getCalls()[1]['args'][0]->getRole()->getName());
         /** @var AssignUserRolesDto $assignDto */

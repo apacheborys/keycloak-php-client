@@ -4,41 +4,41 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Http\Internal;
 
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
+use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeByIdDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakServerException;
 use Apacheborys\KeycloakPhpClient\Http\Internal\ClientScopeManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\KeycloakHttpCore;
 use Apacheborys\KeycloakPhpClient\Http\Internal\OidcInteractionHttpClient;
-use Apacheborys\KeycloakPhpClient\Http\Internal\UserProfileManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\RoleManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\UserManagementHttpClient;
-use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
+use Apacheborys\KeycloakPhpClient\Http\Internal\UserProfileManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\NativePsr18Client;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleRequestFactory;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleStreamFactory;
@@ -73,7 +73,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             $this->server = new PhpMockServer();
         } catch (RuntimeException $exception) {
             self::markTestSkipped(
-                'Local HTTP server is not available in this environment: ' . $exception->getMessage()
+                'Local HTTP server is not available in this environment: ' . $exception->getMessage(),
             );
         }
 
@@ -124,7 +124,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
                                     ],
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -152,7 +152,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertSame('GET', $requests[0]['method']);
         self::assertSame(
             '/admin/realms/master/users?email=user%40example.com&first=0&max=20&exact=false',
-            $requests[0]['uri']
+            $requests[0]['uri'],
         );
         self::assertSame('Keycloak PHP Client', $requests[0]['headers']['user-agent'] ?? '');
         self::assertStringStartsWith('Bearer ', $requests[0]['headers']['authorization'] ?? '');
@@ -176,7 +176,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
                                     'external-user-id' => ['external-id-789'],
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -208,7 +208,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertSame('GET', $requests[0]['method']);
         self::assertSame(
             '/admin/realms/master/users/92a372d5-c338-4e77-a1b3-08771241036e',
-            $requests[0]['uri']
+            $requests[0]['uri'],
         );
         self::assertSame('Keycloak PHP Client', $requests[0]['headers']['user-agent'] ?? '');
         self::assertStringStartsWith('Bearer ', $requests[0]['headers']['authorization'] ?? '');
@@ -379,7 +379,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
                                     'protocolMappers' => [],
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -444,7 +444,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
                                     ],
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -500,7 +500,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
                                     ],
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -690,22 +690,22 @@ final class InternalHttpClientIntegrationTest extends TestCase
                     . $clientScopeId
                     . '/protocol-mappers/models/'
                     . $mapperId => [
-                    [
-                        'status' => 204,
-                        'headers' => ['Content-Type' => 'application/json'],
-                        'body' => '',
+                        [
+                            'status' => 204,
+                            'headers' => ['Content-Type' => 'application/json'],
+                            'body' => '',
+                        ],
                     ],
-                ],
                 'DELETE /admin/realms/master/client-scopes/'
                     . $clientScopeId
                     . '/protocol-mappers/models/'
                     . $mapperId => [
-                    [
-                        'status' => 204,
-                        'headers' => ['Content-Type' => 'application/json'],
-                        'body' => '',
+                        [
+                            'status' => 204,
+                            'headers' => ['Content-Type' => 'application/json'],
+                            'body' => '',
+                        ],
                     ],
-                ],
             ],
         );
 
@@ -812,7 +812,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
                                 'not-before-policy' => 0,
                                 'scope' => 'email profile',
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -845,7 +845,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertSame('/realms/master/protocol/openid-connect/token', $requests[0]['uri']);
         self::assertSame(
             'application/x-www-form-urlencoded',
-            $requests[0]['headers']['content-type'] ?? ''
+            $requests[0]['headers']['content-type'] ?? '',
         );
 
         parse_str($requests[0]['body'], $formData);

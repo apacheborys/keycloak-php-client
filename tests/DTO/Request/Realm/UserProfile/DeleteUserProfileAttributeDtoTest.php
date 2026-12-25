@@ -31,4 +31,3 @@ final class DeleteUserProfileAttributeDtoTest extends TestCase
         );
     }
 }
-

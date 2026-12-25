@@ -9,6 +9,4 @@ interface KeycloakServiceInterface extends
     KeycloakUserIdentifierAttributeServiceInterface,
     KeycloakOidcAuthenticationServiceInterface,
     KeycloakJwtAcceptanceServiceInterface,
-    KeycloakRealmServiceInterface
-{
-}
+    KeycloakRealmServiceInterface {}

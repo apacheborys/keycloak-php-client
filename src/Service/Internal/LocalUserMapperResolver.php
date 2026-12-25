@@ -17,8 +17,7 @@ final readonly class LocalUserMapperResolver
          */
         private iterable $mappers,
         private ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     public function resolveForUser(KeycloakUserInterface $localUser): LocalKeycloakUserBridgeMapperInterface
     {
@@ -42,7 +41,7 @@ final readonly class LocalUserMapperResolver
 
     public function resolveForUserPair(
         KeycloakUserInterface $oldUserVersion,
-        KeycloakUserInterface $newUserVersion
+        KeycloakUserInterface $newUserVersion,
     ): LocalKeycloakUserBridgeMapperInterface {
         foreach ($this->mappers as $mapper) {
             if (
@@ -69,7 +68,7 @@ final readonly class LocalUserMapperResolver
             message: "Can't find proper mapper for update pair: "
                 . $oldUserVersion::class
                 . ' and '
-                . $newUserVersion::class
+                . $newUserVersion::class,
         );
     }
 

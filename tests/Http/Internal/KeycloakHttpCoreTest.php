@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Http\Internal;
 
-use Assert\Assert;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakAuthenticationException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakAuthorizationException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakConflictException;
@@ -19,6 +18,7 @@ use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleRequestFactory;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleResponse;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleStream;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleStreamFactory;
+use Assert\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
@@ -144,7 +144,7 @@ final class KeycloakHttpCoreTest extends TestCase
         $core->mapJsonObjectResponse(
             request: $request,
             response: $this->createResponse(statusCode: 200, body: '[{"kid":"a"}]'),
-            mapper: static fn (array $data): array => $data,
+            mapper: static fn(array $data): array => $data,
         );
     }
 
@@ -156,7 +156,7 @@ final class KeycloakHttpCoreTest extends TestCase
         $data = $core->mapJsonObjectResponse(
             request: $request,
             response: $this->createResponse(statusCode: 200, body: '{"realm":"master"}'),
-            mapper: static fn (array $data): array => $data,
+            mapper: static fn(array $data): array => $data,
         );
 
         self::assertSame(['realm' => 'master'], $data);

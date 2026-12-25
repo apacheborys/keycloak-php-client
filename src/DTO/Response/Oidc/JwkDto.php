@@ -98,7 +98,7 @@ final readonly class JwkDto
                 'e' => $this->e,
                 'x5c' => $this->x5c,
             ],
-            static fn (mixed $value): bool => $value !== null,
+            static fn(mixed $value): bool => $value !== null,
         );
     }
 

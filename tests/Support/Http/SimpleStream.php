@@ -12,9 +12,7 @@ final class SimpleStream implements StreamInterface
     private int $position = 0;
     private bool $closed = false;
 
-    public function __construct(private string $contents = '')
-    {
-    }
+    public function __construct(private string $contents = '') {}
 
     public function __toString(): string
     {

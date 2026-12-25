@@ -18,8 +18,7 @@ final readonly class OidcTokenResponseDto
         private string $scope,
         private ?string $refreshToken = null,
         private ?JsonWebToken $idToken = null,
-    ) {
-    }
+    ) {}
 
     public function getAccessToken(): JsonWebToken
     {

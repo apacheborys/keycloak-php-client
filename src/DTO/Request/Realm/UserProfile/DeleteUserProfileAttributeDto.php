@@ -6,7 +6,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile;
 
 use Assert\Assert;
 
-readonly final class DeleteUserProfileAttributeDto
+final readonly class DeleteUserProfileAttributeDto
 {
     public function __construct(
         private string $realm,

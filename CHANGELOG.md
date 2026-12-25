@@ -9,6 +9,14 @@ Design decisions behind these changes are recorded in
 [keycloak-cluster/docs/architecture](https://github.com/apacheborys/keycloak-cluster/blob/main/docs/architecture/README.md)
 (ADR 0003–0008).
 
+## [Unreleased]
+
+### Changed (development only)
+
+- Code style: PHP CS Fixer with PER-CS 2.0, on `src` and `tests` (`composer cs:fix` applies it). PHP_CodeSniffer
+  keeps the 120-character limit, PSR-1 and the ban on debug functions. `composer cs:check` replaces
+  `composer phpcs`.
+
 ## [0.5.1] — 2026-12-25
 
 ### Fixed

@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
 use Assert\Assert;
 
-readonly final class CreateUserProfileAttributeDto
+final readonly class CreateUserProfileAttributeDto
 {
     public function __construct(
         private string $realm,

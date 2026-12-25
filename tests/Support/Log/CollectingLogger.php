@@ -24,7 +24,7 @@ final class CollectingLogger extends AbstractLogger
     {
         return array_values(array_filter(
             $this->records,
-            static fn (array $record): bool => $record['level'] === $level,
+            static fn(array $record): bool => $record['level'] === $level,
         ));
     }
 }

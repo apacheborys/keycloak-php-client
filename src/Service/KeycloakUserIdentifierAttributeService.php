@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Service;
 
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\AttributePermission;
 use LogicException;
@@ -28,13 +28,12 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
     public function __construct(
         private KeycloakHttpClientInterface $httpClient,
         private ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function ensureUserIdentifierAttribute(
         string $realm,
-        EnsureUserIdentifierAttributeDto $dto
+        EnsureUserIdentifierAttributeDto $dto,
     ): void {
         $profile = $this->httpClient->getUserProfile(
             dto: new GetUserProfileDto(realm: $realm),
@@ -55,7 +54,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
                         'User profile attribute "%s" is missing in realm "%s".',
                         $dto->getAttributeName(),
                         $realm,
-                    )
+                    ),
                 );
             }
 
@@ -96,7 +95,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
                     'Client scope "%s" in realm "%s" does not have identifier.',
                     $clientScope->getName(),
                     $realm,
-                )
+                ),
             );
         }
 
@@ -267,7 +266,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
     {
         $safe = array_values(array_filter(
             $editors,
-            static fn (string $role): bool => $role !== AttributePermission::USER->value,
+            static fn(string $role): bool => $role !== AttributePermission::USER->value,
         ));
         if (!in_array(AttributePermission::ADMIN->value, $safe, true)) {
             array_unshift($safe, AttributePermission::ADMIN->value);
@@ -293,7 +292,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
                 'Client scope "%s" was not found in realm "%s".',
                 $clientScopeName,
                 $realm,
-            )
+            ),
         );
     }
 
@@ -302,7 +301,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
      */
     private function findUserAttributeMapper(
         array $protocolMappers,
-        string $attributeName
+        string $attributeName,
     ): ?ClientScopesProtocolMapperDto {
         foreach ($protocolMappers as $mapper) {
             if ($mapper->getProtocolMapper() !== 'oidc-usermodel-attribute-mapper') {
@@ -322,7 +321,7 @@ final readonly class KeycloakUserIdentifierAttributeService implements KeycloakU
 
     private function buildProtocolMapperPayload(
         EnsureUserIdentifierAttributeDto $dto,
-        ?ClientScopesProtocolMapperDto $existingMapper
+        ?ClientScopesProtocolMapperDto $existingMapper,
     ): ClientScopesProtocolMapperDto {
         return new ClientScopesProtocolMapperDto(
             id: $existingMapper?->getId(),

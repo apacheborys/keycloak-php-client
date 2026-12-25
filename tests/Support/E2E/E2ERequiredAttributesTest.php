@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Support\E2E;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\AttributeValueDto;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ERequiredAttributes;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2EUnsupportedRealmException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -190,7 +190,7 @@ final class E2ERequiredAttributesTest extends TestCase
         self::assertSame(
             ['first', 'second'],
             array_map(
-                static fn (AttributeValueDto $value): string => $value->getAttributeName(),
+                static fn(AttributeValueDto $value): string => $value->getAttributeName(),
                 E2ERequiredAttributes::valuesFor($profile, [], 'abcd1234'),
             ),
         );

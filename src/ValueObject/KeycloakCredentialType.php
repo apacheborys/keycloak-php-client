@@ -6,7 +6,6 @@ namespace Apacheborys\KeycloakPhpClient\ValueObject;
 
 use Assert\Assert;
 use JsonSerializable;
-use Override;
 use Stringable;
 
 final readonly class KeycloakCredentialType implements JsonSerializable, Stringable
@@ -16,9 +15,7 @@ final readonly class KeycloakCredentialType implements JsonSerializable, Stringa
     public const string WEBAUTHN = 'webauthn';
     public const string WEBAUTHN_PASSWORDLESS = 'webauthn-passwordless';
 
-    private function __construct(private string $value)
-    {
-    }
+    private function __construct(private string $value) {}
 
     public static function fromString(string $value): self
     {

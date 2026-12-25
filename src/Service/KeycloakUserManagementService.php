@@ -32,8 +32,7 @@ final readonly class KeycloakUserManagementService implements
         private LocalUserMapperResolver $mapperResolver,
         private KeycloakUserLookup $userLookup,
         private ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function createUser(
@@ -47,8 +46,8 @@ final readonly class KeycloakUserManagementService implements
                 new KeycloakCredential(
                     type: KeycloakCredentialType::password(),
                     credentialData: $this->buildCredentialData(passwordDto: $passwordDto),
-                    secretData: $this->buildSecretData(passwordDto: $passwordDto)
-                )
+                    secretData: $this->buildSecretData(passwordDto: $passwordDto),
+                ),
             ];
         } else {
             $credentials = [];
@@ -71,7 +70,7 @@ final readonly class KeycloakUserManagementService implements
             dto: new CreateUserDto(
                 profile: $profileDto,
                 credentials: $credentials,
-            )
+            ),
         );
 
         $createdUser = $this->findSingleUserByEmail(
@@ -127,7 +126,7 @@ final readonly class KeycloakUserManagementService implements
     #[Override]
     public function updateUser(
         KeycloakUserInterface $oldUserVersion,
-        KeycloakUserInterface $newUserVersion
+        KeycloakUserInterface $newUserVersion,
     ): KeycloakUser {
         $this->assertLocalUserIdsMatch(
             oldUserVersion: $oldUserVersion,
@@ -242,7 +241,7 @@ final readonly class KeycloakUserManagementService implements
                 realm: $deleteDto->getRealm(),
                 userId: $resolvedUserId,
                 localUserId: $deleteDto->getLocalUserId(),
-            )
+            ),
         );
     }
 
@@ -302,7 +301,7 @@ final readonly class KeycloakUserManagementService implements
                 'operation' => $operation,
                 'email' => $email,
                 'found_user_ids' => array_values(array_map(
-                    static fn (KeycloakUser $user): string => $user->getKeycloakId(),
+                    static fn(KeycloakUser $user): string => $user->getKeycloakId(),
                     $users,
                 )),
             ],
@@ -315,7 +314,7 @@ final readonly class KeycloakUserManagementService implements
                 $realm,
                 $operation,
                 count($users),
-            )
+            ),
         );
     }
 
@@ -340,7 +339,7 @@ final readonly class KeycloakUserManagementService implements
                 $operation,
                 $expectedRealm,
                 $mappedRealm,
-            )
+            ),
         );
     }
 
@@ -372,7 +371,7 @@ final readonly class KeycloakUserManagementService implements
                 $operation,
                 $expectedUserId->toString(),
                 $mappedUserId->toString(),
-            )
+            ),
         );
     }
 
@@ -451,7 +450,7 @@ final readonly class KeycloakUserManagementService implements
             );
 
             throw new LogicException(
-                message: sprintf('Mapper local user id is missing during %s.', $operation)
+                message: sprintf('Mapper local user id is missing during %s.', $operation),
             );
         }
 
@@ -477,7 +476,7 @@ final readonly class KeycloakUserManagementService implements
                 $operation,
                 $expected,
                 $mapped,
-            )
+            ),
         );
     }
 
@@ -498,7 +497,7 @@ final readonly class KeycloakUserManagementService implements
         ];
         if ($passwordDto->getHashParameters() !== []) {
             $credentialData['additionalParameters'] = array_map(
-                static fn (string|int $value): array => [(string) $value],
+                static fn(string|int $value): array => [(string) $value],
                 $passwordDto->getHashParameters(),
             );
         }

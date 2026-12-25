@@ -8,7 +8,7 @@ use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Assert\Assert;
 use Ramsey\Uuid\UuidInterface;
 
-readonly final class AssignUserRolesDto
+final readonly class AssignUserRolesDto
 {
     /**
      * @param list<RoleDto> $roles
@@ -56,7 +56,7 @@ readonly final class AssignUserRolesDto
     public function toArray(): array
     {
         return array_map(
-            static fn (RoleDto $role): array => $role->toArray(),
+            static fn(RoleDto $role): array => $role->toArray(),
             $this->roles,
         );
     }

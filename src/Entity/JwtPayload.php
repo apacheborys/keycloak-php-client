@@ -56,6 +56,7 @@ final readonly class JwtPayload
         private string $iss,
         /**
          * Audience (who or what the token is intended for)
+         *
          * @var string[]
          */
         private array $aud,

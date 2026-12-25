@@ -4,34 +4,36 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Http;
 
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
+use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
+use Apacheborys\KeycloakPhpClient\Clock\SystemClock;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\DeleteRoleDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileGroupDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileGroupDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeByIdDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetUserAvailableRolesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\ResetUserPasswordDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\DeleteRoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetUserAvailableRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\ResetUserPasswordDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwksDto;
@@ -41,8 +43,6 @@ use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakRealm;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
-use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
-use Apacheborys\KeycloakPhpClient\Clock\SystemClock;
 use Apacheborys\KeycloakPhpClient\Http\Internal\SigningKeyCache;
 use Apacheborys\KeycloakPhpClient\ValueObject\SigningKeyCachePolicy;
 use Override;
@@ -369,7 +369,7 @@ final readonly class KeycloakHttpClient implements KeycloakHttpClientInterface
 
         /** @var array<int, array<string, mixed>> $payload */
         $payload = array_map(
-            static fn (KeycloakRealm $realm): array => $realm->jsonSerialize(),
+            static fn(KeycloakRealm $realm): array => $realm->jsonSerialize(),
             $realms,
         );
 

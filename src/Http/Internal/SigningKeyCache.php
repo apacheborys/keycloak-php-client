@@ -71,7 +71,7 @@ final readonly class SigningKeyCache
         ?Closure $random = null,
         ?Closure $sleep = null,
     ) {
-        $this->random = $random ?? static fn (): float => mt_rand() / (mt_getrandmax() + 1);
+        $this->random = $random ?? static fn(): float => mt_rand() / (mt_getrandmax() + 1);
         $this->sleep = $sleep ?? static function (int $microseconds): void {
             usleep($microseconds);
         };
@@ -105,7 +105,7 @@ final readonly class SigningKeyCache
         $jwks = $this->obtain(
             self::JWKS,
             $realm,
-            static fn (object $set): bool => $set instanceof JwksDto && $set->findSigningKey($kid, $alg) === null,
+            static fn(object $set): bool => $set instanceof JwksDto && $set->findSigningKey($kid, $alg) === null,
             $failure,
         );
 

@@ -31,8 +31,7 @@ final readonly class E2EUserMapper implements LocalKeycloakUserBridgeMapperInter
         private E2EConfig $config,
         private string $localUserIdAttributeName,
         private array $requiredRealmAttributes = [],
-    ) {
-    }
+    ) {}
 
     public function getRealm(KeycloakUserInterface $localUser): string
     {
@@ -142,7 +141,7 @@ final readonly class E2EUserMapper implements LocalKeycloakUserBridgeMapperInter
         return new UserRolesDto(
             realm: $this->config->realm,
             roles: array_map(
-                static fn (string $roleName): RoleDto => new RoleDto(name: $roleName),
+                static fn(string $roleName): RoleDto => new RoleDto(name: $roleName),
                 array_values($localUser->getRoles()),
             ),
         );

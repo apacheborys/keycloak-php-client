@@ -4,49 +4,49 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Http;
 
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\DeleteRoleDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeByIdDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetUserAvailableRolesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\DeleteRoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetUserAvailableRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwksDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Model\KeycloakCredential;
+use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakCredentialType;
 use Apacheborys\KeycloakPhpClient\ValueObject\OidcGrantType;
-use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 use Ramsey\Uuid\Uuid;
@@ -139,7 +139,7 @@ final class TestKeycloakHttpClientTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $client->queueResult('getUserById', $expectedUser);
@@ -567,7 +567,7 @@ final class TestKeycloakHttpClientTest extends TestCase
 
         self::assertSame(
             $expected,
-            $client->getJwks('master')
+            $client->getJwks('master'),
         );
         self::assertSame(
             [
@@ -597,7 +597,7 @@ final class TestKeycloakHttpClientTest extends TestCase
 
         self::assertSame(
             $expected,
-            $client->findSigningKey('master', 'kid', 'RS256')
+            $client->findSigningKey('master', 'kid', 'RS256'),
         );
         self::assertSame(
             [

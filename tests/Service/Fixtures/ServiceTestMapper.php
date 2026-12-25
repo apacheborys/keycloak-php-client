@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Service\Fixtures;
 
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\AttributeValueDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserInterface;
 use Apacheborys\KeycloakPhpClient\Mapper\LocalKeycloakUserBridgeMapperInterface;
 use Ramsey\Uuid\Uuid;
@@ -40,8 +40,7 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
         private readonly int|string|UuidInterface|null $localUserIdAttributeValue = null,
         private readonly ?UserRolesDto $createUserRolesDto = null,
         private readonly ?UserRolesDto $updateUserRolesDto = null,
-    ) {
-    }
+    ) {}
 
     public function getRealm(KeycloakUserInterface $localUser): string
     {
@@ -49,9 +48,8 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
     }
 
     public function getLocalUserIdAttribute(
-        KeycloakUserInterface $localUser
-    ): AttributeValueDto
-    {
+        KeycloakUserInterface $localUser,
+    ): AttributeValueDto {
         return new AttributeValueDto(
             attributeName: $this->localUserIdAttributeName,
             attributeValue: $this->localUserIdAttributeValue ?? $localUser->getId(),
@@ -59,14 +57,14 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
     }
 
     public function prepareLocalUserForKeycloakUserCreation(
-        KeycloakUserInterface $localUser
+        KeycloakUserInterface $localUser,
     ): CreateUserProfileDto {
         return $this->createUserProfile;
     }
 
     public function prepareLocalUserRolesForKeycloakUserCreation(
         KeycloakUserInterface $localUser,
-        array $availableRoles
+        array $availableRoles,
     ): UserRolesDto {
         /** @var list<RoleDto> $availableRoles */
         $this->capturedAvailableRolesForCreation = $availableRoles;
@@ -78,7 +76,7 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
         return new UserRolesDto(
             realm: $this->createUserProfile->getRealm(),
             roles: array_map(
-                static fn (string $roleName): RoleDto => new RoleDto(name: $roleName),
+                static fn(string $roleName): RoleDto => new RoleDto(name: $roleName),
                 $localUser->getRoles(),
             ),
         );
@@ -94,7 +92,7 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
     }
 
     public function prepareLocalUserForKeycloakUserDeletion(
-        KeycloakUserInterface $localUser
+        KeycloakUserInterface $localUser,
     ): DeleteUserDto {
         $keycloakId = $localUser->getKeycloakId();
 
@@ -107,7 +105,7 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
 
     public function prepareLocalUserDiffForKeycloakUserUpdate(
         KeycloakUserInterface $oldUserVersion,
-        KeycloakUserInterface $newUserVersion
+        KeycloakUserInterface $newUserVersion,
     ): UpdateUserDto {
         $this->capturedOldUserForUpdate = $oldUserVersion;
         $this->capturedNewUserForUpdate = $newUserVersion;
@@ -136,7 +134,7 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
     public function prepareLocalUserRolesForKeycloakUserUpdate(
         KeycloakUserInterface $oldUserVersion,
         KeycloakUserInterface $newUserVersion,
-        array $availableRoles
+        array $availableRoles,
     ): UserRolesDto {
         /** @var list<RoleDto> $availableRoles */
         $this->capturedAvailableRolesForUpdate = $availableRoles;
@@ -148,7 +146,7 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
         return new UserRolesDto(
             realm: $this->realmForDeletion,
             roles: array_map(
-                static fn (string $roleName): RoleDto => new RoleDto(name: $roleName),
+                static fn(string $roleName): RoleDto => new RoleDto(name: $roleName),
                 $newUserVersion->getRoles(),
             ),
         );

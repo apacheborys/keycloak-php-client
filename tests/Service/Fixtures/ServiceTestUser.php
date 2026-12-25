@@ -24,8 +24,7 @@ final readonly class ServiceTestUser implements KeycloakUserInterface
         private bool $enabled = true,
         private array $roles = [],
         private int|string|UuidInterface $id = 1,
-    ) {
-    }
+    ) {}
 
     public function getId(): int|string|UuidInterface
     {

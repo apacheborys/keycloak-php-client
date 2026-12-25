@@ -260,11 +260,11 @@ final readonly class UserProfileDto
     {
         $data = $this->extra;
         $data['attributes'] = array_map(
-            static fn (AttributeDto $attribute): array => $attribute->toArray(),
+            static fn(AttributeDto $attribute): array => $attribute->toArray(),
             $this->attributes,
         );
         $data['groups'] = array_map(
-            static fn (UserProfileGroupDto $group): array => $group->toArray(),
+            static fn(UserProfileGroupDto $group): array => $group->toArray(),
             $this->groups,
         );
 

@@ -23,7 +23,7 @@ $request = [
 file_put_contents(
     $logFile,
     json_encode($request, JSON_THROW_ON_ERROR) . PHP_EOL,
-    FILE_APPEND | LOCK_EX
+    FILE_APPEND | LOCK_EX,
 );
 
 $response = popResponse(

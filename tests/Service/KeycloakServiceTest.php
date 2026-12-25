@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace Apacheborys\KeycloakPhpClient\Tests\Service;
 
 use Apacheborys\KeycloakPhpClient\DTO\PasswordDto;
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwksDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
@@ -31,8 +31,8 @@ use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
 use Apacheborys\KeycloakPhpClient\ValueObject\OidcGrantType;
 use LogicException;
 use OpenSSLAsymmetricKey;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Ramsey\Uuid\Uuid;
 use RuntimeException;
 
@@ -70,7 +70,7 @@ final class KeycloakServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getRoles', []);
@@ -84,7 +84,7 @@ final class KeycloakServiceTest extends TestCase
         self::assertSame($createdUser, $result);
         self::assertSame(
             ['createUser', 'getUsers', 'resetPassword', 'getRoles', 'getUserById'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 
@@ -103,7 +103,7 @@ final class KeycloakServiceTest extends TestCase
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
             $this->buildTokenRequestDto(),
-            updateUserDto: $mappedUpdateDto
+            updateUserDto: $mappedUpdateDto,
         );
         $service = $this->createService($httpClient, $mapper);
         $oldUserVersion = new ServiceTestUser(
@@ -122,7 +122,7 @@ final class KeycloakServiceTest extends TestCase
                 'username' => 'user@example.com',
                 'email' => 'new@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getRoles', []);
@@ -135,7 +135,7 @@ final class KeycloakServiceTest extends TestCase
         self::assertSame($updatedUser, $result);
         self::assertSame(
             ['updateUser', 'getUserById', 'getRoles', 'getUserById'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var UpdateUserDto $transportDto */
         $transportDto = $httpClient->getCalls()[0]['args'][0];
@@ -182,7 +182,7 @@ final class KeycloakServiceTest extends TestCase
                 'username' => 'user@example.com',
                 'email' => 'new@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getUsers', [$updatedUser]);
@@ -196,7 +196,7 @@ final class KeycloakServiceTest extends TestCase
         self::assertSame($updatedUser, $result);
         self::assertSame(
             ['getUsers', 'updateUser', 'getUserById', 'getRoles', 'getUserById'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var SearchUsersDto $searchDto */
         $searchDto = $httpClient->getCalls()[0]['args'][0];
@@ -222,7 +222,7 @@ final class KeycloakServiceTest extends TestCase
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
             $this->buildTokenRequestDto(),
-            updateUserDto: $mappedUpdateDto
+            updateUserDto: $mappedUpdateDto,
         );
         $service = $this->createService($httpClient, $mapper);
         $oldUserVersion = new ServiceTestUser(
@@ -239,7 +239,7 @@ final class KeycloakServiceTest extends TestCase
                 'username' => 'user@example.com',
                 'email' => 'new@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getRoles', []);
@@ -252,7 +252,7 @@ final class KeycloakServiceTest extends TestCase
         self::assertSame($updatedUser, $result);
         self::assertSame(
             ['updateUser', 'getUserById', 'getRoles', 'getUserById'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var UpdateUserDto $transportDto */
         $transportDto = $httpClient->getCalls()[0]['args'][0];
@@ -291,7 +291,7 @@ final class KeycloakServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
         $existingRole = new RoleDto(
             id: Uuid::fromString('7426cf8e-5827-4eb1-bcc7-b3eaaa703bb8'),
@@ -332,7 +332,7 @@ final class KeycloakServiceTest extends TestCase
                 'assignRolesToUser',
                 'getUserById',
             ],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         self::assertSame('missing-role', $httpClient->getCalls()[4]['args'][0]->getRole()->getName());
         /** @var AssignUserRolesDto $assignRolesDto */
@@ -371,7 +371,7 @@ final class KeycloakServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getRoles', []);
@@ -385,7 +385,7 @@ final class KeycloakServiceTest extends TestCase
         self::assertSame($createdUser, $result);
         self::assertSame(
             ['createUser', 'getUsers', 'resetPassword', 'getRoles', 'getUserById'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 
@@ -405,7 +405,7 @@ final class KeycloakServiceTest extends TestCase
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
             $this->buildTokenRequestDto(),
-            updateUserDto: $mappedUpdateDto
+            updateUserDto: $mappedUpdateDto,
         );
         $service = $this->createService($httpClient, $mapper);
         $oldUserVersion = new ServiceTestUser(
@@ -422,7 +422,7 @@ final class KeycloakServiceTest extends TestCase
                 'username' => 'user@example.com',
                 'email' => 'new@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
         $roleOld = new RoleDto(
             id: Uuid::fromString('e95d307d-ef1c-4151-8d4b-11376ef7e307'),
@@ -460,7 +460,7 @@ final class KeycloakServiceTest extends TestCase
                 'unassignRolesFromUser',
                 'getUserById',
             ],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var AssignUserRolesDto $assignRolesToUserDto */
         $assignRolesToUserDto = $httpClient->getCalls()[4]['args'][0];
@@ -488,7 +488,7 @@ final class KeycloakServiceTest extends TestCase
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
             $this->buildTokenRequestDto(),
-            updateUserDto: $mappedUpdateDto
+            updateUserDto: $mappedUpdateDto,
         );
         $service = $this->createService($httpClient, $mapper);
         $oldUserVersion = new ServiceTestUser(
@@ -513,7 +513,7 @@ final class KeycloakServiceTest extends TestCase
                 'username' => 'user@example.com',
                 'email' => 'new@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getRoles', [$roleNew]);
@@ -532,7 +532,7 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
 
@@ -550,7 +550,7 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
 
@@ -566,7 +566,7 @@ final class KeycloakServiceTest extends TestCase
 
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
 
         $service = $this->createService($httpClient, $mapper);
@@ -600,7 +600,7 @@ final class KeycloakServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getUsers', [$keycloakUser]);
@@ -610,7 +610,7 @@ final class KeycloakServiceTest extends TestCase
 
         self::assertSame(
             ['getUsers', 'deleteUser'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var SearchUsersDto $searchDto */
         $searchDto = $httpClient->getCalls()[0]['args'][0];
@@ -626,7 +626,7 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
         $user = new ServiceTestUser('92a372d5-c338-4e77-a1b3-08771241036e');
@@ -635,7 +635,7 @@ final class KeycloakServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getUserById', $expectedUser);
@@ -643,7 +643,10 @@ final class KeycloakServiceTest extends TestCase
         $result = $service->findUser($user);
 
         self::assertSame($expectedUser, $result);
-        self::assertSame(['getUserById'], array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()));
+        self::assertSame(
+            ['getUserById'],
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
+        );
         self::assertSame('master', $httpClient->getCalls()[0]['args'][0]->getRealm());
         self::assertSame($user->getKeycloakId(), $httpClient->getCalls()[0]['args'][0]->getUserId()->toString());
     }
@@ -664,7 +667,7 @@ final class KeycloakServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $httpClient->queueResult('getUsers', [$expectedUser]);
@@ -675,7 +678,7 @@ final class KeycloakServiceTest extends TestCase
         self::assertSame($expectedUser, $result);
         self::assertSame(
             ['getUsers', 'getUserById'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
         /** @var SearchUsersDto $searchDto */
         $searchDto = $httpClient->getCalls()[0]['args'][0];
@@ -691,7 +694,8 @@ final class KeycloakServiceTest extends TestCase
     {
         $this->expectException(LogicException::class);
         $this->expectExceptionMessageIs(
-            'Expected exactly one Keycloak user with app-user-id "mapped-user-id" in realm "master" during findUser, got 0.'
+            'Expected exactly one Keycloak user with app-user-id "mapped-user-id" in realm "master" during findUser,'
+            . ' got 0.',
         );
 
         $httpClient = new TestKeycloakHttpClient();
@@ -714,7 +718,7 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
         $dto = new SearchUsersDto(
@@ -728,7 +732,7 @@ final class KeycloakServiceTest extends TestCase
                     'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                     'username' => 'user@example.com',
                     'createdTimestamp' => 1_700_000_000_000,
-                ]
+                ],
             ),
         ];
 
@@ -737,7 +741,10 @@ final class KeycloakServiceTest extends TestCase
         $result = $service->searchUsers($dto);
 
         self::assertSame($expectedUsers, $result);
-        self::assertSame(['getUsers'], array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()));
+        self::assertSame(
+            ['getUsers'],
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
+        );
         self::assertSame($dto, $httpClient->getCalls()[0]['args'][0]);
     }
 
@@ -746,7 +753,7 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
         $expectedUser = KeycloakUser::fromArray(
@@ -754,7 +761,7 @@ final class KeycloakServiceTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
         $userId = Uuid::fromString('92a372d5-c338-4e77-a1b3-08771241036e');
 
@@ -763,7 +770,10 @@ final class KeycloakServiceTest extends TestCase
         $result = $service->findUserById('master', $userId);
 
         self::assertSame($expectedUser, $result);
-        self::assertSame(['getUserById'], array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()));
+        self::assertSame(
+            ['getUserById'],
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
+        );
         self::assertSame('master', $httpClient->getCalls()[0]['args'][0]->getRealm());
         self::assertSame($userId->toString(), $httpClient->getCalls()[0]['args'][0]->getUserId()->toString());
     }
@@ -773,7 +783,7 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
 
@@ -808,7 +818,7 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
 
@@ -822,7 +832,7 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
 
@@ -839,7 +849,7 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
 
@@ -849,7 +859,7 @@ final class KeycloakServiceTest extends TestCase
             new OpenIdConfigurationDto(
                 issuer: 'http://localhost:8080/realms/master',
                 jwksUri: 'http://localhost:8080/realms/master/protocol/openid-connect/certs',
-            )
+            ),
         );
         $httpClient->queueResult('findSigningKey', $bundle['jwks']->findSigningKey(kid: 'test-kid', alg: 'RS256'));
 
@@ -896,14 +906,14 @@ final class KeycloakServiceTest extends TestCase
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
         $service = $this->createService($httpClient, $mapper);
 
         $bundle = $this->buildSignedTokenAndJwks(realm: 'master');
         $httpClient->queueResult(
             'getOpenIdConfiguration',
-            new RuntimeException('OpenID configuration is unavailable')
+            new RuntimeException('OpenID configuration is unavailable'),
         );
 
         self::assertFalse($service->verifyJwt(
@@ -946,7 +956,7 @@ final class KeycloakServiceTest extends TestCase
 
         $mapper = new ServiceTestMapper(
             $this->buildProfileDto(),
-            $this->buildTokenRequestDto()
+            $this->buildTokenRequestDto(),
         );
 
         $service = $this->createService($httpClient, $mapper);
@@ -1012,7 +1022,7 @@ final class KeycloakServiceTest extends TestCase
             [
                 'private_key_bits' => 2048,
                 'private_key_type' => OPENSSL_KEYTYPE_RSA,
-            ]
+            ],
         );
         self::assertInstanceOf(OpenSSLAsymmetricKey::class, $privateKey);
 
@@ -1063,7 +1073,7 @@ final class KeycloakServiceTest extends TestCase
             data: $signingInput,
             signature: $signature,
             private_key: $privateKey,
-            algorithm: OPENSSL_ALGO_SHA256
+            algorithm: OPENSSL_ALGO_SHA256,
         );
         self::assertTrue($isSigned);
 
@@ -1093,7 +1103,7 @@ final class KeycloakServiceTest extends TestCase
         $csr = openssl_csr_new(
             distinguished_names: ['commonName' => 'localhost'],
             private_key: $privateKey,
-            options: ['digest_alg' => 'sha256']
+            options: ['digest_alg' => 'sha256'],
         );
         self::assertNotFalse($csr);
 
@@ -1102,7 +1112,7 @@ final class KeycloakServiceTest extends TestCase
             ca_certificate: null,
             private_key: $privateKey,
             days: 1,
-            options: ['digest_alg' => 'sha256']
+            options: ['digest_alg' => 'sha256'],
         );
         self::assertNotFalse($certificate);
 
@@ -1113,7 +1123,7 @@ final class KeycloakServiceTest extends TestCase
         $certificateBody = preg_replace(
             pattern: '/-----BEGIN CERTIFICATE-----|-----END CERTIFICATE-----|\\s+/',
             replacement: '',
-            subject: $certificatePem
+            subject: $certificatePem,
         );
         self::assertIsString($certificateBody);
         self::assertNotSame('', $certificateBody);
