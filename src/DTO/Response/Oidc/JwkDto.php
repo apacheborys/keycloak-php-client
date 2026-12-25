@@ -132,7 +132,6 @@ final readonly class JwkDto
         $x5c = [];
         foreach ($x5cData as $certificate) {
             Assert::that($certificate)->string()->notBlank();
-            /** @var string $certificate */
             $x5c[] = $certificate;
         }
 

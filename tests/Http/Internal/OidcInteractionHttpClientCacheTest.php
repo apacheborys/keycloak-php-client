@@ -25,6 +25,13 @@ use RuntimeException;
 final class OidcInteractionHttpClientCacheTest extends TestCase
 {
     private ?PhpMockServer $server = null;
+
+    private function server(): PhpMockServer
+    {
+        self::assertNotNull($this->server, 'setUp() starts the mock server.');
+
+        return $this->server;
+    }
     private KeycloakHttpClient $client;
     private InMemoryCachePool $cache;
 
@@ -33,7 +40,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
         try {
             $this->server = new PhpMockServer();
         } catch (RuntimeException $exception) {
-            $this->markTestSkipped(
+            self::markTestSkipped(
                 'Local HTTP server is not available in this environment: ' . $exception->getMessage()
             );
         }
@@ -41,7 +48,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
         $cache = new InMemoryCachePool();
         $this->cache = $cache;
         $core = new KeycloakHttpCore(
-            baseUrl: $this->server->getBaseUrl(),
+            baseUrl: $this->server()->getBaseUrl(),
             httpClient: new NativePsr18Client(),
             requestFactory: new SimpleRequestFactory(),
             streamFactory: new SimpleStreamFactory(),
@@ -51,7 +58,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
                 httpCore: $core,
             ),
             config: new KeycloakClientConfig(
-                baseUrl: $this->server->getBaseUrl(),
+                baseUrl: $this->server()->getBaseUrl(),
                 clientRealm: 'master',
                 clientId: 'backend',
                 clientSecret: 'secret',
@@ -65,12 +72,12 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
         );
 
         $this->client = new KeycloakHttpClient(
-            userManagement: $this->createStub(UserManagementHttpClientInterface::class),
-            roleManagement: $this->createStub(RoleManagementHttpClientInterface::class),
-            clientScopeManagement: $this->createStub(ClientScopeManagementHttpClientInterface::class),
-            userProfileManagement: $this->createStub(UserProfileManagementHttpClientInterface::class),
+            userManagement: self::createStub(UserManagementHttpClientInterface::class),
+            roleManagement: self::createStub(RoleManagementHttpClientInterface::class),
+            clientScopeManagement: self::createStub(ClientScopeManagementHttpClientInterface::class),
+            userProfileManagement: self::createStub(UserProfileManagementHttpClientInterface::class),
             oidcInteraction: $oidcInteraction,
-            baseUrl: $this->server->getBaseUrl(),
+            baseUrl: $this->server()->getBaseUrl(),
             clientId: 'backend',
             cache: $cache,
         );
@@ -83,7 +90,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
 
     public function testOpenIdConfigurationCacheHitAfterMiss(): void
     {
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /realms/master/.well-known/openid-configuration' => [
                     [
@@ -106,12 +113,12 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
 
         self::assertSame('http://issuer.example/realms/master/certs-v1', $first->getJwksUri());
         self::assertSame($first->getJwksUri(), $second->getJwksUri());
-        self::assertCount(1, $this->server->getRequests());
+        self::assertCount(1, $this->server()->getRequests());
     }
 
     public function testOpenIdConfigurationRefreshBypassesCache(): void
     {
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /realms/master/.well-known/openid-configuration' => [
                     [
@@ -145,13 +152,13 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
 
         self::assertSame('http://issuer.example/realms/master/certs-v1', $cached->getJwksUri());
         self::assertSame('http://issuer.example/realms/master/certs-v2', $refreshed->getJwksUri());
-        self::assertCount(2, $this->server->getRequests());
+        self::assertCount(2, $this->server()->getRequests());
     }
 
     public function testSigningKeyIsFetchedOnceOverHttpAndServedFromThePool(): void
     {
-        $certsUri = $this->server->getBaseUrl() . '/realms/master/protocol/openid-connect/certs';
-        $this->server->setScenario(
+        $certsUri = $this->server()->getBaseUrl() . '/realms/master/protocol/openid-connect/certs';
+        $this->server()->setScenario(
             [
                 'GET /realms/master/.well-known/openid-configuration' => [
                     [
@@ -188,19 +195,19 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
         $fromMiss = $this->client->findSigningKey('master', 'sig-1', 'RS256');
         self::assertNotNull($fromMiss);
         self::assertSame('signing-modulus', $fromMiss->getN());
-        self::assertCount(2, $this->server->getRequests(), 'discovery + certs');
+        self::assertCount(2, $this->server()->getRequests(), 'discovery + certs');
 
         self::assertSame('signing-modulus', $this->client->findSigningKey('master', 'sig-1', 'RS256')?->getN());
         self::assertNull($this->client->findSigningKey('master', 'enc-1', 'RS256'), 'encryption key never used');
         self::assertNull($this->client->findSigningKey('master', 'sig-1', 'RS512'), 'alg must match');
-        self::assertCount(2, $this->server->getRequests(), 'served from the pool; Cache-Control ignored');
+        self::assertCount(2, $this->server()->getRequests(), 'served from the pool; Cache-Control ignored');
         self::assertCount(2, $this->client->getJwks('master')->getKeys(), 'EC key skipped, set still usable');
     }
 
     public function testAvailableRealmsCacheHitAfterMiss(): void
     {
         $this->seedAccessToken();
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /admin/realms?briefRepresentation=true' => [
                     [
@@ -223,12 +230,12 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
         self::assertCount(1, $first);
         self::assertSame('master', $first[0]->jsonSerialize()['realm']);
         self::assertCount(1, $second);
-        self::assertCount(1, $this->server->getRequests());
+        self::assertCount(1, $this->server()->getRequests());
     }
 
     private function seedAccessToken(): void
     {
-        $cacheKey = 'keycloak.access_token.' . sha1($this->server->getBaseUrl() . '|master|backend');
+        $cacheKey = 'keycloak.access_token.' . sha1($this->server()->getBaseUrl() . '|master|backend');
         $cacheItem = $this->cache->getItem($cacheKey);
         $cacheItem->set(JwtTestFactory::buildJwtToken());
         $cacheItem->expiresAfter(3600);

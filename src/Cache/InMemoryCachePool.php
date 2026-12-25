@@ -27,6 +27,9 @@ final class InMemoryCachePool implements CacheItemPoolInterface
         return $item !== null && $item->isHit() ? clone $item : new InMemoryCacheItem($key);
     }
 
+    /**
+     * @return array<string, CacheItemInterface>
+     */
     #[Override]
     public function getItems(array $keys = []): iterable
     {

@@ -43,6 +43,9 @@ final readonly class KeycloakUserAccess implements JsonSerializable
         return $this->manage;
     }
 
+    /**
+     * @return array<string, bool>
+     */
     #[\Override]
     public function jsonSerialize(): array
     {
@@ -69,7 +72,7 @@ final readonly class KeycloakUserAccess implements JsonSerializable
 
             Assert::that($data[$key])->boolean();
 
-            return (bool) $data[$key];
+            return $data[$key];
         };
 
         return new self(

@@ -31,7 +31,7 @@ final class KeycloakHttpCoreTest extends TestCase
         string $expectedExceptionClass,
     ): void {
         $core = $this->createCore(
-            $this->createStub(ClientInterface::class),
+            self::createStub(ClientInterface::class),
         );
         $request = $core->createRequest(
             method: 'POST',
@@ -61,7 +61,7 @@ final class KeycloakHttpCoreTest extends TestCase
     public function testDecodeJsonResponseMapsInvalidJsonToKeycloakInvalidResponseException(): void
     {
         $core = $this->createCore(
-            $this->createStub(ClientInterface::class),
+            self::createStub(ClientInterface::class),
         );
         $request = $core->createRequest(
             method: 'GET',
@@ -85,7 +85,7 @@ final class KeycloakHttpCoreTest extends TestCase
     public function testMapJsonResponseWrapsResponseShapeFailuresWithoutLeakingSensitiveData(): void
     {
         $core = $this->createCore(
-            $this->createStub(ClientInterface::class),
+            self::createStub(ClientInterface::class),
         );
         $request = $core->createRequest(
             method: 'GET',
@@ -131,6 +131,37 @@ final class KeycloakHttpCoreTest extends TestCase
         }
     }
 
+    public function testMapJsonObjectResponseRejectsABodyThatIsNotAnObject(): void
+    {
+        $core = $this->createCore(self::createStub(ClientInterface::class));
+        $request = $core->createRequest(
+            method: 'GET',
+            endpoint: 'https://keycloak.example/realms/master/protocol/openid-connect/certs',
+        );
+
+        $this->expectException(KeycloakInvalidResponseException::class);
+
+        $core->mapJsonObjectResponse(
+            request: $request,
+            response: $this->createResponse(statusCode: 200, body: '[{"kid":"a"}]'),
+            mapper: static fn (array $data): array => $data,
+        );
+    }
+
+    public function testMapJsonObjectResponsePassesAnObjectToTheMapper(): void
+    {
+        $core = $this->createCore(self::createStub(ClientInterface::class));
+        $request = $core->createRequest(method: 'GET', endpoint: 'https://keycloak.example/realms/master');
+
+        $data = $core->mapJsonObjectResponse(
+            request: $request,
+            response: $this->createResponse(statusCode: 200, body: '{"realm":"master"}'),
+            mapper: static fn (array $data): array => $data,
+        );
+
+        self::assertSame(['realm' => 'master'], $data);
+    }
+
     public function testSendRequestWrapsPsr18TransportExceptionsWithoutLeakingSensitiveData(): void
     {
         $httpClient = $this->createMock(ClientInterface::class);
@@ -174,7 +205,7 @@ final class KeycloakHttpCoreTest extends TestCase
     public function testAssertSuccessfulResponseCapturesCorrelationId(): void
     {
         $core = $this->createCore(
-            $this->createStub(ClientInterface::class),
+            self::createStub(ClientInterface::class),
         );
         $request = $core->createRequest(
             method: 'GET',

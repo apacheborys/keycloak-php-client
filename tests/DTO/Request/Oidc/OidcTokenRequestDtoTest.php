@@ -90,7 +90,7 @@ final class OidcTokenRequestDtoTest extends TestCase
     public function testPasswordGrantRejectsRefreshToken(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('OIDC password grant must not include a refresh token.');
+        $this->expectExceptionMessageIs('OIDC password grant must not include a refresh token.');
 
         new OidcTokenRequestDto(
             realm: 'master',
@@ -139,7 +139,7 @@ final class OidcTokenRequestDtoTest extends TestCase
     public function testRefreshTokenRejectsUsernameAndPassword(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('OIDC refresh token grant must not include username or password.');
+        $this->expectExceptionMessageIs('OIDC refresh token grant must not include username or password.');
 
         new OidcTokenRequestDto(
             realm: 'master',
@@ -155,7 +155,7 @@ final class OidcTokenRequestDtoTest extends TestCase
     public function testClientCredentialsRejectsUserCredentialsAndRefreshToken(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIs(
             'OIDC client credentials grant must not include username, password, or refresh token.',
         );
 

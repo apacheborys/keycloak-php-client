@@ -369,7 +369,6 @@ final readonly class AttributeDto
         Assert::that($data)->keyExists('name');
         Assert::that($data['name'])->string()->notBlank();
 
-        /** @var string $name */
         $name = $data['name'];
 
         $validations = self::normalizeValidations(data: $data['validations'] ?? []);
@@ -406,8 +405,7 @@ final readonly class AttributeDto
             Assert::that($validator)->string()->notBlank();
             Assert::that($options)->isArray();
 
-            /** @var string $validator */
-            /** @var array<string, mixed> $options */
+            /** @var array<string, mixed> $options a JSON object: its keys are strings */
             $validations[$validator] = $options;
         }
 
@@ -442,7 +440,6 @@ final readonly class AttributeDto
         $permissions = [];
         foreach ($data as $permission) {
             Assert::that($permission)->string()->notBlank();
-            /** @var string $permission */
             $permissions[] = $permission;
         }
 
@@ -460,7 +457,6 @@ final readonly class AttributeDto
         $annotations = [];
         foreach ($data as $key => $value) {
             Assert::that($key)->string()->notBlank();
-            /** @var string $key */
             $annotations[$key] = $value;
         }
 

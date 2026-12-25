@@ -304,7 +304,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
         $httpClient->queueResult('getClientScopes', []);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Client scope "profile" was not found');
+        $this->expectExceptionMessageIsOrContains('Client scope "profile" was not found');
 
         $service->ensureUserIdentifierAttribute(
             realm: 'master',

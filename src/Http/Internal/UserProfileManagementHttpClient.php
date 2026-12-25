@@ -155,7 +155,7 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
         );
 
         $response = $this->httpCore->sendRequest(request: $request);
-        return $this->httpCore->mapJsonResponse(
+        return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
             mapper: static fn (array $data): UserProfileDto => UserProfileDto::fromArray(data: $data),
@@ -192,7 +192,7 @@ final readonly class UserProfileManagementHttpClient implements UserProfileManag
             return $profile;
         }
 
-        return $this->httpCore->mapJsonResponse(
+        return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
             mapper: static fn (array $data): UserProfileDto => UserProfileDto::fromArray(data: $data),

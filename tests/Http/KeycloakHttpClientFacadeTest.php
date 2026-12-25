@@ -389,11 +389,11 @@ final class KeycloakHttpClientFacadeTest extends TestCase
         ?OidcInteractionHttpClientInterface $oidcInteraction = null,
     ): KeycloakHttpClient {
         return new KeycloakHttpClient(
-            userManagement: $userManagement ?? $this->createStub(UserManagementHttpClientInterface::class),
-            roleManagement: $roleManagement ?? $this->createStub(RoleManagementHttpClientInterface::class),
-            clientScopeManagement: $clientScopeManagement ?? $this->createStub(ClientScopeManagementHttpClientInterface::class),
-            userProfileManagement: $userProfileManagement ?? $this->createStub(UserProfileManagementHttpClientInterface::class),
-            oidcInteraction: $oidcInteraction ?? $this->createStub(OidcInteractionHttpClientInterface::class),
+            userManagement: $userManagement ?? self::createStub(UserManagementHttpClientInterface::class),
+            roleManagement: $roleManagement ?? self::createStub(RoleManagementHttpClientInterface::class),
+            clientScopeManagement: $clientScopeManagement ?? self::createStub(ClientScopeManagementHttpClientInterface::class),
+            userProfileManagement: $userProfileManagement ?? self::createStub(UserProfileManagementHttpClientInterface::class),
+            oidcInteraction: $oidcInteraction ?? self::createStub(OidcInteractionHttpClientInterface::class),
         );
     }
 }

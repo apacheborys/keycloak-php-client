@@ -104,7 +104,6 @@ final readonly class AttributeSelectorDto
         $scopes = [];
         foreach ($data as $scope) {
             Assert::that($scope)->string()->notBlank();
-            /** @var string $scope */
             $scopes[] = $scope;
         }
 

@@ -115,7 +115,6 @@ final readonly class AttributeRequiredDto
         $values = [];
         foreach ($data as $value) {
             Assert::that($value)->string()->notBlank();
-            /** @var string $value */
             $values[] = $value;
         }
 

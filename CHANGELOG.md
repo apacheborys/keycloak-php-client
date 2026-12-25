@@ -9,6 +9,24 @@ Design decisions behind these changes are recorded in
 [keycloak-cluster/docs/architecture](https://github.com/apacheborys/keycloak-cluster/blob/main/docs/architecture/README.md)
 (ADR 0003–0008).
 
+## [0.5.1] — 2026-12-25
+
+### Fixed
+
+- `JwtPayload` checks every claim it maps before using it. A non-string role, a client entry without `roles`, or a
+  non-string `sub`, `client_id`, `clientHost` or `clientAddress` now fails with the usual
+  `Assert\InvalidArgumentException` instead of a `TypeError`.
+- `JwtPayload::getResourceAccess()` is documented as `array<string, array{roles: list<string>}>`. The old PHPDoc
+  named a `backend` client that no token carries.
+- An endpoint that must return a JSON object but returns a list now fails with
+  `KeycloakInvalidResponseException`.
+
+### Changed (development only)
+
+- PHPStan runs at `max` on `src` and `tests`, with the strict, deprecation, PHPUnit and beberlei/assert rules. The
+  errors that remain in tests are listed in `phpstan-baseline.neon`, and that list may only shrink.
+- `phpunit/phpunit ^13.5`, because `expectExceptionMessage()` is deprecated.
+
 ## [0.5.0] — 2026-12-25
 
 Imports PHP and Symfony password hashes through

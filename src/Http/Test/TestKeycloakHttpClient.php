@@ -111,7 +111,7 @@ final class TestKeycloakHttpClient implements KeycloakHttpClientInterface
     #[Override]
     public function createRealm(array $payload): array
     {
-        /** @var array $result */
+        /** @var array<mixed> $result */
         $result = $this->nextResult(method: __FUNCTION__, args: [$payload]);
 
         return $result;
@@ -361,7 +361,7 @@ final class TestKeycloakHttpClient implements KeycloakHttpClientInterface
             'args' => $args,
         ];
 
-        if (empty($this->queues[$method])) {
+        if (($this->queues[$method] ?? []) === []) {
             throw new LogicException("No queued result for {$method}()");
         }
 

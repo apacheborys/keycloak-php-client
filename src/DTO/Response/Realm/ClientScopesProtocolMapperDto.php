@@ -120,7 +120,6 @@ final readonly class ClientScopesProtocolMapperDto
 
         if (array_key_exists('id', $data) && $data['id'] !== null) {
             Assert::that($data['id'])->string()->notBlank();
-            /** @var string $id */
             $id = $data['id'];
             Assert::that(Uuid::isValid($id))->true();
         }
@@ -148,7 +147,6 @@ final readonly class ClientScopesProtocolMapperDto
         $result = [];
         foreach ($data as $key => $value) {
             Assert::that($key)->string()->notBlank();
-            /** @var string $key */
             $result[$key] = $value;
         }
 

@@ -1,7 +1,12 @@
+includes:
+    # Errors in tests that predate the max level (2026-12-25). The list may only shrink: a fixed error makes its
+    # entry unmatched, and PHPStan then fails until the entry is removed. Never regenerate it to hide new errors.
+    - phpstan-baseline.neon
+
 parameters:
-    level: 9
+    level: max
     paths:
         - src
+        - tests
+    # PHPDoc types are not proof: tokens and Keycloak responses are checked at runtime.
     treatPhpDocTypesAsCertain: false
-    ignoreErrors:
-        - identifier: missingType.iterableValue
