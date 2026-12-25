@@ -9,7 +9,7 @@ Design decisions behind these changes are recorded in
 [keycloak-cluster/docs/architecture](https://github.com/apacheborys/keycloak-cluster/blob/main/docs/architecture/README.md)
 (ADR 0003–0008).
 
-## [Unreleased]
+## [0.4.0] — 2026-12-25
 
 Works with Keycloak 26.8 (checked on 26.8.4) and still with 26.0 (26.0.5).
 
@@ -175,6 +175,7 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   from `edit` of an existing attribute. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
+[0.4.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/apacheborys/keycloak-php-client/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.1.2...0.2.0
