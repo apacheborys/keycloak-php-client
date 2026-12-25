@@ -11,6 +11,8 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+## [0.5.2] — 2026-12-25
+
 ### Fixed
 
 - A token with `acr` "0" is accepted. Keycloak issues it for a session re-used through the SSO cookie, and
@@ -29,7 +31,6 @@ Design decisions behind these changes are recorded in
 - Mutation testing with Infection for the security-critical code: JWT verification and its claims, the signing-key
   cache, password DTOs and credential export, user writes (`composer test:mutation`). The floor is 95 % MSI
   (covered code: 96 % at introduction) and only goes up.
-
 - Line-coverage floor of 85 % (`composer test:coverage`, pcov; `scripts/check-coverage.php`). It only goes up.
 - Code style: PHP CS Fixer with PER-CS 2.0, on `src` and `tests` (`composer cs:fix` applies it). PHP_CodeSniffer
   keeps the 120-character limit, PSR-1 and the ban on debug functions. `composer cs:check` replaces
