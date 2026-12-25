@@ -109,6 +109,9 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
 - The identifier attribute is created with `permissions.edit: [admin]`. On every ensure the client
   takes `user` out of `edit` and makes sure `admin` is there. Other entries are kept. This is the
   fix also shipped in 0.1.1 (security advisory GHSA-9w52-vfcx-64q8).
+  This applies to every attribute ensured through `ensureUserIdentifierAttribute()`, not only the
+  identifier: the Symfony bundle uses it for each synced `attributes_map` entry, so those become
+  admin-editable too and users can no longer change them in the Account Console.
 - **BC break:** user-profile DTOs moved from `DTO\Response\Realm\UserProfile\*` to
   `DTO\Realm\UserProfile\*`. They are used for both requests and responses now.
   - `AttributeDto`, `AttributeRequiredDto`, `UserProfileDto`, `UserProfileGroupDto`;
@@ -172,7 +175,8 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
 ### Security
 
 - The identifier attribute is created with `permissions.edit: [admin]`, and ensure removes `user`
-  from `edit` of an existing attribute. Run ensure (or the bundle's bootstrap) once after upgrading.
+  from `edit` of an existing attribute; this applies to every attribute ensured through the service, not
+  only the identifier. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
 [0.4.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.3.1...0.4.0

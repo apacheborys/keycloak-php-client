@@ -6,8 +6,6 @@ namespace Apacheborys\KeycloakPhpClient\Tests\E2E;
 
 use Apacheborys\KeycloakPhpClient\DTO\PasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
@@ -15,8 +13,6 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDt
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\DeleteRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakAuthenticationException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakNotFoundException;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
@@ -111,8 +107,8 @@ final class UserLifecycleE2ETest extends E2ETestCase
         }
 
         self::cleanup(static function () use ($realm): void {
-            $scopeId = self::profileScopeId();
-            foreach (self::identifierMappers() as $mapper) {
+            $scopeId = self::clientScopeId(self::$httpClient, self::CLIENT_SCOPE);
+            foreach (self::attributeMappers(self::$httpClient, self::CLIENT_SCOPE, self::$attributeName) as $mapper) {
                 $mapperId = $mapper->getId();
                 if ($mapperId instanceof UuidInterface) {
                     self::$httpClient->deleteClientScopeProtocolMapper(
@@ -154,7 +150,7 @@ final class UserLifecycleE2ETest extends E2ETestCase
         $profile = self::$httpClient->getUserProfile(new GetUserProfileDto(realm: self::$config->realm));
         self::assertTrue($profile->hasAttribute(self::$attributeName));
 
-        $mappers = self::identifierMappers();
+        $mappers = self::attributeMappers(self::$httpClient, self::CLIENT_SCOPE, self::$attributeName);
         self::assertCount(1, $mappers);
         self::assertSame(self::$claimName, $mappers[0]->getConfigAsArray()['claim.name'] ?? null);
     }
@@ -341,33 +337,5 @@ final class UserLifecycleE2ETest extends E2ETestCase
     private static function requireUserId(): UuidInterface
     {
         return self::$createdUserId ?? throw new \LogicException('User was not created.');
-    }
-
-    private static function profileScopeId(): UuidInterface
-    {
-        foreach (self::$httpClient->getClientScopes(new GetClientScopesDto(realm: self::$config->realm)) as $scope) {
-            /** @var ClientScopeDto $scope */
-            if ($scope->getName() === self::CLIENT_SCOPE && $scope->getId() !== null) {
-                return $scope->getId();
-            }
-        }
-
-        throw new \LogicException(sprintf('Client scope "%s" not found in realm.', self::CLIENT_SCOPE));
-    }
-
-    /**
-     * @return list<ClientScopesProtocolMapperDto>
-     */
-    private static function identifierMappers(): array
-    {
-        $mappers = self::$httpClient->getClientScopeProtocolMappers(
-            new GetClientScopeProtocolMappersDto(realm: self::$config->realm, clientScopeId: self::profileScopeId()),
-        );
-
-        return array_values(array_filter(
-            $mappers,
-            static fn (ClientScopesProtocolMapperDto $mapper): bool
-                => ($mapper->getConfigAsArray()['user.attribute'] ?? null) === self::$attributeName,
-        ));
     }
 }

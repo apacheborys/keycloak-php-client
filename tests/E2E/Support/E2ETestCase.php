@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\E2E\Support;
 
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\AttributeValueDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientFactory;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Mapper\LocalKeycloakUserBridgeMapperInterface;
@@ -17,6 +20,7 @@ use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleRequestFactory;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleStreamFactory;
 use Apacheborys\KeycloakPhpClient\Token\AccessTokenProviderInterface;
 use PHPUnit\Framework\TestCase;
+use Ramsey\Uuid\UuidInterface;
 
 /**
  * Base class for tests that run against a real Keycloak instance.
@@ -114,6 +118,41 @@ abstract class E2ETestCase extends TestCase
         } catch (E2EUnsupportedRealmException $exception) {
             self::markTestSkipped($exception->getMessage());
         }
+    }
+
+    protected static function clientScopeId(KeycloakHttpClientInterface $httpClient, string $scopeName): UuidInterface
+    {
+        foreach ($httpClient->getClientScopes(new GetClientScopesDto(realm: static::$config->realm)) as $scope) {
+            if ($scope->getName() === $scopeName && $scope->getId() !== null) {
+                return $scope->getId();
+            }
+        }
+
+        throw new \LogicException(sprintf('Client scope "%s" not found in realm.', $scopeName));
+    }
+
+    /**
+     * Protocol mappers of the client scope that map the given user attribute.
+     *
+     * @return list<ClientScopesProtocolMapperDto>
+     */
+    protected static function attributeMappers(
+        KeycloakHttpClientInterface $httpClient,
+        string $scopeName,
+        string $attributeName,
+    ): array {
+        $mappers = $httpClient->getClientScopeProtocolMappers(
+            new GetClientScopeProtocolMappersDto(
+                realm: static::$config->realm,
+                clientScopeId: static::clientScopeId($httpClient, $scopeName),
+            ),
+        );
+
+        return array_values(array_filter(
+            $mappers,
+            static fn (ClientScopesProtocolMapperDto $mapper): bool
+                => ($mapper->getConfigAsArray()['user.attribute'] ?? null) === $attributeName,
+        ));
     }
 
     /**
