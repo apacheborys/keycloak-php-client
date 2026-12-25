@@ -56,34 +56,28 @@ final readonly class KeycloakUserAccess implements JsonSerializable
     }
 
     /**
+     * Keycloak 26.0 sends all five flags; 26.8 sends only the granted ones. A missing flag is not granted.
+     *
      * @param array<mixed> $data
-     * @return self
      */
     public static function fromArray(array $data): self
     {
-        Assert::that($data)->keyExists('manageGroupMembership');
-        Assert::that($data['manageGroupMembership'])->boolean();
+        $flag = static function (string $key) use ($data): bool {
+            if (!array_key_exists($key, $data)) {
+                return false;
+            }
 
-        Assert::that($data)->keyExists('view');
-        Assert::that($data['view'])->boolean();
+            Assert::that($data[$key])->boolean();
 
-        Assert::that($data)->keyExists('mapRoles');
-        Assert::that($data['mapRoles'])->boolean();
-
-        Assert::that($data)->keyExists('impersonate');
-        Assert::that($data['impersonate'])->boolean();
-
-        Assert::that($data)->keyExists('manage');
-        Assert::that($data['manage'])->boolean();
-
-        /** @var array{manageGroupMembership: bool, view: bool, mapRoles: bool, impersonate: bool, manage: bool} $data */
+            return (bool) $data[$key];
+        };
 
         return new self(
-            manageGroupMembership: $data['manageGroupMembership'],
-            view: $data['view'],
-            mapRoles: $data['mapRoles'],
-            impersonate: $data['impersonate'],
-            manage: $data['manage'],
+            manageGroupMembership: $flag('manageGroupMembership'),
+            view: $flag('view'),
+            mapRoles: $flag('mapRoles'),
+            impersonate: $flag('impersonate'),
+            manage: $flag('manage'),
         );
     }
 }

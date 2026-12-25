@@ -9,6 +9,28 @@ Design decisions behind these changes are recorded in
 [keycloak-cluster/docs/architecture](https://github.com/apacheborys/keycloak-cluster/blob/main/docs/architecture/README.md)
 (ADR 0003–0008).
 
+## [Unreleased]
+
+Works with Keycloak 26.8 (checked on 26.8.4) and still with 26.0 (26.0.5).
+
+### Changed
+
+- **`JwtPayload::getJti()` returns `string`** (it returned `UuidInterface`). Keycloak 26.8 prefixes the token id with
+  the grant type, e.g. `trrtcc:<uuid>`, and RFC 7519 makes `jti` an opaque string; on 0.3 every token from such a
+  Keycloak failed to parse ("invalid response" for the token endpoint). Upgrading: if you called
+  `getJti()->toString()`, call `getJti()`.
+
+### Fixed
+
+- The user `access` object: Keycloak 26.8 sends only the granted flags (`{"manage": true}`). A missing flag now means
+  not granted; on 0.3 user lookups failed with "invalid response".
+
+### Documentation
+
+- Keycloak 26.8+ accepts only Admin API tokens with the Admin API audience: add the built-in client scope
+  `kc-admin-api` to the API client as a default scope ([API client setup](docs/keycloak-api-client-setup.md)). The
+  E2E suite does it when it provisions its client.
+
 ## [0.3.1] — 2026-12-25
 
 ### Fixed

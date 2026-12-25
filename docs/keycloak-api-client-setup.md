@@ -54,6 +54,11 @@ verified against a real Keycloak whenever the suite passes.
 
 If a call is missing a permission, the library throws `KeycloakAuthorizationException` (HTTP 403) with the endpoint in its error context.
 
+**Keycloak 26.8 and later** also require the Admin API's audience in the token. Add the built-in client scope
+`kc-admin-api` to the client as a **Default** client scope (step 7 in option A, step 3 in option B). Without it every
+Admin API call fails with `KeycloakAuthenticationException` (HTTP 401) although the token is issued. Earlier versions
+have no such scope and need nothing.
+
 ## Option A: Admin Console
 
 1. Open the Admin Console (for example `http://localhost:8080/admin`) and sign in as an administrator.
@@ -73,6 +78,7 @@ If a call is missing a permission, the library throws `KeycloakAuthorizationExce
    - Switch the filter from **Filter by realm roles** to **Filter by clients**.
    - Search for `realm-management` (`master-realm` in the `master` realm), tick the roles from the table above,
      then **Assign**.
+7. Keycloak 26.8+: open the **Client scopes** tab -> **Add client scope**, tick `kc-admin-api`, **Add** -> **Default**.
 
 ## Option B: Admin REST API (`curl` + `jq`)
 
@@ -116,7 +122,11 @@ ROLES=$(api "$KC/admin/realms/$REALM/clients/$RM/roles" | jq -c '[.[]
 echo "$ROLES" | jq length   # must print 6
 api -X POST "$KC/admin/realms/$REALM/users/$SA/role-mappings/clients/$RM" -d "$ROLES"
 
-# 3. Print the client secret (this is clientSecret)
+# 3. Keycloak 26.8+: add the default client scope kc-admin-api (Admin API audience); skipped on older versions
+SCOPE=$(api "$KC/admin/realms/$REALM/client-scopes" | jq -r '.[] | select(.name == "kc-admin-api") | .id')
+[ -n "$SCOPE" ] && api -X PUT "$KC/admin/realms/$REALM/clients/$CID/default-client-scopes/$SCOPE"
+
+# 4. Print the client secret (this is clientSecret)
 api "$KC/admin/realms/$REALM/clients/$CID/client-secret" | jq -r .value
 ```
 

@@ -50,4 +50,24 @@ final class JwtPayloadTest extends TestCase
             $token->getPayload()->getAdditionalClaims(),
         );
     }
+
+    /**
+     * Keycloak 26.8 prefixes the token id with the grant type, e.g. "trrtcc:<uuid>" for client credentials;
+     * RFC 7519 §4.1.7 makes `jti` an opaque, case-sensitive string.
+     */
+    public function testAcceptsANonUuidTokenId(): void
+    {
+        $token = JsonWebToken::fromRawToken(
+            JwtTestFactory::buildJwtToken(payloadOverrides: ['jti' => 'trrtcc:eda88aed-dd73-161f-5fc5-38653018fee9']),
+        );
+
+        self::assertSame('trrtcc:eda88aed-dd73-161f-5fc5-38653018fee9', $token->getPayload()->getJti());
+    }
+
+    public function testRejectsAnEmptyTokenId(): void
+    {
+        $this->expectException(\Assert\InvalidArgumentException::class);
+
+        JsonWebToken::fromRawToken(JwtTestFactory::buildJwtToken(payloadOverrides: ['jti' => '']));
+    }
 }
