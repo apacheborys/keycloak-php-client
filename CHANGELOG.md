@@ -11,7 +11,24 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+### Fixed
+
+- A token with `acr` "0" is accepted. Keycloak issues it for a session re-used through the SSO cookie, and
+  `JwtPayload` rejected it as empty, so `verifyJwt()` returned false for such users. Found by mutation testing.
+
+### Changed
+
+- A rejected payload names its claim: `Assert\InvalidArgumentException::getPropertyPath()` is the claim
+  (`exp`, `resource_access.backend.roles`, …), and a missing claim says `The required claim "exp" is missing.`
+- `JsonWebToken::fromRawToken()` says what is wrong with a malformed token (part count, base64url, JSON object).
+- `KeycloakJwtVerificationService` takes an optional PSR-20 clock for its time checks; without one it uses the
+  system time, as before.
+
 ### Changed (development only)
+
+- Mutation testing with Infection for the security-critical code: JWT verification and its claims, the signing-key
+  cache, password DTOs and credential export, user writes (`composer test:mutation`). The floor is 95 % MSI
+  (covered code: 96 % at introduction) and only goes up.
 
 - Line-coverage floor of 85 % (`composer test:coverage`, pcov; `scripts/check-coverage.php`). It only goes up.
 - Code style: PHP CS Fixer with PER-CS 2.0, on `src` and `tests` (`composer cs:fix` applies it). PHP_CodeSniffer

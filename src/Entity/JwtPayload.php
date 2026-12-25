@@ -99,9 +99,8 @@ final readonly class JwtPayload
          */
         private array $claims = [],
     ) {
-        foreach ($this->claims as $key => $value) {
-            Assert::that($key)->string()->notBlank();
-            $_ = $value;
+        foreach (array_keys($this->claims) as $name) {
+            Assert::that($name, 'Claim names must be non-empty strings.')->string()->notBlank();
         }
     }
 
@@ -235,92 +234,61 @@ final readonly class JwtPayload
      */
     public static function fromArray(array $data): self
     {
-        Assert::that($data)->keyExists('exp');
-        Assert::that($data['exp'])->notEmpty()->integer();
-        $exp = new DateTimeImmutable(datetime: '@' . $data['exp']);
-
-        Assert::that($data)->keyExists('iat');
-        Assert::that($data['iat'])->notEmpty()->integer();
-        $iat = new DateTimeImmutable(datetime: '@' . $data['iat']);
-
-        Assert::that($data)->keyExists('jti');
-        Assert::that($data['jti'])->string()->notBlank();
-        $jti = $data['jti'];
-
-        Assert::that($data)->keyExists('iss');
-        Assert::that($data['iss'])->string()->notEmpty()->url();
-        $iss = $data['iss'];
-
-        Assert::that($data)->keyExists('aud');
-        $aud = self::normalizeAudience($data['aud']);
-
-        Assert::that($data)->keyExists('sub');
-        Assert::that($data['sub'])->string();
-        Assert::that(Uuid::isValid($data['sub']))->true();
-        $sub = Uuid::fromString(uuid: $data['sub']);
-
-        Assert::that($data)->keyExists('typ');
-        Assert::that($data['typ'])->string()->notEmpty();
-        $typ = $data['typ'];
-
-        Assert::that($data)->keyExists('azp');
-        Assert::that($data['azp'])->string()->notEmpty();
-        $azp = $data['azp'];
-
-        Assert::that($data)->keyExists('acr');
-        Assert::that($data['acr'])->numeric()->notEmpty();
-        $acr = (int) $data['acr'];
-
-        Assert::that($data)->keyExists('realm_access');
-        $realmAccess = self::roles($data['realm_access']);
-
-        Assert::that($data)->keyExists('resource_access');
-        Assert::that($data['resource_access'])->isArray()->keyExists('account');
-        $resourceAccess = [];
-        foreach ($data['resource_access'] as $client => $access) {
-            Assert::that($client)->string()->notBlank();
-            $resourceAccess[$client] = self::roles($access);
-        }
-
-        Assert::that($data)->keyExists('scope');
-        Assert::that($data['scope'])->string();
-        $scope = $data['scope'];
-
-        Assert::that($data)->keyExists('email_verified');
-        Assert::that($data['email_verified'])->boolean();
-        $emailVerified = $data['email_verified'];
-
+        // Every assertion names its claim (the exception's property path), so a rejected token says which claim
+        // was missing or malformed.
+        $exp = self::claim($data, 'exp');
+        Assert::that($exp, null, 'exp')->integer()->notEmpty();
+        $iat = self::claim($data, 'iat');
+        Assert::that($iat, null, 'iat')->integer()->notEmpty();
+        $jti = self::claim($data, 'jti');
+        Assert::that($jti, null, 'jti')->string()->notBlank();
+        $iss = self::claim($data, 'iss');
+        Assert::that($iss, null, 'iss')->string()->url();
+        $sub = self::claim($data, 'sub');
+        Assert::that($sub, null, 'sub')->string();
+        Assert::that(Uuid::isValid($sub), 'The sub claim must be a UUID.', 'sub')->true();
+        $typ = self::claim($data, 'typ');
+        Assert::that($typ, null, 'typ')->string()->notBlank();
+        $azp = self::claim($data, 'azp');
+        Assert::that($azp, null, 'azp')->string()->notBlank();
+        $acr = self::claim($data, 'acr');
+        Assert::that($acr, null, 'acr')->numeric();
+        $resourceAccess = self::claim($data, 'resource_access');
+        Assert::that($resourceAccess, null, 'resource_access')->isArray()->keyExists('account');
+        $scope = self::claim($data, 'scope');
+        Assert::that($scope, null, 'scope')->string();
+        $emailVerified = self::claim($data, 'email_verified');
+        Assert::that($emailVerified, null, 'email_verified')->boolean();
+        $preferredUsername = self::claim($data, 'preferred_username');
+        Assert::that($preferredUsername, null, 'preferred_username')->string()->notBlank();
         $clientHost = $data['clientHost'] ?? '';
-        Assert::that($clientHost)->string();
-
-        Assert::that($data)->keyExists('preferred_username');
-        Assert::that($data['preferred_username'])->string()->notBlank();
-        $preferredUsername = $data['preferred_username'];
-
+        Assert::that($clientHost, null, 'clientHost')->string();
         $clientAddress = $data['clientAddress'] ?? '';
-        Assert::that($clientAddress)->string();
-
+        Assert::that($clientAddress, null, 'clientAddress')->string();
         $clientId = $data['client_id'] ?? '';
-        Assert::that($clientId)->string();
+        Assert::that($clientId, null, 'client_id')->string();
 
-        $claims = [];
-        foreach ($data as $name => $value) {
-            Assert::that($name)->string()->notBlank();
-            $claims[$name] = $value;
+        /** @var array<string, mixed> $claims the constructor checks the names */
+        $claims = $data;
+
+        $clients = [];
+        foreach ($resourceAccess as $client => $access) {
+            Assert::that($client, null, 'resource_access')->string()->notBlank();
+            $clients[$client] = self::roles($access, 'resource_access.' . $client);
         }
 
         return new self(
-            exp: $exp,
-            iat: $iat,
+            exp: new DateTimeImmutable(datetime: '@' . $exp),
+            iat: new DateTimeImmutable(datetime: '@' . $iat),
             jti: $jti,
             iss: $iss,
-            aud: $aud,
-            sub: $sub,
+            aud: self::normalizeAudience(self::claim($data, 'aud')),
+            sub: Uuid::fromString(uuid: $sub),
             typ: $typ,
             azp: $azp,
-            acr: $acr,
-            realmAccess: $realmAccess,
-            resourceAccess: $resourceAccess,
+            acr: (int) $acr,
+            realmAccess: self::roles(self::claim($data, 'realm_access'), 'realm_access'),
+            resourceAccess: $clients,
             scope: $scope,
             emailVerified: $emailVerified,
             clientHost: $clientHost,
@@ -332,16 +300,26 @@ final readonly class JwtPayload
     }
 
     /**
+     * @param array<mixed> $data
+     */
+    private static function claim(array $data, string $name): mixed
+    {
+        Assert::that($data, sprintf('The required claim "%s" is missing.', $name), $name)->keyExists($name);
+
+        return $data[$name];
+    }
+
+    /**
      * @return array{roles: list<string>}
      */
-    private static function roles(mixed $access): array
+    private static function roles(mixed $access, string $claim): array
     {
-        Assert::that($access)->isArray()->keyExists('roles');
-        Assert::that($access['roles'])->isArray();
+        Assert::that($access, null, $claim)->isArray()->keyExists('roles');
+        Assert::that($access['roles'], null, $claim . '.roles')->isArray();
 
         $roles = [];
         foreach ($access['roles'] as $role) {
-            Assert::that($role)->string();
+            Assert::that($role, null, $claim . '.roles')->string();
             $roles[] = $role;
         }
 
@@ -354,15 +332,15 @@ final readonly class JwtPayload
     private static function normalizeAudience(mixed $data): array
     {
         if (is_string($data)) {
-            Assert::that($data)->notEmpty();
+            Assert::that($data, null, 'aud')->notBlank();
             return [$data];
         }
 
-        Assert::that($data)->isArray()->notEmpty();
-        Assert::that(array_is_list($data))->true();
+        Assert::that($data, null, 'aud')->isArray()->notEmpty();
+        Assert::that(array_is_list($data), 'The aud claim must be a string or a list of strings.', 'aud')->true();
         $values = [];
         foreach ($data as $value) {
-            Assert::that($value)->string()->notEmpty();
+            Assert::that($value, null, 'aud')->string()->notBlank();
             $values[] = $value;
         }
 

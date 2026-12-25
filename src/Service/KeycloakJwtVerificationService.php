@@ -7,7 +7,9 @@ namespace Apacheborys\KeycloakPhpClient\Service;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
+use Apacheborys\KeycloakPhpClient\Service\Internal\RsaPublicKeyPem;
 use Override;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 
 final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerificationServiceInterface
@@ -15,6 +17,7 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
     public function __construct(
         private KeycloakHttpClientInterface $httpClient,
         private ?LoggerInterface $logger = null,
+        private ?ClockInterface $clock = null,
     ) {}
 
     #[Override]
@@ -156,7 +159,7 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
 
     private function verifyTemporalClaims(JsonWebToken $token, ?string &$failureReason = null): bool
     {
-        $now = time();
+        $now = $this->clock?->now()->getTimestamp() ?? time();
 
         if ($token->getPayload()->getExp()->getTimestamp() <= $now) {
             $failureReason = 'token_expired';
@@ -178,7 +181,7 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
             return null;
         }
 
-        $segments = explode(separator: '/', string: trim(string: $path, characters: '/'));
+        $segments = explode(separator: '/', string: $path);
 
         foreach ($segments as $index => $segment) {
             if ($segment !== 'realms') {
@@ -203,12 +206,6 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
             return false;
         }
 
-        $publicKey = openssl_pkey_get_public(public_key: $pem);
-
-        if ($publicKey === false) {
-            return false;
-        }
-
         $parts = explode(separator: '.', string: $jwt);
         if (count(value: $parts) !== 3) {
             return false;
@@ -220,10 +217,11 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
         }
 
         $input = $parts[0] . '.' . $parts[1];
+        // An unusable key makes openssl_verify() return -1 (or false), so it never counts as a match.
         $result = openssl_verify(
             data: $input,
             signature: $signature,
-            public_key: $publicKey,
+            public_key: $pem,
             algorithm: $opensslAlgorithm,
         );
 
@@ -240,55 +238,15 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
         };
     }
 
-    /**
-     * SubjectPublicKeyInfo PEM from the RSA modulus and exponent (RFC 7518 §6.3.1), so keys without
-     * `x5c` verify too.
-     */
     private function buildPublicKeyPem(JwkDto $jwk): ?string
     {
         $modulus = $this->decodeBase64Url(value: $jwk->getN());
         $exponent = $this->decodeBase64Url(value: $jwk->getE());
-        if ($modulus === null || $exponent === null || $modulus === '' || $exponent === '') {
+        if ($modulus === null || $exponent === null) {
             return null;
         }
 
-        $rsaPublicKey = $this->derSequence(
-            content: $this->derUnsignedInteger(bytes: $modulus) . $this->derUnsignedInteger(bytes: $exponent),
-        );
-        // AlgorithmIdentifier { rsaEncryption, NULL }
-        $algorithmIdentifier = (string) hex2bin(string: '300d06092a864886f70d0101010500');
-        $bitString = "\x03" . $this->derLength(length: strlen(string: $rsaPublicKey) + 1) . "\x00" . $rsaPublicKey;
-        $subjectPublicKeyInfo = $this->derSequence(content: $algorithmIdentifier . $bitString);
-
-        return "-----BEGIN PUBLIC KEY-----\n"
-            . chunk_split(string: base64_encode(string: $subjectPublicKeyInfo), length: 64, separator: "\n")
-            . "-----END PUBLIC KEY-----\n";
-    }
-
-    private function derSequence(string $content): string
-    {
-        return "\x30" . $this->derLength(length: strlen(string: $content)) . $content;
-    }
-
-    private function derUnsignedInteger(string $bytes): string
-    {
-        $bytes = ltrim(string: $bytes, characters: "\x00");
-        if ($bytes === '' || ord(character: $bytes[0]) > 0x7f) {
-            $bytes = "\x00" . $bytes;
-        }
-
-        return "\x02" . $this->derLength(length: strlen(string: $bytes)) . $bytes;
-    }
-
-    private function derLength(int $length): string
-    {
-        if ($length < 0x80) {
-            return pack('C', $length);
-        }
-
-        $encoded = ltrim(string: pack('N', $length), characters: "\x00");
-
-        return pack('C', 0x80 | strlen(string: $encoded)) . $encoded;
+        return RsaPublicKeyPem::fromModulusAndExponent(modulus: $modulus, exponent: $exponent);
     }
 
     private function decodeBase64Url(string $value): ?string

@@ -39,29 +39,16 @@ final readonly class JsonWebToken implements JsonSerializable
 
     public static function fromRawToken(string $rawToken): self
     {
-        Assert::that($rawToken)->notBlank();
-
-        /**
-         * @var string[] $parts
-         */
         $parts = explode(separator: '.', string: $rawToken);
-
-        Assert::that($parts)->isArray()->count(3);
-
-        foreach ($parts as $key => $part) {
-            Assert::that($key)->integer()->between(0, 2);
-            Assert::that($part)->string();
-        }
+        Assert::that($parts)->count(3, 'A JWT has three dot-separated parts.');
 
         $headerJson = self::decodePart(part: $parts[0]);
-
         $decodedHeader = json_decode(json: $headerJson, associative: true, flags: JSON_THROW_ON_ERROR);
-        Assert::that($decodedHeader)->isArray();
+        Assert::that($decodedHeader)->isArray('The JWT header is not a JSON object.');
 
         $payloadJson = self::decodePart(part: $parts[1]);
-
         $decodedPayload = json_decode(json: $payloadJson, associative: true, flags: JSON_THROW_ON_ERROR);
-        Assert::that($decodedPayload)->isArray();
+        Assert::that($decodedPayload)->isArray('The JWT payload is not a JSON object.');
 
         // Preserve the JSON type of aud: an object (including numeric keys) is not an audience array.
         $payloadObject = json_decode(json: $payloadJson, flags: JSON_THROW_ON_ERROR);
@@ -85,7 +72,7 @@ final readonly class JsonWebToken implements JsonSerializable
         }
 
         $decoded = base64_decode(string: strtr(string: $part, from: '-_', to: '+/'), strict: true);
-        Assert::that($decoded)->string();
+        Assert::that($decoded)->string('A JWT part is not base64url.');
 
         /** @var string $decoded */
         return $decoded;

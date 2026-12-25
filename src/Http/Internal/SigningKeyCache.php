@@ -188,12 +188,9 @@ final readonly class SigningKeyCache
     private function refreshAheadDue(int $age, int $ttl): bool
     {
         $window = $ttl * $this->policy->getRefreshAheadRatio();
-        $start = $ttl - $window;
-        if ($window <= 0.0 || $age <= $start) {
-            return false;
-        }
 
-        return ($this->random)() < ($age - $start) / $window;
+        // Before the window the probability is negative, so the draw from [0, 1) never passes.
+        return $window > 0.0 && ($this->random)() < ($age - ($ttl - $window)) / $window;
     }
 
     /**
