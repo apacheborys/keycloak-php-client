@@ -46,9 +46,10 @@ final readonly class JwtPayload
          */
         private DateTimeImmutable $iat,
         /**
-         * JWT id (unique identifier for this token)
+         * JWT id: an opaque string (RFC 7519 §4.1.7). Keycloak 26.0 sends a UUID; later versions prefix it with
+         * the grant type, e.g. "trrtcc:<uuid>".
          */
-        private UuidInterface $jti,
+        private string $jti,
         /**
          * Issuer (who created and signed this token)
          */
@@ -111,7 +112,7 @@ final readonly class JwtPayload
         return $this->iat;
     }
 
-    public function getJti(): UuidInterface
+    public function getJti(): string
     {
         return $this->jti;
     }
@@ -237,8 +238,8 @@ final readonly class JwtPayload
         $iat = new DateTimeImmutable(datetime: '@' . $data['iat']);
 
         Assert::that($data)->keyExists('jti');
-        Assert::that(Uuid::isValid($data['jti']))->true();
-        $jti = Uuid::fromString(uuid: $data['jti']);
+        Assert::that($data['jti'])->string()->notBlank();
+        $jti = $data['jti'];
 
         Assert::that($data)->keyExists('iss');
         Assert::that($data['iss'])->string()->notEmpty()->url();

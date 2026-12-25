@@ -76,7 +76,8 @@ What happens:
 
 1. **Prepare (administrator, Admin REST API).** On the first E2E test the suite creates a realm named
    `keycloak-php-client-e2e-<YYYYMMDD-HHMMSS>-<random>`, a client with the static id `keycloak-php-client-e2e`
-   (service account + Direct access grants) and grants the six `realm-management` roles: exactly the steps of
+   (service account + Direct access grants), grants the six `realm-management` roles and, on Keycloak 26.8+, adds the
+   default client scope `kc-admin-api`: exactly the steps of
    [Keycloak API Client Setup](keycloak-api-client-setup.md).
 2. **Test (API client only).**
 3. **Clean up (administrator).** After all tests ran, the client and then the realm are deleted. A shutdown-function
@@ -235,7 +236,7 @@ Cleanup cannot run if the PHP process is killed (for example `kill -9`, or closi
 | `E2E stand: administrator login failed (HTTP 401, unauthorized_client ...)` | `KEYCLOAK_E2E_ADMIN_CLIENT_ID` is a confidential client (e.g. `backend`); leave it empty to use `admin-cli` |
 | `E2E stand: administrator login failed (HTTP 401, invalid_grant ...)` | wrong `KEYCLOAK_E2E_ADMIN_USERNAME`/`PASSWORD`, or wrong `KEYCLOAK_E2E_ADMIN_REALM` |
 | `E2E stand: POST /admin/realms returned HTTP 403` | the administrator may not create realms; use mode 1 |
-| `KeycloakAuthenticationException` in `ConnectivityE2ETest` | wrong client ID/secret, or the client lives in another realm than `KEYCLOAK_E2E_REALM` |
+| `KeycloakAuthenticationException` in `ConnectivityE2ETest` | wrong client ID/secret, or the client lives in another realm than `KEYCLOAK_E2E_REALM`; on Keycloak 26.8+ also a missing default client scope `kc-admin-api` (Admin API calls get 401) |
 | `E2E preflight: ... cannot obtain a token` | wrong realm/client ID/secret, or **Service accounts roles** disabled on the client |
 | `E2E preflight: ... is missing client roles of "realm-management"` (or `"master-realm"`) | assign the listed roles to the client's service account; in `master` they are on the `master-realm` client |
 | `KeycloakAuthorizationException` (403) in a functional test | the token passed preflight but Keycloak still denies a call; please report it, the documented role list may be incomplete |
