@@ -15,8 +15,7 @@ final readonly class KeycloakUserAccess implements JsonSerializable
         private bool $mapRoles,
         private bool $impersonate,
         private bool $manage,
-    ) {
-    }
+    ) {}
 
     public function isManageGroupMembership(): bool
     {

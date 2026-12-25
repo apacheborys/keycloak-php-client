@@ -17,8 +17,7 @@ final readonly class KeycloakRealm implements JsonSerializable
         private ?string $displayName,
         private ?string $displayNameHtml,
         private ?bool $enabled,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<mixed> $data

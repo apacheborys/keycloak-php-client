@@ -24,4 +24,3 @@ final class GetUserProfileDtoTest extends TestCase
         new GetUserProfileDto(realm: '');
     }
 }
-

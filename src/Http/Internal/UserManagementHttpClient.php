@@ -22,8 +22,7 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
     public function __construct(
         private KeycloakHttpCore $httpCore,
         private AccessTokenProviderInterface $accessTokenProvider,
-    ) {
-    }
+    ) {}
 
     /**
      * @return list<KeycloakUser>
@@ -65,7 +64,7 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
     {
         $token = $this->accessTokenProvider->getAccessToken();
         $endpoint = $this->httpCore->buildEndpoint(
-            path: '/admin/realms/' . $dto->getRealm() . '/users/' . $dto->getUserId()->toString()
+            path: '/admin/realms/' . $dto->getRealm() . '/users/' . $dto->getUserId()->toString(),
         );
         $request = $this->httpCore->createRequest(
             method: 'GET',
@@ -77,7 +76,7 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
         return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
-            mapper: static fn (array $data): KeycloakUser => KeycloakUser::fromArray(data: $data),
+            mapper: static fn(array $data): KeycloakUser => KeycloakUser::fromArray(data: $data),
         );
     }
 
@@ -112,7 +111,7 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
         $token = $this->accessTokenProvider->getAccessToken();
         $userId = $this->requireUserId(userId: $dto->getUserId(), operation: 'update user');
         $endpoint = $this->httpCore->buildEndpoint(
-            path: '/admin/realms/' . $dto->getRealm() . '/users/' . $userId->toString()
+            path: '/admin/realms/' . $dto->getRealm() . '/users/' . $userId->toString(),
         );
 
         $payload = json_encode(value: $dto->toArray(), flags: JSON_THROW_ON_ERROR);
@@ -140,7 +139,7 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
         $token = $this->accessTokenProvider->getAccessToken();
         $userId = $this->requireUserId(userId: $dto->getUserId(), operation: 'delete user');
         $endpoint = $this->httpCore->buildEndpoint(
-            path: '/admin/realms/' . $dto->getRealm() . '/users/' . $userId->toString()
+            path: '/admin/realms/' . $dto->getRealm() . '/users/' . $userId->toString(),
         );
 
         $request = $this->httpCore->createRequest(
@@ -175,7 +174,7 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
                 . $dto->getRealm()
                 . '/users/'
                 . $dto->getUser()->getKeycloakId()
-                . '/reset-password'
+                . '/reset-password',
         );
 
         $payload = json_encode(
@@ -214,7 +213,7 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
                 data: $params,
                 numeric_prefix: '',
                 arg_separator: '&',
-                encoding_type: PHP_QUERY_RFC3986
+                encoding_type: PHP_QUERY_RFC3986,
             );
         }
 

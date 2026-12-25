@@ -8,7 +8,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
 use Apacheborys\KeycloakPhpClient\ValueObject\AttributeRequirement;
 use Assert\Assert;
 
-readonly final class UpdateUserProfileAttributeDto
+final readonly class UpdateUserProfileAttributeDto
 {
     /**
      * @param AttributeRequirement|null $requirement Decides the attribute's `required` rule.

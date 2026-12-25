@@ -21,9 +21,7 @@ final readonly class KeycloakRequiredAction implements JsonSerializable, Stringa
     public const string WEBAUTHN_REGISTER = 'WEBAUTHN_REGISTER';
     public const string WEBAUTHN_REGISTER_PASSWORDLESS = 'WEBAUTHN_REGISTER_PASSWORDLESS';
 
-    private function __construct(private string $value)
-    {
-    }
+    private function __construct(private string $value) {}
 
     public static function fromString(string $value): self
     {

@@ -51,8 +51,7 @@ final readonly class E2ESettings
         public string $adminClientId,
         /** @var list<string>|null null = detect from the server */
         public ?array $passwordHashingProviders,
-    ) {
-    }
+    ) {}
 
     /**
      * Human-readable reason why the suite cannot run, or null when the configuration is complete.
@@ -73,7 +72,7 @@ final readonly class E2ESettings
         $required = $mode === self::MODE_PRECONFIGURED ? self::PRECONFIGURED_VARIABLES : self::PROVISIONED_VARIABLES;
         $missing = array_values(array_filter(
             [self::ENV_BASE_URL, ...$required],
-            static fn (string $name): bool => self::read($name) === null,
+            static fn(string $name): bool => self::read($name) === null,
         ));
 
         if ($missing === []) {
@@ -118,7 +117,7 @@ final readonly class E2ESettings
                 ? null
                 : array_values(array_filter(
                     array_map(trim(...), explode(',', $hashing)),
-                    static fn (string $provider): bool => $provider !== '',
+                    static fn(string $provider): bool => $provider !== '',
                 )),
         );
     }

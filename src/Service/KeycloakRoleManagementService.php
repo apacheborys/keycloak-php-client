@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Service;
 
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetUserAvailableRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserInterface;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
@@ -26,8 +26,7 @@ final readonly class KeycloakRoleManagementService implements KeycloakRoleManage
         private LocalUserMapperResolver $mapperResolver,
         private KeycloakUserLookup $userLookup,
         private ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function synchronizeRolesOnUserCreation(KeycloakUserInterface $localUser, KeycloakUser $createdUser): void
@@ -82,7 +81,7 @@ final readonly class KeycloakRoleManagementService implements KeycloakRoleManage
     #[Override]
     public function synchronizeRolesOnUserUpdate(
         KeycloakUserInterface $oldUserVersion,
-        KeycloakUserInterface $newUserVersion
+        KeycloakUserInterface $newUserVersion,
     ): void {
         $mapper = $this->mapperResolver->resolveForUserPair(
             oldUserVersion: $oldUserVersion,
@@ -224,8 +223,8 @@ final readonly class KeycloakRoleManagementService implements KeycloakRoleManage
                 'Mapper realm mismatch during %s. Expected "%s", got "%s".',
                 $operation,
                 $expectedRealm,
-                $mappedRealm
-            )
+                $mappedRealm,
+            ),
         );
     }
 
@@ -308,8 +307,8 @@ final readonly class KeycloakRoleManagementService implements KeycloakRoleManage
                 throw new LogicException(
                     message: sprintf(
                         'Role "%s" cannot be resolved in Keycloak available roles.',
-                        $desiredRole->getName()
-                    )
+                        $desiredRole->getName(),
+                    ),
                 );
             }
 
@@ -352,10 +351,10 @@ final readonly class KeycloakRoleManagementService implements KeycloakRoleManage
         return array_values(
             array_unique(
                 array_map(
-                    static fn (RoleDto $role): string => $role->getName(),
+                    static fn(RoleDto $role): string => $role->getName(),
                     $roles,
-                )
-            )
+                ),
+            ),
         );
     }
 
@@ -366,7 +365,7 @@ final readonly class KeycloakRoleManagementService implements KeycloakRoleManage
     private function roleDtosFromNames(array $roleNames): array
     {
         return array_map(
-            static fn (string $roleName): RoleDto => new RoleDto(name: $roleName),
+            static fn(string $roleName): RoleDto => new RoleDto(name: $roleName),
             $this->normalizeRoleNames(roleNames: $roleNames),
         );
     }

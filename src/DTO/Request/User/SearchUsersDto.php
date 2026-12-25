@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\DTO\Request\User;
 
-readonly final class SearchUsersDto
+final readonly class SearchUsersDto
 {
     /**
      * @param array<string, string> $customAttributes
@@ -17,9 +17,8 @@ readonly final class SearchUsersDto
         private array $customAttributes = [],
         private int $first = 0,
         private int $max = 20,
-        private bool $exact = false
-    ) {
-    }
+        private bool $exact = false,
+    ) {}
 
     public function getRealm(): string
     {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Entity;
 
-use Assert\InvalidArgumentException;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
+use Assert\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -204,7 +204,7 @@ final class OidcTokenRequestDtoTest extends TestCase
         );
 
         ob_start();
-        var_dump($dto);
+        var_dump($dto); // phpcs:ignore Generic.PHP.ForbiddenFunctions -- the test reads __debugInfo() output
         $debugOutput = (string) ob_get_clean();
 
         self::assertStringContainsString('[redacted]', $debugOutput);
@@ -223,7 +223,7 @@ final class OidcTokenRequestDtoTest extends TestCase
         );
 
         ob_start();
-        var_dump($dto);
+        var_dump($dto); // phpcs:ignore Generic.PHP.ForbiddenFunctions -- the test reads __debugInfo() output
         $debugOutput = (string) ob_get_clean();
 
         self::assertStringContainsString('[redacted]', $debugOutput);

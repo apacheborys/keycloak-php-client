@@ -15,8 +15,7 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
     public function __construct(
         private KeycloakHttpClientInterface $httpClient,
         private ?LoggerInterface $logger = null,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function verifyJwt(string $jwt): bool
@@ -127,7 +126,7 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
             !$this->verifySignatureWithJwk(
                 jwt: $jwt,
                 opensslAlgorithm: $opensslAlgorithm,
-                jwk: $jwk
+                jwk: $jwk,
             )
         ) {
             $this->debug(
@@ -225,7 +224,7 @@ final readonly class KeycloakJwtVerificationService implements KeycloakJwtVerifi
             data: $input,
             signature: $signature,
             public_key: $publicKey,
-            algorithm: $opensslAlgorithm
+            algorithm: $opensslAlgorithm,
         );
 
         return $result === 1;

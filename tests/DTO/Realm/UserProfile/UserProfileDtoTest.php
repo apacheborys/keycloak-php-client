@@ -241,7 +241,7 @@ final class UserProfileDtoTest extends TestCase
         self::assertSame(
             ['department'],
             array_map(
-                static fn (AttributeDto $attribute): string => $attribute->getName(),
+                static fn(AttributeDto $attribute): string => $attribute->getName(),
                 $profile->getAttributesOfGroup('company'),
             ),
         );
@@ -333,7 +333,7 @@ final class UserProfileDtoTest extends TestCase
             name: 'external-user-id',
             permissions: ['view' => ['admin'], 'edit' => ['admin']],
         );
-        $required = static fn (UserProfileDto $updated): mixed
+        $required = static fn(UserProfileDto $updated): mixed
             => $updated->getAttributes()[0]->toArray()['required'] ?? null;
 
         self::assertSame(

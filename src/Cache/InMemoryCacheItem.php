@@ -19,9 +19,7 @@ final class InMemoryCacheItem implements CacheItemInterface
     private bool $hit = false;
     private ?DateTimeImmutable $expiresAt = null;
 
-    public function __construct(private readonly string $key)
-    {
-    }
+    public function __construct(private readonly string $key) {}
 
     #[Override]
     public function getKey(): string

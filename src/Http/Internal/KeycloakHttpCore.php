@@ -34,8 +34,7 @@ final readonly class KeycloakHttpCore
         private ClientInterface $httpClient,
         private RequestFactoryInterface $requestFactory,
         private StreamFactoryInterface $streamFactory,
-    ) {
-    }
+    ) {}
 
     public function getBaseUrl(): string
     {
@@ -207,7 +206,7 @@ final readonly class KeycloakHttpCore
         return $this->mapJsonResponse(
             request: $request,
             response: $response,
-            mapper: static fn (array $data): array => $data,
+            mapper: static fn(array $data): array => $data,
         );
     }
 

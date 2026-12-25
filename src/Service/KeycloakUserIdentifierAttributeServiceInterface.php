@@ -10,6 +10,6 @@ interface KeycloakUserIdentifierAttributeServiceInterface
 {
     public function ensureUserIdentifierAttribute(
         string $realm,
-        EnsureUserIdentifierAttributeDto $dto
+        EnsureUserIdentifierAttributeDto $dto,
     ): void;
 }

@@ -74,7 +74,7 @@ final class AttributeAnnotationsDtoTest extends TestCase
     public function testEveryModelledAnnotationIsRead(): void
     {
         self::assertSame(
-            array_map(static fn (AttributeAnnotation $case): string => $case->value, AttributeAnnotation::cases()),
+            array_map(static fn(AttributeAnnotation $case): string => $case->value, AttributeAnnotation::cases()),
             array_keys(self::everyAnnotation()),
         );
     }

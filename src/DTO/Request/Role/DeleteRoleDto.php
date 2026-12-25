@@ -6,7 +6,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\Role;
 
 use Assert\Assert;
 
-readonly final class DeleteRoleDto
+final readonly class DeleteRoleDto
 {
     public function __construct(
         private string $realm,

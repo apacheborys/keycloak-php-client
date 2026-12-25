@@ -23,28 +23,28 @@ final class OpenIdConfigurationDtoTest extends TestCase
                 'mtls_endpoint_aliases' => [
                     'token_endpoint' => 'http://localhost:8080/realms/master/protocol/openid-connect/token',
                 ],
-            ]
+            ],
         );
 
         self::assertSame('http://localhost:8080/realms/master', $dto->getIssuer());
         self::assertSame(
             'http://localhost:8080/realms/master/protocol/openid-connect/certs',
-            $dto->getJwksUri()
+            $dto->getJwksUri(),
         );
 
         $data = $dto->toArray();
         self::assertSame('http://localhost:8080/realms/master', $data['issuer']);
         self::assertSame(
             'http://localhost:8080/realms/master/protocol/openid-connect/auth',
-            $data['authorization_endpoint']
+            $data['authorization_endpoint'],
         );
         self::assertSame(
             'http://localhost:8080/realms/master/protocol/openid-connect/token',
-            $data['token_endpoint']
+            $data['token_endpoint'],
         );
         self::assertSame(
             'http://localhost:8080/realms/master/protocol/openid-connect/certs',
-            $data['jwks_uri']
+            $data['jwks_uri'],
         );
         self::assertSame(['authorization_code', 'refresh_token'], $data['grant_types_supported']);
         self::assertTrue($data['claims_parameter_supported']);
@@ -52,7 +52,7 @@ final class OpenIdConfigurationDtoTest extends TestCase
             [
                 'token_endpoint' => 'http://localhost:8080/realms/master/protocol/openid-connect/token',
             ],
-            $data['mtls_endpoint_aliases']
+            $data['mtls_endpoint_aliases'],
         );
     }
 
@@ -64,7 +64,7 @@ final class OpenIdConfigurationDtoTest extends TestCase
             [
                 'issuer' => 'http://localhost:8080/realms/master',
                 'jwks_uri' => 'not-a-url',
-            ]
+            ],
         );
     }
 }

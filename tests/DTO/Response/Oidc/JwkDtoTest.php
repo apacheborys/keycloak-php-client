@@ -21,7 +21,7 @@ final class JwkDtoTest extends TestCase
                 'n' => 'modulus',
                 'e' => 'AQAB',
                 'x5c' => ['certificate'],
-            ]
+            ],
         );
 
         self::assertSame('RSA', $dto->getKty());
@@ -44,7 +44,7 @@ final class JwkDtoTest extends TestCase
                 'use' => 'sig',
                 'alg' => 'RS256',
                 'e' => 'AQAB',
-            ]
+            ],
         );
     }
 }

@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\User;
 use Assert\Assert;
 use Ramsey\Uuid\UuidInterface;
 
-readonly final class UpdateUserProfileDto
+final readonly class UpdateUserProfileDto
 {
     /**
      * @var ?list<AttributeValueDto>

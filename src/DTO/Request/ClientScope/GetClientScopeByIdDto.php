@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope;
 use Assert\Assert;
 use Ramsey\Uuid\UuidInterface;
 
-readonly final class GetClientScopeByIdDto
+final readonly class GetClientScopeByIdDto
 {
     public function __construct(
         private string $realm,

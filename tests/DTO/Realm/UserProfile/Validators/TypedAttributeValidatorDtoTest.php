@@ -135,7 +135,7 @@ final class TypedAttributeValidatorDtoTest extends TestCase
         self::assertSame(
             self::sorted(
                 array_map(
-                    static fn (AttributeValidatorType $case): string => $case->value,
+                    static fn(AttributeValidatorType $case): string => $case->value,
                     AttributeValidatorType::cases(),
                 ),
             ),
@@ -205,30 +205,30 @@ final class TypedAttributeValidatorDtoTest extends TestCase
      */
     public static function invalidDeclarationProvider(): iterable
     {
-        yield 'length min greater than max' => [static fn (): mixed => new LengthValidatorDto(min: 10, max: 3)];
-        yield 'length negative min' => [static fn (): mixed => new LengthValidatorDto(min: -1)];
-        yield 'length non-numeric min' => [static fn (): mixed => new LengthValidatorDto(min: 'three')];
-        yield 'length fractional min' => [static fn (): mixed => new LengthValidatorDto(min: '1.5')];
-        yield 'integer min greater than max' => [static fn (): mixed => new IntegerValidatorDto(min: 2, max: 1)];
-        yield 'double non-numeric max' => [static fn (): mixed => new DoubleValidatorDto(max: 'high')];
-        yield 'double min greater than max' => [static fn (): mixed => new DoubleValidatorDto(min: 1.5, max: 1.4)];
-        yield 'multivalued negative max' => [static fn (): mixed => new MultivaluedValidatorDto(max: '-2')];
-        yield 'email negative local length' => [static fn (): mixed => new EmailValidatorDto(maxLocalLength: -1)];
-        yield 'blank pattern' => [static fn (): mixed => new PatternValidatorDto(pattern: '')];
+        yield 'length min greater than max' => [static fn(): mixed => new LengthValidatorDto(min: 10, max: 3)];
+        yield 'length negative min' => [static fn(): mixed => new LengthValidatorDto(min: -1)];
+        yield 'length non-numeric min' => [static fn(): mixed => new LengthValidatorDto(min: 'three')];
+        yield 'length fractional min' => [static fn(): mixed => new LengthValidatorDto(min: '1.5')];
+        yield 'integer min greater than max' => [static fn(): mixed => new IntegerValidatorDto(min: 2, max: 1)];
+        yield 'double non-numeric max' => [static fn(): mixed => new DoubleValidatorDto(max: 'high')];
+        yield 'double min greater than max' => [static fn(): mixed => new DoubleValidatorDto(min: 1.5, max: 1.4)];
+        yield 'multivalued negative max' => [static fn(): mixed => new MultivaluedValidatorDto(max: '-2')];
+        yield 'email negative local length' => [static fn(): mixed => new EmailValidatorDto(maxLocalLength: -1)];
+        yield 'blank pattern' => [static fn(): mixed => new PatternValidatorDto(pattern: '')];
         yield 'blank pattern error message' => [
-            static fn (): mixed => new PatternValidatorDto(pattern: '^a$', errorMessage: ''),
+            static fn(): mixed => new PatternValidatorDto(pattern: '^a$', errorMessage: ''),
         ];
-        yield 'pattern config without pattern' => [static fn (): mixed => PatternValidatorDto::fromConfig([])];
-        yield 'empty options' => [static fn (): mixed => new OptionsValidatorDto(options: [])];
-        yield 'blank option' => [static fn (): mixed => new OptionsValidatorDto(options: ['alpha', ''])];
-        yield 'duplicate options' => [static fn (): mixed => new OptionsValidatorDto(options: ['a', 'b', 'a'])];
-        yield 'options config without options' => [static fn (): mixed => OptionsValidatorDto::fromConfig([])];
-        yield 'uri empty scheme list' => [static fn (): mixed => new UriValidatorDto(allowedSchemes: [])];
+        yield 'pattern config without pattern' => [static fn(): mixed => PatternValidatorDto::fromConfig([])];
+        yield 'empty options' => [static fn(): mixed => new OptionsValidatorDto(options: [])];
+        yield 'blank option' => [static fn(): mixed => new OptionsValidatorDto(options: ['alpha', ''])];
+        yield 'duplicate options' => [static fn(): mixed => new OptionsValidatorDto(options: ['a', 'b', 'a'])];
+        yield 'options config without options' => [static fn(): mixed => OptionsValidatorDto::fromConfig([])];
+        yield 'uri empty scheme list' => [static fn(): mixed => new UriValidatorDto(allowedSchemes: [])];
         yield 'uri non-boolean flag' => [
-            static fn (): mixed => UriValidatorDto::fromConfig(['allowFragment' => 'perhaps']),
+            static fn(): mixed => UriValidatorDto::fromConfig(['allowFragment' => 'perhaps']),
         ];
         yield 'typed option passed as extra' => [
-            static fn (): mixed => new LengthValidatorDto(min: 3, extra: ['min' => 4]),
+            static fn(): mixed => new LengthValidatorDto(min: 3, extra: ['min' => 4]),
         ];
     }
 

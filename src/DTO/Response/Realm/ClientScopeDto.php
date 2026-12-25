@@ -99,7 +99,7 @@ final readonly class ClientScopeDto
             'protocol' => $this->protocol,
             'attributes' => $this->attributes,
             'protocolMappers' => array_map(
-                static fn (ClientScopesProtocolMapperDto $mapper): array => $mapper->toArray(),
+                static fn(ClientScopesProtocolMapperDto $mapper): array => $mapper->toArray(),
                 $this->protocolMappers,
             ),
         ];

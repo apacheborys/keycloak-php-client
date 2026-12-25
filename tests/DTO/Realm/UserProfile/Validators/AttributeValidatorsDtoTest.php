@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Apacheborys\KeycloakPhpClient\Tests\DTO\Realm\UserProfile\Validators;
 
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\EmailValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\PatternValidatorDto;
@@ -141,7 +141,8 @@ final class AttributeValidatorsDtoTest extends TestCase
             new AttributeValidatorDto(type: 'custom-validator'),
         ]);
 
-        self::assertSame(['custom-validator'], array_keys($dto->without(AttributeValidatorType::LENGTH)->toKeycloakArray()));
+        $kept = $dto->without(AttributeValidatorType::LENGTH)->toKeycloakArray();
+        self::assertSame(['custom-validator'], array_keys($kept));
         self::assertSame(['length'], array_keys($dto->without('custom-validator')->toKeycloakArray()));
         self::assertSame(2, $dto->without(AttributeValidatorType::EMAIL)->count());
     }

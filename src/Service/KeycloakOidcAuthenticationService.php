@@ -16,8 +16,7 @@ final readonly class KeycloakOidcAuthenticationService implements KeycloakOidcAu
     public function __construct(
         private KeycloakHttpClientInterface $httpClient,
         private LocalUserMapperResolver $mapperResolver,
-    ) {
-    }
+    ) {}
 
     #[Override]
     public function loginUser(KeycloakUserInterface $user, string $plainPassword): OidcTokenResponseDto

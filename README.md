@@ -61,7 +61,8 @@ bundle: [keycloak-cluster/docs/architecture](https://github.com/apacheborys/keyc
 
 ```bash
 composer install
-composer test && composer phpcs && composer phpstan && composer rector
+composer check    # code style, PHPStan, Rector (dry-run), PHPUnit
+composer cs:fix   # apply the code style (PHP 8.4 or 8.5)
 composer test:e2e   # optional, against a real Keycloak; see docs/e2e-testing.md
 ```
 

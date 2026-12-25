@@ -8,7 +8,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeVali
 use Apacheborys\KeycloakPhpClient\ValueObject\AttributeRequirement;
 use Assert\Assert;
 
-readonly final class EnsureUserIdentifierAttributeDto
+final readonly class EnsureUserIdentifierAttributeDto
 {
     /**
      * @param AttributeValidatorsDto|null $validators Validators to declare on the attribute.

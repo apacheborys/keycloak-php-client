@@ -10,9 +10,7 @@ use Override;
 
 final readonly class KeycloakRealmService implements KeycloakRealmServiceInterface
 {
-    public function __construct(private KeycloakHttpClientInterface $httpClient)
-    {
-    }
+    public function __construct(private KeycloakHttpClientInterface $httpClient) {}
 
     /**
      * @return list<KeycloakRealm>

@@ -25,7 +25,7 @@ interface KeycloakUserManagementServiceInterface
 
     public function updateUser(
         KeycloakUserInterface $oldUserVersion,
-        KeycloakUserInterface $newUserVersion
+        KeycloakUserInterface $newUserVersion,
     ): KeycloakUser;
 
     public function deleteUser(KeycloakUserInterface $user): void;

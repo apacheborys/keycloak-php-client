@@ -541,7 +541,7 @@ final readonly class OpenIdConfigurationDto
             endSessionEndpoint: self::optionalUrl(data: $data, key: 'end_session_endpoint'),
             frontchannelLogoutSessionSupported: self::optionalBool(
                 data: $data,
-                key: 'frontchannel_logout_session_supported'
+                key: 'frontchannel_logout_session_supported',
             ),
             frontchannelLogoutSupported: self::optionalBool(data: $data, key: 'frontchannel_logout_supported'),
             checkSessionIframe: self::optionalUrl(data: $data, key: 'check_session_iframe'),
@@ -551,69 +551,69 @@ final readonly class OpenIdConfigurationDto
             subjectTypesSupported: self::optionalStringList(data: $data, key: 'subject_types_supported'),
             idTokenSigningAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'id_token_signing_alg_values_supported'
+                key: 'id_token_signing_alg_values_supported',
             ),
             idTokenEncryptionAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'id_token_encryption_alg_values_supported'
+                key: 'id_token_encryption_alg_values_supported',
             ),
             idTokenEncryptionEncValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'id_token_encryption_enc_values_supported'
+                key: 'id_token_encryption_enc_values_supported',
             ),
             userinfoSigningAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'userinfo_signing_alg_values_supported'
+                key: 'userinfo_signing_alg_values_supported',
             ),
             userinfoEncryptionAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'userinfo_encryption_alg_values_supported'
+                key: 'userinfo_encryption_alg_values_supported',
             ),
             userinfoEncryptionEncValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'userinfo_encryption_enc_values_supported'
+                key: 'userinfo_encryption_enc_values_supported',
             ),
             requestObjectSigningAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'request_object_signing_alg_values_supported'
+                key: 'request_object_signing_alg_values_supported',
             ),
             requestObjectEncryptionAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'request_object_encryption_alg_values_supported'
+                key: 'request_object_encryption_alg_values_supported',
             ),
             requestObjectEncryptionEncValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'request_object_encryption_enc_values_supported'
+                key: 'request_object_encryption_enc_values_supported',
             ),
             responseModesSupported: self::optionalStringList(data: $data, key: 'response_modes_supported'),
             registrationEndpoint: self::optionalUrl(data: $data, key: 'registration_endpoint'),
             tokenEndpointAuthMethodsSupported: self::optionalStringList(
                 data: $data,
-                key: 'token_endpoint_auth_methods_supported'
+                key: 'token_endpoint_auth_methods_supported',
             ),
             tokenEndpointAuthSigningAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'token_endpoint_auth_signing_alg_values_supported'
+                key: 'token_endpoint_auth_signing_alg_values_supported',
             ),
             introspectionEndpointAuthMethodsSupported: self::optionalStringList(
                 data: $data,
-                key: 'introspection_endpoint_auth_methods_supported'
+                key: 'introspection_endpoint_auth_methods_supported',
             ),
             introspectionEndpointAuthSigningAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'introspection_endpoint_auth_signing_alg_values_supported'
+                key: 'introspection_endpoint_auth_signing_alg_values_supported',
             ),
             authorizationSigningAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'authorization_signing_alg_values_supported'
+                key: 'authorization_signing_alg_values_supported',
             ),
             authorizationEncryptionAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'authorization_encryption_alg_values_supported'
+                key: 'authorization_encryption_alg_values_supported',
             ),
             authorizationEncryptionEncValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'authorization_encryption_enc_values_supported'
+                key: 'authorization_encryption_enc_values_supported',
             ),
             claimsSupported: self::optionalStringList(data: $data, key: 'claims_supported'),
             claimTypesSupported: self::optionalStringList(data: $data, key: 'claim_types_supported'),
@@ -624,51 +624,51 @@ final readonly class OpenIdConfigurationDto
             requireRequestUriRegistration: self::optionalBool(data: $data, key: 'require_request_uri_registration'),
             codeChallengeMethodsSupported: self::optionalStringList(
                 data: $data,
-                key: 'code_challenge_methods_supported'
+                key: 'code_challenge_methods_supported',
             ),
             tlsClientCertificateBoundAccessTokens: self::optionalBool(
                 data: $data,
-                key: 'tls_client_certificate_bound_access_tokens'
+                key: 'tls_client_certificate_bound_access_tokens',
             ),
             revocationEndpoint: self::optionalUrl(data: $data, key: 'revocation_endpoint'),
             revocationEndpointAuthMethodsSupported: self::optionalStringList(
                 data: $data,
-                key: 'revocation_endpoint_auth_methods_supported'
+                key: 'revocation_endpoint_auth_methods_supported',
             ),
             revocationEndpointAuthSigningAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'revocation_endpoint_auth_signing_alg_values_supported'
+                key: 'revocation_endpoint_auth_signing_alg_values_supported',
             ),
             backchannelLogoutSupported: self::optionalBool(data: $data, key: 'backchannel_logout_supported'),
             backchannelLogoutSessionSupported: self::optionalBool(
                 data: $data,
-                key: 'backchannel_logout_session_supported'
+                key: 'backchannel_logout_session_supported',
             ),
             deviceAuthorizationEndpoint: self::optionalUrl(data: $data, key: 'device_authorization_endpoint'),
             backchannelTokenDeliveryModesSupported: self::optionalStringList(
                 data: $data,
-                key: 'backchannel_token_delivery_modes_supported'
+                key: 'backchannel_token_delivery_modes_supported',
             ),
             backchannelAuthenticationEndpoint: self::optionalUrl(
                 data: $data,
-                key: 'backchannel_authentication_endpoint'
+                key: 'backchannel_authentication_endpoint',
             ),
             backchannelAuthenticationRequestSigningAlgValuesSupported: self::optionalStringList(
                 data: $data,
-                key: 'backchannel_authentication_request_signing_alg_values_supported'
+                key: 'backchannel_authentication_request_signing_alg_values_supported',
             ),
             requirePushedAuthorizationRequests: self::optionalBool(
                 data: $data,
-                key: 'require_pushed_authorization_requests'
+                key: 'require_pushed_authorization_requests',
             ),
             pushedAuthorizationRequestEndpoint: self::optionalUrl(
                 data: $data,
-                key: 'pushed_authorization_request_endpoint'
+                key: 'pushed_authorization_request_endpoint',
             ),
             mtlsEndpointAliases: self::optionalStringMap(data: $data, key: 'mtls_endpoint_aliases'),
             authorizationResponseIssParameterSupported: self::optionalBool(
                 data: $data,
-                key: 'authorization_response_iss_parameter_supported'
+                key: 'authorization_response_iss_parameter_supported',
             ),
         );
     }

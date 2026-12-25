@@ -14,8 +14,7 @@ final readonly class KeycloakCredential implements JsonSerializable
         private string $credentialData,
         private string $secretData,
         private bool $temporary = false,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, mixed>

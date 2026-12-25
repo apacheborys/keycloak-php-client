@@ -204,7 +204,10 @@ final class IdentifierAttributePermissionsE2ETest extends E2ETestCase
         ], JSON_THROW_ON_ERROR);
 
         $request = new SimpleRequestFactory()
-            ->createRequest('POST', self::$config->baseUrl . '/realms/' . rawurlencode(self::$config->realm) . '/account/')
+            ->createRequest(
+                'POST',
+                self::$config->baseUrl . '/realms/' . rawurlencode(self::$config->realm) . '/account/',
+            )
             ->withHeader('Authorization', 'Bearer ' . $token)
             ->withHeader('Content-Type', 'application/json')
             ->withHeader('Accept', 'application/json')

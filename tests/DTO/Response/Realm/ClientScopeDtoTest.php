@@ -73,4 +73,3 @@ final class ClientScopeDtoTest extends TestCase
         );
     }
 }
-

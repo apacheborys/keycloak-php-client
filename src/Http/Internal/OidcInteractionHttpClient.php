@@ -34,8 +34,7 @@ final readonly class OidcInteractionHttpClient implements OidcInteractionHttpCli
     public function __construct(
         private KeycloakHttpCore $httpCore,
         private ?AccessTokenProviderInterface $accessTokenProvider = null,
-    ) {
-    }
+    ) {}
 
     #[\Override]
     public function getOpenIdConfiguration(string $realm): OpenIdConfigurationDto
@@ -47,7 +46,7 @@ final readonly class OidcInteractionHttpClient implements OidcInteractionHttpCli
         return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
-            mapper: static fn (array $data): OpenIdConfigurationDto => OpenIdConfigurationDto::fromArray(data: $data),
+            mapper: static fn(array $data): OpenIdConfigurationDto => OpenIdConfigurationDto::fromArray(data: $data),
         );
     }
 
@@ -63,7 +62,7 @@ final readonly class OidcInteractionHttpClient implements OidcInteractionHttpCli
         return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
-            mapper: static fn (array $data): JwksDto => JwksDto::fromArray(data: $data),
+            mapper: static fn(array $data): JwksDto => JwksDto::fromArray(data: $data),
         );
     }
 
@@ -87,7 +86,7 @@ final readonly class OidcInteractionHttpClient implements OidcInteractionHttpCli
             query: http_build_query(
                 data: $parameters,
                 arg_separator: '&',
-                encoding_type: PHP_QUERY_RFC3986
+                encoding_type: PHP_QUERY_RFC3986,
             ),
         );
 
@@ -120,14 +119,14 @@ final readonly class OidcInteractionHttpClient implements OidcInteractionHttpCli
     public function requestToken(OidcTokenRequestDto $dto): OidcTokenResponseDto
     {
         $endpoint = $this->httpCore->buildEndpoint(
-            path: '/realms/' . $dto->getRealm() . '/protocol/openid-connect/token'
+            path: '/realms/' . $dto->getRealm() . '/protocol/openid-connect/token',
         );
 
         $payload = http_build_query(
             data: $dto->toFormParams(),
             numeric_prefix: '',
             arg_separator: '&',
-            encoding_type: PHP_QUERY_RFC3986
+            encoding_type: PHP_QUERY_RFC3986,
         );
 
         $request = $this->httpCore->createRequest(

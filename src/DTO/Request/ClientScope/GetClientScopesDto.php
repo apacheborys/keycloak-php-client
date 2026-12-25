@@ -6,7 +6,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope;
 
 use Assert\Assert;
 
-readonly final class GetClientScopesDto
+final readonly class GetClientScopesDto
 {
     public function __construct(private string $realm)
     {

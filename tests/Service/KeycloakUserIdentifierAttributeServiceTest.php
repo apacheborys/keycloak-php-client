@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Service;
 
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeRequiredDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\LengthValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\PatternValidatorDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakUserIdentifierAttributeService;
 use Apacheborys\KeycloakPhpClient\ValueObject\AttributeRequirement;
@@ -58,7 +58,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 
@@ -92,7 +92,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile', 'createUserProfileAttribute'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
 
         /** @var CreateUserProfileAttributeDto $createAttributeDto */
@@ -152,7 +152,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile', 'getClientScopes', 'getClientScopeProtocolMappers', 'createClientScopeProtocolMapper'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
 
         /** @var CreateClientScopeProtocolMapperDto $createMapperDto */
@@ -214,7 +214,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile', 'getClientScopes', 'getClientScopeProtocolMappers', 'updateClientScopeProtocolMapper'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
 
         /** @var UpdateClientScopeProtocolMapperDto $updateMapperDto */
@@ -280,7 +280,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile', 'getClientScopes', 'getClientScopeProtocolMappers', 'updateClientScopeProtocolMapper'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 
@@ -386,7 +386,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile', 'updateUserProfileAttribute'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
 
         /** @var UpdateUserProfileAttributeDto $updateDto */
@@ -431,7 +431,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 
@@ -464,7 +464,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 
@@ -542,7 +542,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile', 'updateUserProfileAttribute'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
 
         /** @var UpdateUserProfileAttributeDto $updateDto */
@@ -584,7 +584,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile', 'updateUserProfileAttribute'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
 
         /** @var UpdateUserProfileAttributeDto $updateDto */
@@ -657,7 +657,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
 
         self::assertSame(
             ['getUserProfile'],
-            array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls()),
+            array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
     }
 
@@ -702,7 +702,7 @@ final class KeycloakUserIdentifierAttributeServiceTest extends TestCase
      */
     private static function methods(TestKeycloakHttpClient $httpClient): array
     {
-        return array_map(static fn (array $call): string => $call['method'], $httpClient->getCalls());
+        return array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls());
     }
 
     public function testUndeclaredRequirementLeavesTheRealmRuleAlone(): void

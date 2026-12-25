@@ -6,7 +6,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\User;
 
 use Apacheborys\KeycloakPhpClient\Model\KeycloakCredential;
 
-readonly final class CreateUserDto
+final readonly class CreateUserDto
 {
     public function __construct(
         private CreateUserProfileDto $profile,
@@ -14,8 +14,7 @@ readonly final class CreateUserDto
          * @var list<KeycloakCredential>
          */
         private array $credentials = [],
-    ) {
-    }
+    ) {}
 
     public function getProfile(): CreateUserProfileDto
     {
@@ -32,7 +31,7 @@ readonly final class CreateUserDto
         if ($this->credentials !== []) {
             $result['credentials'] = array_map(
                 callback: static fn(KeycloakCredential $credentials): array => $credentials->jsonSerialize(),
-                array: $this->credentials
+                array: $this->credentials,
             );
         }
 

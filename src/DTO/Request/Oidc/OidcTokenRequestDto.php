@@ -8,7 +8,7 @@ use Apacheborys\KeycloakPhpClient\ValueObject\OidcGrantType;
 use Assert\Assert;
 use Assert\InvalidArgumentException;
 
-readonly final class OidcTokenRequestDto
+final readonly class OidcTokenRequestDto
 {
     private const string REDACTED = '[redacted]';
 

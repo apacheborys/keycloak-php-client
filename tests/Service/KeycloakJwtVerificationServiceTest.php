@@ -67,7 +67,8 @@ final class KeycloakJwtVerificationServiceTest extends TestCase
         [$header, $payload] = explode('.', JwtTestFactory::buildSignedJwtToken());
         $signature = rtrim(strtr(base64_encode('invalid-signature'), '+/', '-_'), '=');
 
-        self::assertFalse(new KeycloakJwtVerificationService($http)->verifyJwt($header . '.' . $payload . '.' . $signature));
+        $token = $header . '.' . $payload . '.' . $signature;
+        self::assertFalse(new KeycloakJwtVerificationService($http)->verifyJwt($token));
         self::assertCount(2, $http->getCalls());
     }
 

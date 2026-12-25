@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\Role;
 use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Assert\Assert;
 
-readonly final class UserRolesDto
+final readonly class UserRolesDto
 {
     /**
      * @param ?list<RoleDto> $roles

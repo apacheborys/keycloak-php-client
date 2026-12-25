@@ -23,8 +23,7 @@ final readonly class E2EConfig
         public string $clientSecret,
         public array $passwordHashingProviders,
         public ?string $keycloakVersion = null,
-    ) {
-    }
+    ) {}
 
     public function toClientConfig(?string $clientSecret = null): KeycloakClientConfig
     {

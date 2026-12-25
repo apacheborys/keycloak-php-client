@@ -20,7 +20,7 @@ final class RoleDtoTest extends TestCase
                 'composite' => true,
                 'clientRole' => false,
                 'containerId' => '992b5dcf-1cdc-4b69-8fe2-0beaec437b17',
-            ]
+            ],
         );
 
         self::assertSame('default-roles-master', $dto->getName());

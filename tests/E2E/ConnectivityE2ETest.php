@@ -8,8 +8,8 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakRealm;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakAuthenticationException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakNotFoundException;
-use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ETestCase;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2EStand;
+use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ETestCase;
 use PHPUnit\Framework\Attributes\Group;
 use Ramsey\Uuid\Uuid;
 
@@ -60,7 +60,7 @@ final class ConnectivityE2ETest extends E2ETestCase
     public function testAvailableRealmsIncludeConfiguredRealm(): void
     {
         $realmNames = array_map(
-            static fn (KeycloakRealm $realm): mixed => $realm->jsonSerialize()['realm'],
+            static fn(KeycloakRealm $realm): mixed => $realm->jsonSerialize()['realm'],
             self::createHttpClient()->getAvailableRealms(),
         );
 

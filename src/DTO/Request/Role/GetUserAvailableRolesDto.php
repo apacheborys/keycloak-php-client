@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\Role;
 use Assert\Assert;
 use Ramsey\Uuid\UuidInterface;
 
-readonly final class GetUserAvailableRolesDto
+final readonly class GetUserAvailableRolesDto
 {
     public function __construct(
         private string $realm,

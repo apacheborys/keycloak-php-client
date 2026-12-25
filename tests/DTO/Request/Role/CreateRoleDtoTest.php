@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\DTO\Request\Role;
 
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Assert\InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 

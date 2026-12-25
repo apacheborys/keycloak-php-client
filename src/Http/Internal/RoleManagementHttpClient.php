@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Http\Internal;
 
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\DeleteRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetUserAvailableRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Http\RoleManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Token\AccessTokenProviderInterface;
 use Assert\Assert;
@@ -19,8 +19,7 @@ final readonly class RoleManagementHttpClient implements RoleManagementHttpClien
     public function __construct(
         private KeycloakHttpCore $httpCore,
         private AccessTokenProviderInterface $accessTokenProvider,
-    ) {
-    }
+    ) {}
 
     /**
      * @return list<RoleDto>
@@ -66,7 +65,7 @@ final readonly class RoleManagementHttpClient implements RoleManagementHttpClien
         $endpoint = $this->httpCore->buildEndpoint(
             path: '/admin/realms/' . $dto->getRealm()
                 . '/users/' . $dto->getUserId()->toString()
-                . '/role-mappings/realm/available'
+                . '/role-mappings/realm/available',
         );
 
         $request = $this->httpCore->createRequest(
@@ -125,7 +124,7 @@ final readonly class RoleManagementHttpClient implements RoleManagementHttpClien
     {
         $token = $this->accessTokenProvider->getAccessToken();
         $endpoint = $this->httpCore->buildEndpoint(
-            path: '/admin/realms/' . $dto->getRealm() . '/roles/' . rawurlencode($dto->getRoleName())
+            path: '/admin/realms/' . $dto->getRealm() . '/roles/' . rawurlencode($dto->getRoleName()),
         );
 
         $request = $this->httpCore->createRequest(
@@ -176,7 +175,7 @@ final readonly class RoleManagementHttpClient implements RoleManagementHttpClien
                 . $dto->getRealm()
                 . '/users/'
                 . $dto->getUserId()->toString()
-                . '/role-mappings/realm'
+                . '/role-mappings/realm',
         );
 
         $payload = json_encode(value: $dto->toArray(), flags: JSON_THROW_ON_ERROR);

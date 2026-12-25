@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Http\Internal;
 
-use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClient;
+use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
 use Apacheborys\KeycloakPhpClient\Http\ClientScopeManagementHttpClientInterface;
-use Apacheborys\KeycloakPhpClient\Http\RoleManagementHttpClientInterface;
-use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
-use Apacheborys\KeycloakPhpClient\Http\UserManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\Internal\KeycloakHttpCore;
 use Apacheborys\KeycloakPhpClient\Http\Internal\OidcInteractionHttpClient;
-use Apacheborys\KeycloakPhpClient\Cache\InMemoryCachePool;
+use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClient;
+use Apacheborys\KeycloakPhpClient\Http\RoleManagementHttpClientInterface;
+use Apacheborys\KeycloakPhpClient\Http\UserManagementHttpClientInterface;
+use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\NativePsr18Client;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleRequestFactory;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Http\SimpleStreamFactory;
-use Apacheborys\KeycloakPhpClient\Tests\Support\MockServer\PhpMockServer;
 use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
+use Apacheborys\KeycloakPhpClient\Tests\Support\MockServer\PhpMockServer;
 use Apacheborys\KeycloakPhpClient\Token\ClientCredentialsTokenProvider;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakClientConfig;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +41,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
             $this->server = new PhpMockServer();
         } catch (RuntimeException $exception) {
             self::markTestSkipped(
-                'Local HTTP server is not available in this environment: ' . $exception->getMessage()
+                'Local HTTP server is not available in this environment: ' . $exception->getMessage(),
             );
         }
 
@@ -101,7 +101,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
                                 'issuer' => 'http://issuer.example/realms/master',
                                 'jwks_uri' => 'http://issuer.example/realms/master/certs-v1',
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -129,7 +129,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
                                 'issuer' => 'http://issuer.example/realms/master',
                                 'jwks_uri' => 'http://issuer.example/realms/master/certs-v1',
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                     [
@@ -140,7 +140,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
                                 'issuer' => 'http://issuer.example/realms/master',
                                 'jwks_uri' => 'http://issuer.example/realms/master/certs-v2',
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -166,7 +166,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
                         'headers' => ['Content-Type' => 'application/json'],
                         'body' => json_encode(
                             ['issuer' => 'http://issuer.example/realms/master', 'jwks_uri' => $certsUri],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -185,7 +185,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
                                         'crv' => 'P-256', 'x' => 'x', 'y' => 'y'],
                                 ],
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],
@@ -217,7 +217,7 @@ final class OidcInteractionHttpClientCacheTest extends TestCase
                             [
                                 ['realm' => 'master'],
                             ],
-                            JSON_THROW_ON_ERROR
+                            JSON_THROW_ON_ERROR,
                         ),
                     ],
                 ],

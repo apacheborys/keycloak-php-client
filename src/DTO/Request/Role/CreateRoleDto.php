@@ -7,7 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\DTO\Request\Role;
 use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Assert\Assert;
 
-readonly final class CreateRoleDto
+final readonly class CreateRoleDto
 {
     public function __construct(
         private string $realm,

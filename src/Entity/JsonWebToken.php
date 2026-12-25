@@ -15,8 +15,7 @@ final readonly class JsonWebToken implements JsonSerializable
         private JwtHeader $header,
         private JwtPayload $payload,
         private string $signature,
-    ) {
-    }
+    ) {}
 
     public function getRawToken(): string
     {

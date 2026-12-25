@@ -4,38 +4,38 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Http;
 
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeByIdDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\UpdateClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\AttributeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
-use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\CreateUserProfileGroupDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileGroupDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
+use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
-use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\ClientScopeManagementHttpClientInterface;
+use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\OidcInteractionHttpClientInterface;
-use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\RoleManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\UserManagementHttpClientInterface;
+use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
 use Apacheborys\KeycloakPhpClient\ValueObject\OidcGrantType;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +51,7 @@ final class KeycloakHttpClientFacadeTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $userManagement = $this->createMock(UserManagementHttpClientInterface::class);
@@ -79,7 +79,7 @@ final class KeycloakHttpClientFacadeTest extends TestCase
                 'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
                 'username' => 'user@example.com',
                 'createdTimestamp' => 1_700_000_000_000,
-            ]
+            ],
         );
 
         $userManagement = $this->createMock(UserManagementHttpClientInterface::class);
@@ -392,8 +392,10 @@ final class KeycloakHttpClientFacadeTest extends TestCase
         return new KeycloakHttpClient(
             userManagement: $userManagement ?? self::createStub(UserManagementHttpClientInterface::class),
             roleManagement: $roleManagement ?? self::createStub(RoleManagementHttpClientInterface::class),
-            clientScopeManagement: $clientScopeManagement ?? self::createStub(ClientScopeManagementHttpClientInterface::class),
-            userProfileManagement: $userProfileManagement ?? self::createStub(UserProfileManagementHttpClientInterface::class),
+            clientScopeManagement: $clientScopeManagement
+                ?? self::createStub(ClientScopeManagementHttpClientInterface::class),
+            userProfileManagement: $userProfileManagement
+                ?? self::createStub(UserProfileManagementHttpClientInterface::class),
             oidcInteraction: $oidcInteraction ?? self::createStub(OidcInteractionHttpClientInterface::class),
         );
     }

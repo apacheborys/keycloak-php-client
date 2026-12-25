@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Mapper;
 
-use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\AttributeValueDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserInterface;
 
 interface LocalKeycloakUserBridgeMapperInterface
@@ -23,14 +23,14 @@ interface LocalKeycloakUserBridgeMapperInterface
      * Returns the Keycloak lookup attribute/value pair used when getKeycloakId() is unavailable.
      */
     public function getLocalUserIdAttribute(
-        KeycloakUserInterface $localUser
+        KeycloakUserInterface $localUser,
     ): AttributeValueDto;
 
     /**
      * Builds the Keycloak user creation profile from a local user.
      */
     public function prepareLocalUserForKeycloakUserCreation(
-        KeycloakUserInterface $localUser
+        KeycloakUserInterface $localUser,
     ): CreateUserProfileDto;
 
     /**
@@ -44,12 +44,12 @@ interface LocalKeycloakUserBridgeMapperInterface
      */
     public function prepareLocalUserRolesForKeycloakUserCreation(
         KeycloakUserInterface $localUser,
-        array $availableRoles
+        array $availableRoles,
     ): UserRolesDto;
 
     public function prepareLocalUserForKeycloakLoginUser(
         KeycloakUserInterface $localUser,
-        string $plainPassword
+        string $plainPassword,
     ): OidcTokenRequestDto;
 
     /**
@@ -58,7 +58,7 @@ interface LocalKeycloakUserBridgeMapperInterface
      * user by Keycloak id first and then by this mapper's local-id attribute fallback.
      */
     public function prepareLocalUserForKeycloakUserDeletion(
-        KeycloakUserInterface $localUser
+        KeycloakUserInterface $localUser,
     ): DeleteUserDto;
 
     /**
@@ -69,7 +69,7 @@ interface LocalKeycloakUserBridgeMapperInterface
      */
     public function prepareLocalUserDiffForKeycloakUserUpdate(
         KeycloakUserInterface $oldUserVersion,
-        KeycloakUserInterface $newUserVersion
+        KeycloakUserInterface $newUserVersion,
     ): UpdateUserDto;
 
     /**
@@ -84,7 +84,7 @@ interface LocalKeycloakUserBridgeMapperInterface
     public function prepareLocalUserRolesForKeycloakUserUpdate(
         KeycloakUserInterface $oldUserVersion,
         KeycloakUserInterface $newUserVersion,
-        array $availableRoles
+        array $availableRoles,
     ): UserRolesDto;
 
     public function support(KeycloakUserInterface $localUser): bool;

@@ -30,7 +30,7 @@ final class NativePsr18Client implements ClientInterface
                         'content' => (string) $request->getBody(),
                         'ignore_errors' => true,
                     ],
-                ]
+                ],
             );
 
             $body = @file_get_contents((string) $request->getUri(), false, $context);
