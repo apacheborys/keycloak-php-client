@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\DTO\Realm\UserProfile\Validators;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorDto;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorFactory;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\Validators\AttributeValidatorType;
@@ -39,7 +40,7 @@ final class AttributeValidatorFactoryTest extends TestCase
      *
      * @param array<string, mixed> $config
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('unsupportedConfigurationProvider')]
+    #[DataProvider('unsupportedConfigurationProvider')]
     public function testKnownTypeWithUnsupportedConfigurationFallsBackAndKeepsItVerbatim(
         string $type,
         array $config,

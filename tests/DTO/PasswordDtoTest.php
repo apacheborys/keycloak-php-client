@@ -123,18 +123,18 @@ final class PasswordDtoTest extends TestCase
      */
     public static function invalidSymfonyHashes(): iterable
     {
-        yield 'digest: unknown algorithm' => [static fn () => PasswordDto::symfonyMessageDigest('YQ==', null, algorithm: 'whirlpool')];
-        yield 'digest: zero iterations' => [static fn () => PasswordDto::symfonyMessageDigest('YQ==', null, iterations: 0)];
-        yield 'digest: brace in salt' => [static fn () => PasswordDto::symfonyMessageDigest('YQ==', 'a{b')];
-        yield 'digest: not base64' => [static fn () => PasswordDto::symfonyMessageDigest('not base64!', null)];
-        yield 'digest: not hex' => [static fn () => PasswordDto::symfonyMessageDigest('abc', null, base64: false)];
-        yield 'digest: empty' => [static fn () => PasswordDto::symfonyMessageDigest('', null)];
-        yield 'pbkdf2: md5 is not offered by Symfony' => [static fn () => PasswordDto::symfonyPbkdf2('YQ==', null, algorithm: 'md5')];
-        yield 'pbkdf2: key length 0' => [static fn () => PasswordDto::symfonyPbkdf2('YQ==', null, keyLength: 0)];
-        yield 'pbkdf2: key length 513' => [static fn () => PasswordDto::symfonyPbkdf2('YQ==', null, keyLength: 513)];
-        yield 'pbkdf2: zero iterations' => [static fn () => PasswordDto::symfonyPbkdf2('YQ==', null, iterations: 0)];
-        yield 'md5: 31 characters' => [static fn () => PasswordDto::md5('9cc2ae8a1ba7a93da39b46fc1019c48')];
-        yield 'md5: not hex' => [static fn () => PasswordDto::md5('zcc2ae8a1ba7a93da39b46fc1019c481')];
+        yield 'digest: unknown algorithm' => [static fn (): PasswordDto => PasswordDto::symfonyMessageDigest('YQ==', null, algorithm: 'whirlpool')];
+        yield 'digest: zero iterations' => [static fn (): PasswordDto => PasswordDto::symfonyMessageDigest('YQ==', null, iterations: 0)];
+        yield 'digest: brace in salt' => [static fn (): PasswordDto => PasswordDto::symfonyMessageDigest('YQ==', 'a{b')];
+        yield 'digest: not base64' => [static fn (): PasswordDto => PasswordDto::symfonyMessageDigest('not base64!', null)];
+        yield 'digest: not hex' => [static fn (): PasswordDto => PasswordDto::symfonyMessageDigest('abc', null, base64: false)];
+        yield 'digest: empty' => [static fn (): PasswordDto => PasswordDto::symfonyMessageDigest('', null)];
+        yield 'pbkdf2: md5 is not offered by Symfony' => [static fn (): PasswordDto => PasswordDto::symfonyPbkdf2('YQ==', null, algorithm: 'md5')];
+        yield 'pbkdf2: key length 0' => [static fn (): PasswordDto => PasswordDto::symfonyPbkdf2('YQ==', null, keyLength: 0)];
+        yield 'pbkdf2: key length 513' => [static fn (): PasswordDto => PasswordDto::symfonyPbkdf2('YQ==', null, keyLength: 513)];
+        yield 'pbkdf2: zero iterations' => [static fn (): PasswordDto => PasswordDto::symfonyPbkdf2('YQ==', null, iterations: 0)];
+        yield 'md5: 31 characters' => [static fn (): PasswordDto => PasswordDto::md5('9cc2ae8a1ba7a93da39b46fc1019c48')];
+        yield 'md5: not hex' => [static fn (): PasswordDto => PasswordDto::md5('zcc2ae8a1ba7a93da39b46fc1019c481')];
     }
 
     /**

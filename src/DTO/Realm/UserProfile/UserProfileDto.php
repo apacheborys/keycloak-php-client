@@ -59,7 +59,10 @@ final readonly class UserProfileDto
 
     public function hasAttribute(string $attributeName): bool
     {
-        return array_any($this->attributes, fn($attribute) => $attribute->getName() === $attributeName);
+        return array_any(
+            $this->attributes,
+            fn(AttributeDto $attribute): bool => $attribute->getName() === $attributeName,
+        );
     }
 
     public function getAttribute(string $attributeName): ?AttributeDto
@@ -273,7 +276,6 @@ final readonly class UserProfileDto
      */
     public static function fromArray(array $data): self
     {
-        /** @var mixed $rawAttributes */
         $rawAttributes = $data['attributes'] ?? [];
         Assert::that($rawAttributes)->isArray();
         /** @var array<int, mixed> $rawAttributes */
@@ -284,7 +286,6 @@ final readonly class UserProfileDto
             $attributes[] = AttributeDto::fromArray($item);
         }
 
-        /** @var mixed $rawGroups */
         $rawGroups = $data['groups'] ?? [];
         Assert::that($rawGroups)->isArray();
         /** @var array<int, mixed> $rawGroups */

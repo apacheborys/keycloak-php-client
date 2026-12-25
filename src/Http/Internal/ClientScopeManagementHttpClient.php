@@ -373,9 +373,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
     {
         $this->changeRealmClientScopeAssignment(
             method: 'PUT',
-            realm: $realm,
             path: '/admin/realms/' . $realm . '/default-default-client-scopes/' . $clientScopeId->toString(),
-            action: 'assign client scope to realm defaults',
         );
     }
 
@@ -383,9 +381,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
     {
         $this->changeRealmClientScopeAssignment(
             method: 'PUT',
-            realm: $realm,
             path: '/admin/realms/' . $realm . '/default-optional-client-scopes/' . $clientScopeId->toString(),
-            action: 'assign client scope to realm optionals',
         );
     }
 
@@ -393,9 +389,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
     {
         $this->changeRealmClientScopeAssignment(
             method: 'DELETE',
-            realm: $realm,
             path: '/admin/realms/' . $realm . '/default-default-client-scopes/' . $clientScopeId->toString(),
-            action: 'remove client scope from realm defaults',
             ignoreNotFound: true,
         );
     }
@@ -404,18 +398,14 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
     {
         $this->changeRealmClientScopeAssignment(
             method: 'DELETE',
-            realm: $realm,
             path: '/admin/realms/' . $realm . '/default-optional-client-scopes/' . $clientScopeId->toString(),
-            action: 'remove client scope from realm optionals',
             ignoreNotFound: true,
         );
     }
 
     private function changeRealmClientScopeAssignment(
         string $method,
-        string $realm,
         string $path,
-        string $action,
         bool $ignoreNotFound = false,
     ): void {
         $token = $this->accessTokenProvider->getAccessToken();

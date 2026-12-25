@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Http;
 
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
@@ -116,7 +117,7 @@ final class KeycloakHttpClientFacadeTest extends TestCase
     {
         $dto = new CreateRoleDto(
             realm: 'master',
-            role: new \Apacheborys\KeycloakPhpClient\DTO\RoleDto(name: 'test-role'),
+            role: new RoleDto(name: 'test-role'),
         );
         $roleManagement = $this->createMock(RoleManagementHttpClientInterface::class);
         $roleManagement

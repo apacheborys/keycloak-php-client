@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Support\E2E;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\AttributeValueDto;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ERequiredAttributes;
@@ -43,7 +44,7 @@ final class E2ERequiredAttributesTest extends TestCase
     /**
      * @param array<string, mixed> $required
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('administratorRequiredProvider')]
+    #[DataProvider('administratorRequiredProvider')]
     public function testAttributesKeycloakDemandsFromAnAdministratorAreFilled(array $required): void
     {
         $profile = self::profile([['name' => 'external-user-id', 'required' => $required]]);
@@ -69,7 +70,7 @@ final class E2ERequiredAttributesTest extends TestCase
      * @param array<string, array<string, mixed>> $validations
      * @param string|list<string> $expected
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('validatorProvider')]
+    #[DataProvider('validatorProvider')]
     public function testGeneratedValueSatisfiesTheAttributeValidators(
         array $validations,
         string|array $expected,

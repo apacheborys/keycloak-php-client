@@ -35,7 +35,7 @@ final class NativePsr18Client implements ClientInterface
 
             $body = @file_get_contents((string) $request->getUri(), false, $context);
             if ($body === false) {
-                throw new RuntimeException('HTTP request failed for URI: ' . (string) $request->getUri());
+                throw new RuntimeException('HTTP request failed for URI: ' . $request->getUri());
             }
 
             /**

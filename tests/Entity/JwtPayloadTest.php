@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Entity;
 
+use Assert\InvalidArgumentException;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -67,7 +68,7 @@ final class JwtPayloadTest extends TestCase
 
     public function testRejectsAnEmptyTokenId(): void
     {
-        $this->expectException(\Assert\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
         JsonWebToken::fromRawToken(JwtTestFactory::buildJwtToken(payloadOverrides: ['jti' => '']));
     }
@@ -105,7 +106,7 @@ final class JwtPayloadTest extends TestCase
     #[DataProvider('malformedClaims')]
     public function testRejectsAMalformedClaimWithAnAssertionError(array $overrides): void
     {
-        $this->expectException(\Assert\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
         JsonWebToken::fromRawToken(JwtTestFactory::buildJwtToken(payloadOverrides: $overrides));
     }

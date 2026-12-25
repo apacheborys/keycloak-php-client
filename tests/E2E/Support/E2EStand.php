@@ -194,7 +194,7 @@ final class E2EStand
 
         $clientAccess = $resourceAccess[$managementClient] ?? null;
         $granted = is_array($clientAccess) && is_array($clientAccess['roles'] ?? null)
-            ? array_filter($clientAccess['roles'], 'is_string')
+            ? array_filter($clientAccess['roles'], is_string(...))
             : [];
         $missing = array_values(array_diff(KeycloakTestStand::SERVICE_ACCOUNT_ROLES, $granted));
         if ($missing !== []) {

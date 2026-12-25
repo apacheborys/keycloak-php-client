@@ -11,13 +11,13 @@ final class PhpMockServer
     /**
      * @var resource|null
      */
-    private $process = null;
+    private $process;
 
     private string $host = '127.0.0.1';
-    private int $port;
-    private string $scenarioFile;
-    private string $stateFile;
-    private string $logFile;
+    private readonly int $port;
+    private readonly string $scenarioFile;
+    private readonly string $stateFile;
+    private readonly string $logFile;
 
     public function __construct()
     {
