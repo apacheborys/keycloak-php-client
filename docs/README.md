@@ -7,6 +7,7 @@
 - [Local User Mapping](local-user-mapping.md)
   `KeycloakUserInterface`, mapper responsibilities, and service-owned identity resolution.
 - [Service Layer](service-layer.md)
+- [Importing Password Hashes](importing-password-hashes.md)
   Application-facing workflows and the recommended integration boundary.
 - [HTTP Layer](http-layer.md)
   Transport contracts, specialized clients, and the internal Keycloak endpoint mapping used by services.
