@@ -25,7 +25,8 @@
         "phpstan/phpstan-phpunit": "^2.1",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan-beberlei-assert": "^2.0",
-        "friendsofphp/php-cs-fixer": "^3.95"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "infection/infection": "^0.35.16"
     },
     "autoload": {
         "psr-4": {
@@ -50,6 +51,7 @@
             "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-clover build/coverage/clover.xml",
             "@php scripts/check-coverage.php build/coverage/clover.xml 85"
         ],
+        "test:mutation": "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Service/KeycloakJwtVerificationService.php,src/Service/Internal/RsaPublicKeyPem.php,src/Service/KeycloakService.php,src/Entity/JsonWebToken.php,src/Entity/JwtPayload.php,src/Http/Internal/SigningKeyCache.php,src/DTO/PasswordDto.php,src/Service/KeycloakUserManagementService.php",
         "test:e2e": "phpunit --testsuite e2e --log-junit build/e2e/junit.xml",
         "check": [
             "@cs:check",
@@ -76,7 +78,8 @@
     "config": {
         "allow-plugins": {
             "php-http/discovery": false,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "infection/extension-installer": false
         }
     }
 }

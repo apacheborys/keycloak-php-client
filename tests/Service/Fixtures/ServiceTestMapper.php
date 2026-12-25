@@ -40,11 +40,13 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
         private readonly int|string|UuidInterface|null $localUserIdAttributeValue = null,
         private readonly ?UserRolesDto $createUserRolesDto = null,
         private readonly ?UserRolesDto $updateUserRolesDto = null,
+        private readonly ?string $realm = null,
+        private readonly ?DeleteUserDto $deleteUserDto = null,
     ) {}
 
     public function getRealm(KeycloakUserInterface $localUser): string
     {
-        return $this->createUserProfile->getRealm();
+        return $this->realm ?? $this->createUserProfile->getRealm();
     }
 
     public function getLocalUserIdAttribute(
@@ -94,6 +96,10 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
     public function prepareLocalUserForKeycloakUserDeletion(
         KeycloakUserInterface $localUser,
     ): DeleteUserDto {
+        if ($this->deleteUserDto !== null) {
+            return $this->deleteUserDto;
+        }
+
         $keycloakId = $localUser->getKeycloakId();
 
         return new DeleteUserDto(

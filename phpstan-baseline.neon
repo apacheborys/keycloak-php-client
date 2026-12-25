@@ -769,25 +769,7 @@ parameters:
 			path: tests/Support/JwtTestFactory.php
 
 		-
-			message: '#^Cannot access offset ''e'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Support/JwtTestFactory.php
-
-		-
-			message: '#^Cannot access offset ''n'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Support/JwtTestFactory.php
-
-		-
 			message: '#^Parameter \#1 \$csr of function openssl_csr_sign expects OpenSSLCertificateSigningRequest\|string, OpenSSLCertificateSigningRequest\|true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Support/JwtTestFactory.php
-
-		-
-			message: '#^Parameter \#1 \$key of function openssl_pkey_get_details expects OpenSSLAsymmetricKey, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Support/JwtTestFactory.php
@@ -795,13 +777,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$value of static method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\JwtTestFactory\:\:encode\(\) expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 3
-			path: tests/Support/JwtTestFactory.php
-
-		-
-			message: '#^Parameter \#3 \$private_key of function openssl_csr_sign expects array\|OpenSSLAsymmetricKey\|OpenSSLCertificate\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
+			count: 2
 			path: tests/Support/JwtTestFactory.php
 
 		-
@@ -813,12 +789,6 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: tests/Support/JwtTestFactory.php
-
-		-
-			message: '#^Static property Apacheborys\\KeycloakPhpClient\\Tests\\Support\\JwtTestFactory\:\:\$signingKey \(OpenSSLAsymmetricKey\|null\) does not accept mixed\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: tests/Support/JwtTestFactory.php
 

@@ -1,0 +1,19 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    // Mutation testing gates the security- and correctness-critical code only; `composer test:mutation`
+    // passes the file list (keycloak-cluster TASK-044). Raise the floor, never lower it.
+    "source": {
+        "directories": ["src"]
+    },
+    "logs": {
+        "text": "build/infection/infection.log",
+        "summary": "build/infection/summary.log"
+    },
+    "mutators": {
+        "@default": true
+    },
+    "testFrameworkOptions": "--testsuite=unit",
+    "minCoveredMsi": 95,
+    "minMsi": 95,
+    "threads": "max"
+}

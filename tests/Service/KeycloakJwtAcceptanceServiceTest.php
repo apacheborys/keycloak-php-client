@@ -129,10 +129,14 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
     }
 
     #[DataProvider('invalidAllowlists')]
-    public function testRejectsInvalidSettingsBeforeParsingToken(array $issuers, array $audiences): void
-    {
+    public function testRejectsInvalidSettingsBeforeParsingToken(
+        array $issuers,
+        array $audiences,
+        string $parameter,
+    ): void {
         $http = new TestKeycloakHttpClient();
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs($parameter . ' must be a non-empty list of non-empty strings.');
 
         try {
             $this->createService($http)->verifyJwt('malformed.jwt.token', $issuers, $audiences);
@@ -143,20 +147,20 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
 
     public static function invalidAllowlists(): iterable
     {
-        yield 'empty issuers' => [[], ['orders-api']];
-        yield 'empty audiences' => [[self::ISSUER], []];
-        yield 'blank issuer' => [['   '], ['orders-api']];
-        yield 'blank audience' => [[self::ISSUER], ['   ']];
-        yield 'empty issuer string' => [[''], ['orders-api']];
-        yield 'empty audience string' => [[self::ISSUER], ['']];
-        yield 'non-string issuer' => [[42], ['orders-api']];
-        yield 'non-string audience' => [[self::ISSUER], [42]];
-        yield 'null issuer element' => [[null], ['orders-api']];
-        yield 'null audience element' => [[self::ISSUER], [null]];
-        yield 'mixed issuer list' => [[self::ISSUER, false], ['orders-api']];
-        yield 'mixed audience list' => [[self::ISSUER], ['orders-api', false]];
-        yield 'associative issuer list' => [['issuer' => self::ISSUER], ['orders-api']];
-        yield 'associative audience list' => [[self::ISSUER], ['audience' => 'orders-api']];
+        yield 'empty issuers' => [[], ['orders-api'], 'allowedIssuers'];
+        yield 'empty audiences' => [[self::ISSUER], [], 'allowedAudiences'];
+        yield 'blank issuer' => [['   '], ['orders-api'], 'allowedIssuers'];
+        yield 'blank audience' => [[self::ISSUER], ['   '], 'allowedAudiences'];
+        yield 'empty issuer string' => [[''], ['orders-api'], 'allowedIssuers'];
+        yield 'empty audience string' => [[self::ISSUER], [''], 'allowedAudiences'];
+        yield 'non-string issuer' => [[42], ['orders-api'], 'allowedIssuers'];
+        yield 'non-string audience' => [[self::ISSUER], [42], 'allowedAudiences'];
+        yield 'null issuer element' => [[null], ['orders-api'], 'allowedIssuers'];
+        yield 'null audience element' => [[self::ISSUER], [null], 'allowedAudiences'];
+        yield 'mixed issuer list' => [[self::ISSUER, false], ['orders-api'], 'allowedIssuers'];
+        yield 'mixed audience list' => [[self::ISSUER], ['orders-api', false], 'allowedAudiences'];
+        yield 'associative issuer list' => [['issuer' => self::ISSUER], ['orders-api'], 'allowedIssuers'];
+        yield 'associative audience list' => [[self::ISSUER], ['audience' => 'orders-api'], 'allowedAudiences'];
     }
 
     #[DataProvider('loggedRejections')]

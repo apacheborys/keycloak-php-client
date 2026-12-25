@@ -17,6 +17,7 @@ use Apacheborys\KeycloakPhpClient\Tests\Support\Log\CollectingLogger;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Oidc\CountingOidcInteraction;
 use Apacheborys\KeycloakPhpClient\ValueObject\SigningKeyCachePolicy;
 use Closure;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -567,6 +568,181 @@ final class SigningKeyCacheTest extends TestCase
         $marker = $this->pool->getItem('keycloak.jwks_refresh.' . sha1(self::BASE_URL . '|app'));
         self::assertTrue($marker->isHit(), 'waiting processes still read the failure');
         self::assertStringContainsString('"failed":true', (string) $marker->get());
+    }
+
+    public function testTheDefaultDrawIsUniformInTheHalfOpenUnitInterval(): void
+    {
+        $random = new \ReflectionProperty(SigningKeyCache::class, 'random')->getValue(new SigningKeyCache(
+            oidcInteraction: $this->oidc,
+            cache: $this->pool,
+            policy: new SigningKeyCachePolicy(),
+            clock: $this->clock,
+            logger: null,
+            baseUrl: self::BASE_URL,
+        ));
+        self::assertInstanceOf(Closure::class, $random);
+
+        mt_srand(3);
+        $draws = array_map(static fn(): mixed => $random(), range(1, 2000));
+        foreach ($draws as $draw) {
+            self::assertIsFloat($draw);
+            self::assertGreaterThanOrEqual(0.0, $draw);
+            self::assertLessThan(1.0, $draw);
+        }
+        self::assertEqualsWithDelta(0.5, array_sum($draws) / count($draws), 0.05);
+    }
+
+    public function testAnExplicitRefreshHoldsTheIntervalAndReportsSuccess(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'), self::set('k1', 'k2'));
+        $cache = $this->cache();
+
+        $cache->refreshSigningKeys('app');
+
+        self::assertNull($cache->findSigningKey('app', 'k2', 'RS256'), 'the refresh started the interval');
+        self::assertSame(1, $this->oidc->jwksCalls());
+        self::assertStringContainsString('"failed":false', $this->markerValue('keycloak.jwks_refresh.'));
+    }
+
+    public function testARequestPathFailureIsReportedToWaitingProcessesAndLogged(): void
+    {
+        $this->oidc->answerJwks(self::outage());
+        $cache = $this->cache();
+
+        self::assertNull($cache->findSigningKey('app', 'k1', 'RS256'));
+
+        self::assertStringContainsString('"failed":true', $this->markerValue('keycloak.jwks_refresh.'));
+        $warnings = $this->logger->recordsAt('warning');
+        self::assertCount(1, $warnings);
+        self::assertStringStartsWith('Keycloak signing keys could not be refreshed', $warnings[0]['message']);
+        self::assertSame('app', $warnings[0]['context']['realm'] ?? null);
+        self::assertSame(KeycloakServerException::class, $warnings[0]['context']['exception_class'] ?? null);
+        self::assertIsString($warnings[0]['context']['exception_message'] ?? null);
+        self::assertArrayHasKey('last_good_age_seconds', $warnings[0]['context']);
+        self::assertNull($warnings[0]['context']['last_good_age_seconds']);
+        self::assertSame(30, $warnings[0]['context']['next_attempt_in_seconds'] ?? null);
+    }
+
+    public function testADiscoveryFailureNamesTheDiscoveryDocument(): void
+    {
+        $oidc = new CountingOidcInteraction();
+        $oidc->answerDiscovery(self::outage());
+        $cache = $this->cache(oidc: $oidc);
+
+        try {
+            $cache->getOpenIdConfiguration('app');
+            self::fail('the failure is rethrown when nothing usable is stored');
+        } catch (KeycloakServerException) {
+        }
+
+        $warnings = $this->logger->recordsAt('warning');
+        self::assertCount(1, $warnings);
+        self::assertStringStartsWith('Keycloak discovery document could not be refreshed', $warnings[0]['message']);
+    }
+
+    public function testASuccessfulClaimTellsOthersToWait(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'));
+
+        $this->cache()->findSigningKey('app', 'k1', 'RS256');
+
+        self::assertStringContainsString('"failed":false', $this->markerValue('keycloak.jwks_refresh.'));
+    }
+
+    public function testAClaimHoldsTheIntervalFromTheSecondItWasMade(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'), self::set('k1', 'k2'));
+        $cache = $this->cache(new SigningKeyCachePolicy(refreshInterval: 1));
+
+        $cache->findSigningKey('app', 'k1', 'RS256');
+        self::assertNull($cache->findSigningKey('app', 'k2', 'RS256'), 'same second: inside the interval');
+        self::assertSame(1, $this->oidc->jwksCalls());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function unusableStoredValues(): iterable
+    {
+        yield 'marker time is not an integer' => ['keycloak.jwks_refresh.', '{"at":"now","failed":false}'];
+        yield 'marker failure flag is not a boolean' => ['keycloak.jwks_refresh.', '{"at":1767225600,"failed":"no"}'];
+        yield 'entry time is not an integer' => ['keycloak.jwks.', '{"fetched_at":"now","jwks":{"keys":[]}}'];
+        yield 'entry has no key set' => ['keycloak.jwks.', '{"fetched_at":1767225600,"jwks":"none"}'];
+    }
+
+    /**
+     * A malformed marker counts as no marker and a malformed entry as a miss: either way the key set is fetched.
+     */
+    #[DataProvider('unusableStoredValues')]
+    public function testIgnoresAnUnusableStoredValue(string $prefix, string $json): void
+    {
+        $item = $this->pool->getItem($prefix . sha1(self::BASE_URL . '|app'));
+        $item->set($json);
+        $this->pool->save($item);
+        $this->oidc->answerJwks(self::set('k1'));
+
+        self::assertNotNull($this->cache()->findSigningKey('app', 'k1', 'RS256'));
+        self::assertSame(1, $this->oidc->jwksCalls());
+        self::assertSame(0, $this->sleptMicroseconds);
+    }
+
+    public function testAWaitingProcessPrefersTheNewSetOverAnExpiredOne(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'));
+        $this->cache()->findSigningKey('app', 'k1', 'RS256');
+        $this->clock->advance(600 + 3600 + 1);         // past TTL and grace
+        $this->holdMarker('keycloak.jwks_refresh.');
+        $winner = new CountingOidcInteraction();
+        $winner->answerDiscovery(self::discovery(self::JWKS_URI));
+        $winner->answerJwks(self::set('k2'));
+        $cache = $this->cache(sleep: function () use ($winner): void {
+            $this->cache(oidc: $winner)->refreshSigningKeys('app');
+        });
+
+        self::assertNotNull($cache->findSigningKey('app', 'k2', 'RS256'));
+    }
+
+    public function testTheLastPollSleepsOnlyTheRemainderOfTheWait(): void
+    {
+        $this->holdMarker('keycloak.openid_configuration_refresh.');
+        $cache = $this->cache(new SigningKeyCachePolicy(coldStartWaitMs: 120));
+
+        try {
+            $cache->getOpenIdConfiguration('app');
+        } catch (SigningKeysUnavailableException) {
+        }
+
+        self::assertSame(120_000, $this->sleptMicroseconds);
+    }
+
+    public function testStoredItemsExpireForGarbageCollection(): void
+    {
+        $this->oidc->answerJwks(self::set('k1'));
+        $before = new \DateTimeImmutable();
+        $this->cache()->findSigningKey('app', 'k1', 'RS256');
+
+        $expiry = fn(string $prefix): \DateTimeImmutable => $this->expiresAt($prefix);
+        self::assertEqualsWithDelta($before->getTimestamp() + 30, $expiry('keycloak.jwks_refresh.')->getTimestamp(), 2);
+        self::assertEqualsWithDelta($before->getTimestamp() + 600 + 3600, $expiry('keycloak.jwks.')->getTimestamp(), 2);
+    }
+
+    private function markerValue(string $prefix): string
+    {
+        $item = $this->pool->getItem($prefix . sha1(self::BASE_URL . '|app'));
+        self::assertTrue($item->isHit());
+        $value = $item->get();
+        self::assertIsString($value);
+
+        return $value;
+    }
+
+    private function expiresAt(string $prefix): \DateTimeImmutable
+    {
+        $item = $this->pool->getItem($prefix . sha1(self::BASE_URL . '|app'));
+        $expiresAt = new \ReflectionProperty($item, 'expiresAt')->getValue($item);
+        self::assertInstanceOf(\DateTimeImmutable::class, $expiresAt);
+
+        return $expiresAt;
     }
 
     private function cache(

@@ -39,6 +39,47 @@ final class JwtTestFactory
         return $input . '.' . self::encode($signature);
     }
 
+    /**
+     * A token signed with the given key and RS256, RS384 or RS512.
+     *
+     * @param array<string, mixed> $payloadOverrides
+     */
+    public static function buildTokenSignedWith(
+        OpenSSLAsymmetricKey $key,
+        string $algorithm,
+        array $payloadOverrides = [],
+    ): string {
+        $digest = match ($algorithm) {
+            'RS256' => OPENSSL_ALGO_SHA256,
+            'RS384' => OPENSSL_ALGO_SHA384,
+            'RS512' => OPENSSL_ALGO_SHA512,
+            default => throw new \LogicException('Unsupported test algorithm ' . $algorithm),
+        };
+        $unsigned = self::buildJwtToken($payloadOverrides, ['kid' => 'test-key', 'alg' => $algorithm]);
+        [$header, $payload] = explode('.', $unsigned);
+        $input = $header . '.' . $payload;
+        Assert::assertTrue(openssl_sign($input, $signature, $key, $digest));
+
+        return $input . '.' . self::encode($signature);
+    }
+
+    /**
+     * A modulus-and-exponent JWK (no `x5c`) for the given key.
+     */
+    public static function jwkFor(OpenSSLAsymmetricKey $key): JwkDto
+    {
+        [$modulus, $exponent] = self::rsaModulusAndExponent($key);
+
+        return new JwkDto(
+            kty: 'RSA',
+            kid: 'test-key',
+            use: 'sig',
+            alg: null,
+            n: self::encode($modulus),
+            e: self::encode($exponent),
+        );
+    }
+
     public static function signingJwk(): JwkDto
     {
         self::initializeSigningKey();
@@ -55,23 +96,39 @@ final class JwtTestFactory
 
         $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
         Assert::assertInstanceOf(OpenSSLAsymmetricKey::class, $key);
-        $csr = openssl_csr_new(['commonName' => 'identity.example.test'], $key, ['digest_alg' => 'sha256']);
+        // openssl_csr_new() takes the key by reference; a copy keeps $key typed.
+        $csrKey = $key;
+        $csr = openssl_csr_new(['commonName' => 'identity.example.test'], $csrKey, ['digest_alg' => 'sha256']);
         Assert::assertNotFalse($csr);
         $certificate = openssl_csr_sign($csr, null, $key, 1, ['digest_alg' => 'sha256']);
         Assert::assertNotFalse($certificate);
         Assert::assertTrue(openssl_x509_export($certificate, $pem));
-        $details = openssl_pkey_get_details($key);
-        Assert::assertIsArray($details);
+        [$modulus, $exponent] = self::rsaModulusAndExponent($key);
         self::$signingJwk = new JwkDto(
             kty: 'RSA',
             kid: 'test-key',
             use: 'sig',
             alg: 'RS256',
-            n: self::encode($details['rsa']['n']),
-            e: self::encode($details['rsa']['e']),
+            n: self::encode($modulus),
+            e: self::encode($exponent),
             x5c: [preg_replace('/-----BEGIN CERTIFICATE-----|-----END CERTIFICATE-----|\s+/', '', $pem)],
         );
         self::$signingKey = $key;
+    }
+
+    /**
+     * @return array{string, string} the raw big-endian modulus and exponent
+     */
+    public static function rsaModulusAndExponent(OpenSSLAsymmetricKey $key): array
+    {
+        $details = openssl_pkey_get_details($key);
+        Assert::assertIsArray($details);
+        $rsa = $details['rsa'] ?? null;
+        Assert::assertIsArray($rsa);
+        Assert::assertIsString($rsa['n'] ?? null);
+        Assert::assertIsString($rsa['e'] ?? null);
+
+        return [$rsa['n'], $rsa['e']];
     }
 
     private static function encode(string $value): string

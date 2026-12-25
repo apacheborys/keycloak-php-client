@@ -111,8 +111,40 @@ final class LegacyHashCredentialTest extends TestCase
         $credential = $this->createUserAndCaptureCredential($password());
 
         self::assertSame('password', $credential['type']);
-        self::assertEquals($credentialData, json_decode($credential['credentialData'], true, flags: JSON_THROW_ON_ERROR));
-        self::assertEquals($secretData, json_decode($credential['secretData'], true, flags: JSON_THROW_ON_ERROR));
+        // Strict: the extension reads additionalParameters as lists of strings, so 5000 and "5000" differ.
+        self::assertSame(
+            self::canonical($credentialData),
+            self::canonical(json_decode($credential['credentialData'], true, flags: JSON_THROW_ON_ERROR)),
+        );
+        self::assertSame($secretData, json_decode($credential['secretData'], true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    public function testCountsOneIterationWhenTheHashDoesNotSayHowMany(): void
+    {
+        $credential = $this->createUserAndCaptureCredential(new PasswordDto(
+            hashedPassword: '$2y$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO',
+            hashAlgorithm: HashAlgorithm::PHP_BCRYPT,
+        ));
+
+        self::assertSame(
+            ['algorithm' => 'php-bcrypt', 'hashIterations' => 1],
+            json_decode($credential['credentialData'], true, flags: JSON_THROW_ON_ERROR),
+        );
+    }
+
+    /**
+     * Key order carries no meaning in JSON objects; values and their types do.
+     */
+    private static function canonical(mixed $value): mixed
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+        if (!array_is_list($value)) {
+            ksort($value);
+        }
+
+        return array_map(self::canonical(...), $value);
     }
 
     /**
