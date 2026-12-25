@@ -6,15 +6,11 @@ namespace Apacheborys\KeycloakPhpClient\Tests\E2E;
 
 use Apacheborys\KeycloakPhpClient\DTO\PasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\DeleteClientScopeProtocolMapperDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopeProtocolMappersDto;
-use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\GetClientScopesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\DeleteUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfileAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
-use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperDto;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakNotFoundException;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakServiceInterface;
@@ -90,8 +86,8 @@ final class IdentifierAttributePermissionsE2ETest extends E2ETestCase
         }
 
         self::cleanup(static function () use ($realm): void {
-            $scopeId = self::profileScopeId();
-            foreach (self::identifierMappers() as $mapper) {
+            $scopeId = self::clientScopeId(self::$httpClient, self::CLIENT_SCOPE);
+            foreach (self::attributeMappers(self::$httpClient, self::CLIENT_SCOPE, self::$attributeName) as $mapper) {
                 $mapperId = $mapper->getId();
                 if ($mapperId instanceof UuidInterface) {
                     self::$httpClient->deleteClientScopeProtocolMapper(
@@ -261,33 +257,5 @@ final class IdentifierAttributePermissionsE2ETest extends E2ETestCase
     private static function localId(): string
     {
         return 'local-' . self::$runId;
-    }
-
-    private static function profileScopeId(): UuidInterface
-    {
-        foreach (self::$httpClient->getClientScopes(new GetClientScopesDto(realm: self::$config->realm)) as $scope) {
-            /** @var ClientScopeDto $scope */
-            if ($scope->getName() === self::CLIENT_SCOPE && $scope->getId() !== null) {
-                return $scope->getId();
-            }
-        }
-
-        throw new \LogicException(sprintf('Client scope "%s" not found in realm.', self::CLIENT_SCOPE));
-    }
-
-    /**
-     * @return list<ClientScopesProtocolMapperDto>
-     */
-    private static function identifierMappers(): array
-    {
-        $mappers = self::$httpClient->getClientScopeProtocolMappers(
-            new GetClientScopeProtocolMappersDto(realm: self::$config->realm, clientScopeId: self::profileScopeId()),
-        );
-
-        return array_values(array_filter(
-            $mappers,
-            static fn (ClientScopesProtocolMapperDto $mapper): bool
-                => ($mapper->getConfigAsArray()['user.attribute'] ?? null) === self::$attributeName,
-        ));
     }
 }

@@ -85,6 +85,15 @@ What happens:
 
 The administrator must be allowed to create and delete realms (for example the default `admin` of `master`).
 
+### Running the Suite in a Container
+
+`KEYCLOAK_E2E_BASE_URL` must be the URL Keycloak publishes as its issuer, because the connectivity and JWT tests check
+the token's `iss` against it. Inside a container `localhost` is the container itself, so
+`http://localhost:8080` does not reach a Keycloak published on the host. Either join the Keycloak container's
+network namespace (`docker run --network container:<keycloak-container> ...`; then `localhost:8080` is
+Keycloak), or use a URL that Keycloak also publishes as its hostname. The
+[demo stand](https://github.com/apacheborys/keycloak-cluster)'s `make e2e` does the first.
+
 ## All Variables
 
 | Variable | Mode | Required | Default / example |
