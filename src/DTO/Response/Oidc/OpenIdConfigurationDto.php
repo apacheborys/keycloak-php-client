@@ -681,9 +681,7 @@ final readonly class OpenIdConfigurationDto
         Assert::that($data)->keyExists($key);
         Assert::that($data[$key])->string()->notBlank()->url();
 
-        $value = $data[$key];
-
-        return $value;
+        return $data[$key];
     }
 
     /**
@@ -697,9 +695,7 @@ final readonly class OpenIdConfigurationDto
 
         Assert::that($data[$key])->string()->notBlank()->url();
 
-        $value = $data[$key];
-
-        return $value;
+        return $data[$key];
     }
 
     /**

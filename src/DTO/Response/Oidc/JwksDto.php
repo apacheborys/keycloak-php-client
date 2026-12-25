@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\DTO\Response\Oidc;
 
+use Assert\InvalidArgumentException;
 use Assert\Assert;
 
 final readonly class JwksDto
@@ -90,7 +91,7 @@ final readonly class JwksDto
             try {
                 /** @var array<string, mixed> $item */
                 $keys[] = JwkDto::fromArray($item);
-            } catch (\Assert\InvalidArgumentException) {
+            } catch (InvalidArgumentException) {
                 continue;
             }
         }

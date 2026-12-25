@@ -32,14 +32,14 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
     private array $capturedAvailableRolesForUpdate = [];
 
     public function __construct(
-        private CreateUserProfileDto $createUserProfile,
-        private OidcTokenRequestDto $tokenRequest,
-        private string $realmForDeletion = 'master',
-        private ?UpdateUserDto $updateUserDto = null,
-        private string $localUserIdAttributeName = self::DEFAULT_LOCAL_USER_ID_ATTRIBUTE_NAME,
-        private int|string|UuidInterface|null $localUserIdAttributeValue = null,
-        private ?UserRolesDto $createUserRolesDto = null,
-        private ?UserRolesDto $updateUserRolesDto = null,
+        private readonly CreateUserProfileDto $createUserProfile,
+        private readonly OidcTokenRequestDto $tokenRequest,
+        private readonly string $realmForDeletion = 'master',
+        private readonly ?UpdateUserDto $updateUserDto = null,
+        private readonly string $localUserIdAttributeName = self::DEFAULT_LOCAL_USER_ID_ATTRIBUTE_NAME,
+        private readonly int|string|UuidInterface|null $localUserIdAttributeValue = null,
+        private readonly ?UserRolesDto $createUserRolesDto = null,
+        private readonly ?UserRolesDto $updateUserRolesDto = null,
     ) {
     }
 

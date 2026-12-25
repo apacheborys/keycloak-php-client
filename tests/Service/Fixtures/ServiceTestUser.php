@@ -9,7 +9,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Ramsey\Uuid\UuidInterface;
 
-final class ServiceTestUser implements KeycloakUserInterface
+final readonly class ServiceTestUser implements KeycloakUserInterface
 {
     /**
      * @param list<string> $roles

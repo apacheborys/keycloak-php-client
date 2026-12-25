@@ -70,7 +70,8 @@ final class ClientScopeE2ETest extends E2ETestCase
                 realmAssignmentType: ClientScopeRealmAssignmentType::OPTIONAL,
             ),
         );
-        $scopeId = $this->scopeId = self::findScopeIdByName($scopeName);
+        $scopeId = self::findScopeIdByName($scopeName);
+        $this->scopeId = $scopeId;
 
         self::$httpClient->updateClientScope(
             new UpdateClientScopeDto(

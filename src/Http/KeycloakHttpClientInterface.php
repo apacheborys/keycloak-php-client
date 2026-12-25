@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Http;
 
+use Apacheborys\KeycloakPhpClient\Exception\SigningKeysUnavailableException;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwksDto;
@@ -32,7 +33,7 @@ interface KeycloakHttpClientInterface extends
     /**
      * The key set currently trusted for the realm, refreshed by the same rules.
      *
-     * @throws \Apacheborys\KeycloakPhpClient\Exception\SigningKeysUnavailableException
+     * @throws SigningKeysUnavailableException
      */
     public function getJwks(string $realm): JwksDto;
 

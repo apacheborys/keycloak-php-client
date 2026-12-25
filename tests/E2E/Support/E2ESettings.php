@@ -117,7 +117,7 @@ final readonly class E2ESettings
             passwordHashingProviders: $hashing === null
                 ? null
                 : array_values(array_filter(
-                    array_map('trim', explode(',', $hashing)),
+                    array_map(trim(...), explode(',', $hashing)),
                     static fn (string $provider): bool => $provider !== '',
                 )),
         );

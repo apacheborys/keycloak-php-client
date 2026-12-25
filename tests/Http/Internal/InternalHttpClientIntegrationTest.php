@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Http\Internal;
 
+use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\ClientScope\CreateClientScopeProtocolMapperDto;
@@ -235,7 +236,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         $client->createRole(
             new CreateRoleDto(
                 realm: 'master',
-                role: new \Apacheborys\KeycloakPhpClient\DTO\RoleDto(
+                role: new RoleDto(
                     name: 'my-role',
                     description: 'Role for test',
                 ),

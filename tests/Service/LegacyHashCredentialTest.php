@@ -31,17 +31,17 @@ final class LegacyHashCredentialTest extends TestCase
     public static function vectors(): iterable
     {
         yield 'php-argon2' => [
-            static fn () => PasswordDto::fromPhpHash('$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4'),
+            static fn (): PasswordDto => PasswordDto::fromPhpHash('$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4'),
             ['algorithm' => 'php-argon2', 'hashIterations' => 1],
             ['value' => '$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4'],
         ];
         yield 'php-bcrypt with the Symfony pre-hash' => [
-            static fn () => PasswordDto::fromPhpHash('$2y$04$kg9PyNJ3MW44qtI4AKAyCuUiT2gNRdRiHV8LhIlGe0hj2FmPb/pmq', symfonyPrehash: true),
+            static fn (): PasswordDto => PasswordDto::fromPhpHash('$2y$04$kg9PyNJ3MW44qtI4AKAyCuUiT2gNRdRiHV8LhIlGe0hj2FmPb/pmq', symfonyPrehash: true),
             ['algorithm' => 'php-bcrypt', 'hashIterations' => 4, 'additionalParameters' => ['prehash' => ['symfony-sha512']]],
             ['value' => '$2y$04$kg9PyNJ3MW44qtI4AKAyCuUiT2gNRdRiHV8LhIlGe0hj2FmPb/pmq'],
         ];
         yield 'symfony-message-digest, Symfony defaults' => [
-            static fn () => PasswordDto::symfonyMessageDigest('uMpd6NlMNM9isgxSIPKpL6qHAK2sXLRt2uCoq/klxxQP0j2eqcp10hfHqeQUHZ2qtcZ+4rS2YtJ5NPHSDvPQIA==', 'p3pp3r-S4lt'),
+            static fn (): PasswordDto => PasswordDto::symfonyMessageDigest('uMpd6NlMNM9isgxSIPKpL6qHAK2sXLRt2uCoq/klxxQP0j2eqcp10hfHqeQUHZ2qtcZ+4rS2YtJ5NPHSDvPQIA==', 'p3pp3r-S4lt'),
             [
                 'algorithm' => 'symfony-message-digest',
                 'hashIterations' => 5000,
@@ -50,7 +50,7 @@ final class LegacyHashCredentialTest extends TestCase
             ['value' => 'uMpd6NlMNM9isgxSIPKpL6qHAK2sXLRt2uCoq/klxxQP0j2eqcp10hfHqeQUHZ2qtcZ+4rS2YtJ5NPHSDvPQIA==', 'salt' => 'cDNwcDNyLVM0bHQ='],
         ];
         yield 'symfony-message-digest, unicode salt' => [
-            static fn () => PasswordDto::symfonyMessageDigest('xmeBoEG7stB9lJxs0E9bmJgs7AJ91e1TVD2/wX+0ycM=', 'соль-ü', algorithm: 'sha256'),
+            static fn (): PasswordDto => PasswordDto::symfonyMessageDigest('xmeBoEG7stB9lJxs0E9bmJgs7AJ91e1TVD2/wX+0ycM=', 'соль-ü', algorithm: 'sha256'),
             [
                 'algorithm' => 'symfony-message-digest',
                 'hashIterations' => 5000,
@@ -59,7 +59,7 @@ final class LegacyHashCredentialTest extends TestCase
             ['value' => 'xmeBoEG7stB9lJxs0E9bmJgs7AJ91e1TVD2/wX+0ycM=', 'salt' => '0YHQvtC70Ywtw7w='],
         ];
         yield 'symfony-message-digest, hex, unsalted' => [
-            static fn () => PasswordDto::symfonyMessageDigest(
+            static fn (): PasswordDto => PasswordDto::symfonyMessageDigest(
                 'be5ef7679d88ab9a9045f6267e55f5e5784b4b8cd764b5cd855a5244f91c626953cd46c43d7668873fd6efbd3b221249315580031963472a078781fe046e62ae',
                 null,
                 iterations: 1,
@@ -73,7 +73,7 @@ final class LegacyHashCredentialTest extends TestCase
             ['value' => 'be5ef7679d88ab9a9045f6267e55f5e5784b4b8cd764b5cd855a5244f91c626953cd46c43d7668873fd6efbd3b221249315580031963472a078781fe046e62ae'],
         ];
         yield 'symfony-pbkdf2, Symfony defaults' => [
-            static fn () => PasswordDto::symfonyPbkdf2('bFnJ+XiAA3zFzePxbmJEy6eT6JIHBzOsYO9zIAuMwlKTxHn+x4NQmQ==', 'p3pp3r-S4lt'),
+            static fn (): PasswordDto => PasswordDto::symfonyPbkdf2('bFnJ+XiAA3zFzePxbmJEy6eT6JIHBzOsYO9zIAuMwlKTxHn+x4NQmQ==', 'p3pp3r-S4lt'),
             [
                 'algorithm' => 'symfony-pbkdf2',
                 'hashIterations' => 1000,
@@ -84,12 +84,12 @@ final class LegacyHashCredentialTest extends TestCase
             ['value' => 'bFnJ+XiAA3zFzePxbmJEy6eT6JIHBzOsYO9zIAuMwlKTxHn+x4NQmQ==', 'salt' => 'cDNwcDNyLVM0bHQ='],
         ];
         yield 'md5' => [
-            static fn () => PasswordDto::md5('9cc2ae8a1ba7a93da39b46fc1019c481'),
+            static fn (): PasswordDto => PasswordDto::md5('9cc2ae8a1ba7a93da39b46fc1019c481'),
             ['algorithm' => 'md5', 'hashIterations' => 1],
             ['value' => '9cc2ae8a1ba7a93da39b46fc1019c481'],
         ];
         yield 'deprecated bcrypt case with an empty salt (0.4 shape)' => [
-            static fn () => new PasswordDto(
+            static fn (): PasswordDto => new PasswordDto(
                 hashedPassword: '$2y$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO',
                 hashAlgorithm: HashAlgorithm::BCRYPT,
                 hashIterations: 4,

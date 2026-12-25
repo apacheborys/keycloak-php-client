@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\E2E\Support;
 
+use PHPUnit\Event\Code\Throwable;
 use PHPUnit\Event\Code\Test;
 use PHPUnit\Event\Code\TestMethod;
 use PHPUnit\Event\Test\AfterLastTestMethodErrored;
@@ -146,7 +147,7 @@ final class E2EStandExtension implements Extension
     /**
      * @internal
      */
-    public static function describe(\PHPUnit\Event\Code\Throwable $throwable): string
+    public static function describe(Throwable $throwable): string
     {
         $message = $throwable->className() . ': ' . $throwable->message();
 

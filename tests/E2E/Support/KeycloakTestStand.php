@@ -34,9 +34,9 @@ final class KeycloakTestStand
         'manage-clients',
     ];
 
-    private NativePsr18Client $http;
-    private SimpleRequestFactory $requests;
-    private SimpleStreamFactory $streams;
+    private readonly NativePsr18Client $http;
+    private readonly SimpleRequestFactory $requests;
+    private readonly SimpleStreamFactory $streams;
 
     private ?string $realm = null;
     private ?string $clientUuid = null;
@@ -161,7 +161,7 @@ final class KeycloakTestStand
 
         return [
             'version' => $version,
-            'hashing' => is_array($hashing) ? array_map('strval', array_keys($hashing)) : [],
+            'hashing' => is_array($hashing) ? array_map(strval(...), array_keys($hashing)) : [],
         ];
     }
 
