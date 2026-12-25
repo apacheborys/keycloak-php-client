@@ -46,6 +46,10 @@
         "phpstan": "phpstan analyse -c phpstan.neon --memory-limit=512M",
         "rector": "rector process --dry-run",
         "test": "phpunit",
+        "test:coverage": [
+            "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-clover build/coverage/clover.xml",
+            "@php scripts/check-coverage.php build/coverage/clover.xml 85"
+        ],
         "test:e2e": "phpunit --testsuite e2e --log-junit build/e2e/junit.xml",
         "check": [
             "@cs:check",
