@@ -106,7 +106,7 @@ Keycloak), or use a URL that Keycloak also publishes as its hostname. The
 | `KEYCLOAK_E2E_ADMIN_PASSWORD` | 2 | yes | |
 | `KEYCLOAK_E2E_ADMIN_REALM` | 2 | no | `master` |
 | `KEYCLOAK_E2E_ADMIN_CLIENT_ID` | 2 | no | `admin-cli` |
-| `KEYCLOAK_E2E_PASSWORD_HASHING_PROVIDERS` | both | no | detected from the server; e.g. `bcrypt` |
+| `KEYCLOAK_E2E_PASSWORD_HASHING_PROVIDERS` | both | no | detected from the server; e.g. `php-bcrypt,symfony-message-digest` |
 | `KEYCLOAK_E2E_REPORT` | both | no | `build/e2e/report.json` |
 
 If any mode-1 variable is set, mode 1 is used and administrator variables are ignored.
@@ -141,7 +141,7 @@ The PHPUnit exit code is `0` only when no test failed or errored. Scripts should
         "realm": "keycloak-php-client-e2e-20261117-200215-2c1e67",
         "clientId": "keycloak-php-client-e2e",
         "version": "26.0.5",
-        "passwordHashingProviders": ["argon2", "pbkdf2-sha512", "bcrypt", "..."]
+        "passwordHashingProviders": ["argon2", "pbkdf2-sha512", "php-bcrypt", "..."]
     },
     "stand": { "provisioned": true, "provisioningError": null, "cleanup": "succeeded", "cleanupError": null },
     "notes": [],
@@ -177,7 +177,7 @@ jq -r '.problems[]' build/e2e/report.json
 | Test class | Scenario |
 |---|---|
 | `ConnectivityE2ETest` | Client Credentials token, JWT verification with the configured realm issuer and realm-management audience (valid and tampered), OIDC discovery, JWKS, realm listing, `401`/`404` mapping to typed exceptions |
-| `UserLifecycleE2ETest` | User management through the service facade: `ensureUserIdentifierAttribute` (idempotent, claim exposed through the realm `profile` scope) -> `createUser` with role sync -> `findUser` by local identifier only -> `searchUsers` -> `loginUser` (roles and identifier claim present in the real access token) -> `verifyJwt` -> `refreshToken` -> wrong password -> `updateUser` (profile change and role replacement) -> `deleteUser`; plus importing a user with a **bcrypt** password hash and logging in with the original password |
+| `UserLifecycleE2ETest` | User management through the service facade: `ensureUserIdentifierAttribute` (idempotent, claim exposed through the realm `profile` scope) -> `createUser` with role sync -> `findUser` by local identifier only -> `searchUsers` -> `loginUser` (roles and identifier claim present in the real access token) -> `verifyJwt` -> `refreshToken` -> wrong password -> `updateUser` (profile change and role replacement) -> `deleteUser`; plus importing users with a PHP **bcrypt** hash and a salted Symfony **message digest**, and logging in with the original password |
 | `ClientScopeE2ETest` | Client scope create/read/update/delete with realm assignment, protocol mapper create/update/delete |
 | `UserProfileManagementE2ETest` | Realm Settings -> User profile through `UserProfileManagementHttpClientInterface` alone, without the service layer: read the profile, create/update/delete an attribute group, create an attribute carrying every console field (display name, group, "Enabled when", "Required for"/"Required when", permissions, multivalued, annotations, validators), set and remove single annotations, the scalar
 representation of an annotation surviving a rewrite, an unknown input type being refused on declaration
@@ -211,10 +211,12 @@ value matches - the affected tests are **skipped** with a message naming the att
 pattern, instead of failing inside a user-creation call. Make that attribute optional for the `admin`
 role, or use a different realm.
 
-The bcrypt import test needs a `bcrypt` password-hashing provider. Stock Keycloak ships `pbkdf2*` and `argon2*` only;
-`bcrypt`, `md5` and `argon` (the names `HashAlgorithm` uses) come from a custom provider extension. The suite reads the
-provider list from `/admin/serverinfo` (in mode 1 with the API client's token). If that is not possible it skips the
-test with a hint; set `KEYCLOAK_E2E_PASSWORD_HASHING_PROVIDERS=bcrypt` when you know the server supports it.
+The import tests need the `php-bcrypt` and `symfony-message-digest` password-hashing providers. Stock Keycloak ships
+`pbkdf2*` and `argon2*` only; these come from
+[keycloak-legacy-hash](https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension). The suite reads
+the provider list from `/admin/serverinfo` (in mode 1 with the API client's token). If that is not possible, it skips
+each test with a hint. Set `KEYCLOAK_E2E_PASSWORD_HASHING_PROVIDERS=php-bcrypt,symfony-message-digest` when you know the
+server has them.
 
 JWT verification uses expected values from the stand configuration, not from the
 token being checked. The client-credentials test expects the realm-management

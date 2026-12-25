@@ -18,7 +18,6 @@ use Apacheborys\KeycloakPhpClient\Model\KeycloakCredential;
 use Apacheborys\KeycloakPhpClient\Service\Internal\KeycloakUserLookup;
 use Apacheborys\KeycloakPhpClient\Service\Internal\LocalUserIdentifier;
 use Apacheborys\KeycloakPhpClient\Service\Internal\LocalUserMapperResolver;
-use Apacheborys\KeycloakPhpClient\ValueObject\HashAlgorithm;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakCredentialType;
 use LogicException;
 use Override;
@@ -482,58 +481,43 @@ final readonly class KeycloakUserManagementService implements
         );
     }
 
-    private function buildCredentialData(PasswordDto $passwordDto): string
-    {
-        $hashContext = $this->buildHashContext(passwordDto: $passwordDto);
-
-        $credentialsData = json_encode(
-            value: [
-                'algorithm' => $hashContext['algorithm'],
-                'hashIterations' => $hashContext['hashIterations'],
-            ],
-            flags: JSON_THROW_ON_ERROR,
-        );
-
-        return $credentialsData;
-    }
-
-    private function buildSecretData(PasswordDto $passwordDto): string
-    {
-        $hashContext = $this->buildHashContext(passwordDto: $passwordDto);
-
-        $secretData = json_encode(
-            value: [
-                'value' => $this->requireHashedPassword(passwordDto: $passwordDto),
-                'salt' => $hashContext['salt'],
-            ],
-            flags: JSON_THROW_ON_ERROR,
-        );
-
-        return $secretData;
-    }
-
     /**
-     * @return array{algorithm: string, hashIterations: int, salt: string}
+     * Keycloak's credentialData: the algorithm id, informational iterations, and the parameters the hash string does
+     * not carry (`additionalParameters`, a list of strings per key, as Keycloak stores it).
      */
-    private function buildHashContext(PasswordDto $passwordDto): array
+    private function buildCredentialData(PasswordDto $passwordDto): string
     {
         $hashAlgorithm = $passwordDto->getHashAlgorithm();
         if ($hashAlgorithm === null) {
             throw new LogicException('Hash algorithm is required to build credentials data');
         }
 
-        return match ($hashAlgorithm) {
-            HashAlgorithm::ARGON, HashAlgorithm::BCRYPT => [
-                'algorithm' => $hashAlgorithm->value,
-                'hashIterations' => $this->requireHashIterations(passwordDto: $passwordDto),
-                'salt' => $this->requireHashSalt(passwordDto: $passwordDto),
-            ],
-            HashAlgorithm::MD5 => [
-                'algorithm' => $hashAlgorithm->value,
-                'hashIterations' => 1,
-                'salt' => '',
-            ],
-        };
+        $credentialData = [
+            'algorithm' => $hashAlgorithm->value,
+            'hashIterations' => $passwordDto->getHashIterations() ?? 1,
+        ];
+        if ($passwordDto->getHashParameters() !== []) {
+            $credentialData['additionalParameters'] = array_map(
+                static fn (string|int $value): array => [(string) $value],
+                $passwordDto->getHashParameters(),
+            );
+        }
+
+        return json_encode(value: $credentialData, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Keycloak's secretData: the hash and, when there is one, the salt. Keycloak reads `salt` as base64.
+     */
+    private function buildSecretData(PasswordDto $passwordDto): string
+    {
+        $secretData = ['value' => $this->requireHashedPassword(passwordDto: $passwordDto)];
+        $salt = $passwordDto->getHashSalt();
+        if ($salt !== null && $salt !== '') {
+            $secretData['salt'] = base64_encode($salt);
+        }
+
+        return json_encode(value: $secretData, flags: JSON_THROW_ON_ERROR);
     }
 
     private function requireHashedPassword(PasswordDto $passwordDto): string
@@ -544,26 +528,6 @@ final readonly class KeycloakUserManagementService implements
         }
 
         return $hashedPassword;
-    }
-
-    private function requireHashIterations(PasswordDto $passwordDto): int
-    {
-        $hashIterations = $passwordDto->getHashIterations();
-        if ($hashIterations === null) {
-            throw new LogicException('Hash iterations are required to build credentials data');
-        }
-
-        return $hashIterations;
-    }
-
-    private function requireHashSalt(PasswordDto $passwordDto): string
-    {
-        $hashSalt = $passwordDto->getHashSalt();
-        if ($hashSalt === null) {
-            throw new LogicException('Hash salt is required to build credentials data');
-        }
-
-        return $hashSalt;
     }
 
     /**

@@ -9,6 +9,44 @@ Design decisions behind these changes are recorded in
 [keycloak-cluster/docs/architecture](https://github.com/apacheborys/keycloak-cluster/blob/main/docs/architecture/README.md)
 (ADR 0003–0008).
 
+## [Unreleased] — 0.5.0
+
+Imports PHP and Symfony password hashes through
+[keycloak-legacy-hash](https://github.com/apacheborys/keycloak-legacy-password-hash-provider-extension) 0.1
+(keycloak-cluster ADR 0011, TDD-003 §4.6). Guide: [Importing password hashes](docs/importing-password-hashes.md).
+
+### Added
+
+- `HashAlgorithm` cases for the provider's ids: `PHP_ARGON2`, `PHP_BCRYPT`, `SYMFONY_MESSAGE_DIGEST`,
+  `SYMFONY_PBKDF2`.
+- `PasswordDto` named constructors that choose the id and reject a malformed hash at once:
+  - `fromPhpHash($hash, $symfonyPrehash)`;
+  - `symfonyMessageDigest(...)`;
+  - `symfonyPbkdf2(...)`;
+  - `md5($hash)`.
+- `PasswordDto::$hashParameters`, sent as Keycloak's `credentialData.additionalParameters`.
+
+### Fixed
+
+- **The salt is sent base64-encoded**, because Keycloak decodes `secretData.salt` as base64. On 0.4, a user imported
+  with a salt could not log in.
+  - Upgrading: pass the salt as stored. If you base64-encoded it yourself to work around this, stop.
+  - An empty salt is no longer sent.
+
+### Changed
+
+- `PasswordDto` no longer requires `hashIterations` and `hashSalt` for a hash; `hashIterations` is informational.
+  Building a credential no longer throws when they are missing.
+
+### Deprecated
+
+- `HashAlgorithm::BCRYPT` and `HashAlgorithm::ARGON`. They still work: the provider keeps `bcrypt` and `argon` as
+  aliases. Upgrading: replace
+  `new PasswordDto(hashedPassword: $h, hashAlgorithm: HashAlgorithm::BCRYPT, hashIterations: ..., hashSalt: '')`
+  (and the `ARGON` form) with `PasswordDto::fromPhpHash($h)`.
+- The old `extension-password-hashprovider` 0.0.1 jar knows only `bcrypt`, `argon` and `md5`. Install
+  keycloak-legacy-hash 0.1 before you use the new ids.
+
 ## [0.4.0] — 2026-12-25
 
 Works with Keycloak 26.8 (checked on 26.8.4) and still with 26.0 (26.0.5).

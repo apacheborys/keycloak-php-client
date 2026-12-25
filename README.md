@@ -45,6 +45,8 @@ Everything else is in [`docs/`](docs/README.md):
   is resolved, role sync.
 - [Service layer](docs/service-layer.md): the application-facing API (`KeycloakServiceInterface`) and JWT
   acceptance with issuer and audience allowlists.
+- [Importing password hashes](docs/importing-password-hashes.md): moving users with their PHP or Symfony password
+  hashes, so they keep their passwords.
 - [HTTP layer](docs/http-layer.md): transport clients, typed exceptions and their safe diagnostic context.
 - [Signing-key cache](docs/signing-key-cache.md): caching keys and discovery, choosing a pool, warm-up and refresh.
 - [Client credentials token flow](docs/client-credentials-token-flow.md),

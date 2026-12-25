@@ -21,7 +21,6 @@ use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ESettings;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ETestCase;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2EUserMapper;
 use Apacheborys\KeycloakPhpClient\Tests\Service\Fixtures\ServiceTestUser;
-use Apacheborys\KeycloakPhpClient\ValueObject\HashAlgorithm;
 use Apacheborys\KeycloakPhpClient\ValueObject\OidcGrantType;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
@@ -251,56 +250,87 @@ final class UserLifecycleE2ETest extends E2ETestCase
     #[Depends('testIdentifierAttributeIsDeclaredAndExposedInJwt')]
     public function testImportedUserWithBcryptHashCanLogInWithOriginalPassword(): void
     {
-        if (!self::$config->supportsPasswordHashing(HashAlgorithm::BCRYPT->value)) {
+        $plainPassword = 'Imported-' . self::$runId . '-Secret!';
+
+        // Same shape as a migration payload: the application only knows the hash, never the password.
+        $this->assertImportedHashLogsIn(
+            'bcrypt',
+            PasswordDto::fromPhpHash(password_hash($plainPassword, PASSWORD_BCRYPT, ['cost' => 4])),
+            $plainPassword,
+        );
+    }
+
+    /**
+     * Symfony's MessageDigestPasswordHasher with a per-user salt: the salt reaches Keycloak base64-encoded, as Keycloak
+     * decodes it (keycloak-cluster TDD-003 §4.6). Before 0.5 the client sent it raw, and such a user could not log in.
+     */
+    #[Depends('testIdentifierAttributeIsDeclaredAndExposedInJwt')]
+    public function testImportedUserWithSaltedMessageDigestCanLogInWithOriginalPassword(): void
+    {
+        $plainPassword = 'Digest-' . self::$runId . '-Secret!';
+        $salt = 'salt-' . self::$runId;
+
+        // MessageDigestPasswordHasher::hash() with its defaults: sha512, 5000 iterations, base64.
+        $salted = $plainPassword . '{' . $salt . '}';
+        $digest = hash('sha512', $salted, true);
+        for ($i = 1; $i < 5000; ++$i) {
+            $digest = hash('sha512', $digest . $salted, true);
+        }
+
+        $this->assertImportedHashLogsIn(
+            'digest',
+            PasswordDto::symfonyMessageDigest(base64_encode($digest), $salt),
+            $plainPassword,
+        );
+    }
+
+    private function assertImportedHashLogsIn(string $name, PasswordDto $password, string $plainPassword): void
+    {
+        $providerId = $password->getHashAlgorithm()?->value ?? '';
+        if (!self::$config->supportsPasswordHashing($providerId)) {
             self::markTestSkipped(sprintf(
-                'No "bcrypt" password-hashing provider known for this Keycloak (not part of stock Keycloak; '
-                . 'needs a custom provider). Known providers: [%s]. If the server has it, set %s=bcrypt.',
+                'No "%s" password-hashing provider known for this Keycloak (not part of stock Keycloak; it comes from '
+                . 'keycloak-legacy-hash). Known providers: [%s]. If the server has it, set %s=%s.',
+                $providerId,
                 implode(', ', self::$config->passwordHashingProviders),
                 E2ESettings::ENV_PASSWORD_HASHING_PROVIDERS,
+                $providerId,
             ));
         }
 
-        $plainPassword = 'Imported-' . self::$runId . '-Secret!';
         $importedUser = new ServiceTestUser(
             keycloakId: null,
-            username: self::resourceName('imported'),
-            email: self::resourceName('imported') . '@example.test',
+            username: self::resourceName('imported-' . $name),
+            email: self::resourceName('imported-' . $name) . '@example.test',
             firstName: 'Imported',
             lastName: 'E2E',
             roles: [], // no role sync for this user
-            id: 'imported-' . self::$runId,
+            id: 'imported-' . $name . '-' . self::$runId,
         );
 
-        // Same shape as a migration payload: the application only knows the hash, never the password.
-        $created = self::$service->createUser(
-            $importedUser,
-            new PasswordDto(
-                hashedPassword: password_hash($plainPassword, PASSWORD_BCRYPT, ['cost' => 12]),
-                hashAlgorithm: HashAlgorithm::BCRYPT,
-                hashIterations: 12,
-                hashSalt: '',
-            ),
-        );
+        $created = self::$service->createUser($importedUser, $password);
         self::$importedUserId = $created->getId();
 
-        $tokens = self::$service->loginUser($importedUser, $plainPassword);
-        self::assertTrue($tokens->getAccessToken()->getPayload()->getSub()->equals($created->getId()));
-
         try {
-            self::$service->loginUser($importedUser, 'wrong-' . $plainPassword);
-            self::fail('Login with a wrong password must be rejected for an imported user.');
-        } catch (KeycloakAuthenticationException) {
-            // expected
-        }
+            $tokens = self::$service->loginUser($importedUser, $plainPassword);
+            self::assertTrue($tokens->getAccessToken()->getPayload()->getSub()->equals($created->getId()));
 
-        self::$service->deleteUser(
-            new ServiceTestUser(
-                keycloakId: $created->getKeycloakId(),
-                username: $importedUser->getUsername(),
-                email: $importedUser->getEmail(),
-                id: $importedUser->getId(),
-            ),
-        );
+            try {
+                self::$service->loginUser($importedUser, 'wrong-' . $plainPassword);
+                self::fail('Login with a wrong password must be rejected for an imported user.');
+            } catch (KeycloakAuthenticationException) {
+                // expected
+            }
+        } finally {
+            self::$service->deleteUser(
+                new ServiceTestUser(
+                    keycloakId: $created->getKeycloakId(),
+                    username: $importedUser->getUsername(),
+                    email: $importedUser->getEmail(),
+                    id: $importedUser->getId(),
+                ),
+            );
+        }
     }
 
     /**

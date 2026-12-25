@@ -6,11 +6,16 @@ namespace Apacheborys\KeycloakPhpClient\Tests\DTO;
 
 use Apacheborys\KeycloakPhpClient\DTO\PasswordDto;
 use Apacheborys\KeycloakPhpClient\ValueObject\HashAlgorithm;
-use Assert\InvalidArgumentException;
+use Assert\InvalidArgumentException as AssertionFailed;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PasswordDtoTest extends TestCase
 {
+    private const string ARGON2ID = '$argon2id$v=19$m=1024,t=1,p=1$WTF5UE5tZ2dVMFlMdlQuNw$bd1zhtywNxoLr7fX/h77A7x1NtoMBhnEohyZ+k0P/Q4';
+    private const string ARGON2I = '$argon2i$v=19$m=1024,t=1,p=1$WFVqeWFFYndKZURNb28zRw$RqGdQX7k9+QkLrV+aQAYBJOhbYNSvrnE5c53zhZX124';
+    private const string BCRYPT = '$2y$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO';
+
     public function testPlainPasswordOnlyIsAccepted(): void
     {
         $dto = new PasswordDto(plainPassword: 'secret');
@@ -18,33 +23,128 @@ final class PasswordDtoTest extends TestCase
         self::assertSame('secret', $dto->getPlainPassword());
         self::assertNull($dto->getHashedPassword());
         self::assertNull($dto->getHashAlgorithm());
+        self::assertSame([], $dto->getHashParameters());
     }
 
-    public function testHashedPasswordWithAlgorithmIsAccepted(): void
+    public function testHashWithoutIterationsAndSaltIsAccepted(): void
     {
-        $dto = new PasswordDto(
-            hashedPassword: 'hash',
-            hashAlgorithm: HashAlgorithm::BCRYPT,
-            hashIterations: 10,
-            hashSalt: 'salt',
-        );
+        $dto = new PasswordDto(hashedPassword: self::BCRYPT, hashAlgorithm: HashAlgorithm::BCRYPT);
 
-        self::assertNull($dto->getPlainPassword());
-        self::assertSame('hash', $dto->getHashedPassword());
         self::assertSame(HashAlgorithm::BCRYPT, $dto->getHashAlgorithm());
-        self::assertSame(10, $dto->getHashIterations());
-        self::assertSame('salt', $dto->getHashSalt());
+        self::assertNull($dto->getHashIterations());
+        self::assertNull($dto->getHashSalt());
     }
 
-    public function testInvalidCombinationThrows(): void
+    public function testNeitherPasswordNorHashThrows(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(AssertionFailed::class);
 
-        new PasswordDto(
-            hashedPassword: 'hash',
-            hashAlgorithm: HashAlgorithm::BCRYPT,
-            hashIterations: null,
-            hashSalt: null,
+        new PasswordDto(hashedPassword: 'hash');
+    }
+
+    public function testEmptyHashThrows(): void
+    {
+        $this->expectException(AssertionFailed::class);
+
+        new PasswordDto(hashedPassword: '', hashAlgorithm: HashAlgorithm::MD5);
+    }
+
+    /**
+     * @return iterable<string, array{string, bool, HashAlgorithm, int, array<string, string>}>
+     */
+    public static function phpHashes(): iterable
+    {
+        yield 'argon2id' => [self::ARGON2ID, false, HashAlgorithm::PHP_ARGON2, 1, []];
+        yield 'argon2i' => [self::ARGON2I, false, HashAlgorithm::PHP_ARGON2, 1, []];
+        yield 'argon2id ignores the Symfony flag' => [self::ARGON2ID, true, HashAlgorithm::PHP_ARGON2, 1, []];
+        yield 'bcrypt $2y$' => [self::BCRYPT, false, HashAlgorithm::PHP_BCRYPT, 4, []];
+        yield 'bcrypt $2a$' => ['$2a$' . substr(self::BCRYPT, 4), false, HashAlgorithm::PHP_BCRYPT, 4, []];
+        yield 'bcrypt $2b$ from Symfony' => [
+            '$2b$' . substr(self::BCRYPT, 4), true, HashAlgorithm::PHP_BCRYPT, 4, ['prehash' => 'symfony-sha512'],
+        ];
+    }
+
+    /**
+     * @param array<string, string> $parameters
+     */
+    #[DataProvider('phpHashes')]
+    public function testFromPhpHashDetectsTheAlgorithm(
+        string $hash,
+        bool $symfony,
+        HashAlgorithm $algorithm,
+        int $iterations,
+        array $parameters,
+    ): void {
+        $dto = PasswordDto::fromPhpHash($hash, symfonyPrehash: $symfony);
+
+        self::assertSame($hash, $dto->getHashedPassword());
+        self::assertSame($algorithm, $dto->getHashAlgorithm());
+        self::assertSame($iterations, $dto->getHashIterations());
+        self::assertNull($dto->getHashSalt());
+        self::assertSame($parameters, $dto->getHashParameters());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function notPhpHashes(): iterable
+    {
+        yield 'argon2d' => [str_replace('argon2id', 'argon2d', self::ARGON2ID)];
+        yield 'bcrypt $2x$' => ['$2x$' . substr(self::BCRYPT, 4)];
+        yield 'bcrypt truncated' => [substr(self::BCRYPT, 0, -1)];
+        yield 'md5' => ['9cc2ae8a1ba7a93da39b46fc1019c481'];
+        yield 'empty' => [''];
+        yield 'trailing newline' => [self::BCRYPT . "\n"];
+    }
+
+    #[DataProvider('notPhpHashes')]
+    public function testFromPhpHashRejectsOtherStrings(string $hash): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        PasswordDto::fromPhpHash($hash);
+    }
+
+    public function testSymfonyMessageDigestDefaultsMatchSymfony(): void
+    {
+        $dto = PasswordDto::symfonyMessageDigest('uMpd6NlMNM9isgxSIPKpL6qHAK2sXLRt2uCoq/klxxQP0j2eqcp10hfHqeQUHZ2qtcZ+4rS2YtJ5NPHSDvPQIA==', 'p3pp3r-S4lt');
+
+        self::assertSame(HashAlgorithm::SYMFONY_MESSAGE_DIGEST, $dto->getHashAlgorithm());
+        self::assertSame(5000, $dto->getHashIterations());
+        self::assertSame('p3pp3r-S4lt', $dto->getHashSalt());
+        self::assertSame(
+            ['hashAlgorithm' => 'sha512', 'iterations' => 5000, 'encoding' => 'base64'],
+            $dto->getHashParameters(),
         );
+    }
+
+    /**
+     * @return iterable<string, array{callable(): PasswordDto}>
+     */
+    public static function invalidSymfonyHashes(): iterable
+    {
+        yield 'digest: unknown algorithm' => [static fn () => PasswordDto::symfonyMessageDigest('YQ==', null, algorithm: 'whirlpool')];
+        yield 'digest: zero iterations' => [static fn () => PasswordDto::symfonyMessageDigest('YQ==', null, iterations: 0)];
+        yield 'digest: brace in salt' => [static fn () => PasswordDto::symfonyMessageDigest('YQ==', 'a{b')];
+        yield 'digest: not base64' => [static fn () => PasswordDto::symfonyMessageDigest('not base64!', null)];
+        yield 'digest: not hex' => [static fn () => PasswordDto::symfonyMessageDigest('abc', null, base64: false)];
+        yield 'digest: empty' => [static fn () => PasswordDto::symfonyMessageDigest('', null)];
+        yield 'pbkdf2: md5 is not offered by Symfony' => [static fn () => PasswordDto::symfonyPbkdf2('YQ==', null, algorithm: 'md5')];
+        yield 'pbkdf2: key length 0' => [static fn () => PasswordDto::symfonyPbkdf2('YQ==', null, keyLength: 0)];
+        yield 'pbkdf2: key length 513' => [static fn () => PasswordDto::symfonyPbkdf2('YQ==', null, keyLength: 513)];
+        yield 'pbkdf2: zero iterations' => [static fn () => PasswordDto::symfonyPbkdf2('YQ==', null, iterations: 0)];
+        yield 'md5: 31 characters' => [static fn () => PasswordDto::md5('9cc2ae8a1ba7a93da39b46fc1019c48')];
+        yield 'md5: not hex' => [static fn () => PasswordDto::md5('zcc2ae8a1ba7a93da39b46fc1019c481')];
+    }
+
+    /**
+     * @param callable(): PasswordDto $build
+     */
+    #[DataProvider('invalidSymfonyHashes')]
+    public function testNamedConstructorsRejectMalformedInput(callable $build): void
+    {
+        $this->expectException(AssertionFailed::class);
+
+        $build();
     }
 }
