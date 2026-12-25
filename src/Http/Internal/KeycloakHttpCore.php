@@ -23,6 +23,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use RuntimeException;
 use TypeError;
+use UnexpectedValueException;
 
 final readonly class KeycloakHttpCore
 {
@@ -105,6 +106,36 @@ final readonly class KeycloakHttpCore
                 response: $response,
                 responseBody: $this->readResponseBody($response),
             ),
+        );
+    }
+
+    /**
+     * Like mapJsonResponse(), for endpoints whose body is a JSON object.
+     *
+     * @template T
+     * @param callable(array<string, mixed>): T $mapper
+     * @return T
+     */
+    public function mapJsonObjectResponse(
+        RequestInterface $request,
+        ResponseInterface $response,
+        callable $mapper,
+    ): mixed {
+        return $this->mapJsonResponse(
+            request: $request,
+            response: $response,
+            mapper: static function (array $data) use ($mapper): mixed {
+                $object = [];
+                foreach ($data as $key => $value) {
+                    if (!is_string($key)) {
+                        throw new UnexpectedValueException('Expected a JSON object.');
+                    }
+
+                    $object[$key] = $value;
+                }
+
+                return $mapper($object);
+            },
         );
     }
 

@@ -50,7 +50,6 @@ final readonly class AttributeAnnotationsDto
         $checked = [];
         foreach ($annotations as $name => $value) {
             Assert::that($name)->string()->notBlank('An annotation key must not be blank.');
-            /** @var string $name */
             $checked[$name] = self::normalize($value);
             self::assertValue(name: $name, value: $checked[$name]);
         }
@@ -68,7 +67,6 @@ final readonly class AttributeAnnotationsDto
         $kept = [];
         foreach ($annotations as $key => $value) {
             Assert::that($key)->string()->notBlank();
-            /** @var string $key */
             $kept[$key] = $value;
         }
 
@@ -370,7 +368,6 @@ final readonly class AttributeAnnotationsDto
     private static function assertCount(mixed $value, string $name): void
     {
         Assert::that($value)->integerish(sprintf('Annotation "%s" must be an integer.', $name));
-        /** @var int|string $value */
         Assert::that((int) $value)->greaterOrEqualThan(0, sprintf('Annotation "%s" must not be negative.', $name));
     }
 

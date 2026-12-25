@@ -74,7 +74,7 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
         );
 
         $response = $this->httpCore->sendRequest(request: $request);
-        return $this->httpCore->mapJsonResponse(
+        return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
             mapper: static fn (array $data): KeycloakUser => KeycloakUser::fromArray(data: $data),

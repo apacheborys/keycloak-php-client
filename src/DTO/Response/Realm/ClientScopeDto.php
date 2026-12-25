@@ -137,7 +137,6 @@ final readonly class ClientScopeDto
 
         if (array_key_exists('id', $data) && $data['id'] !== null) {
             Assert::that($data['id'])->string()->notBlank();
-            /** @var string $id */
             $id = $data['id'];
             Assert::that(Uuid::isValid($id))->true();
         }
@@ -168,8 +167,6 @@ final readonly class ClientScopeDto
         foreach ($data as $key => $value) {
             Assert::that($key)->string()->notBlank();
             Assert::that($value)->scalar();
-            /** @var string $key */
-            /** @var scalar $value */
             $result[$key] = (string) $value;
         }
 

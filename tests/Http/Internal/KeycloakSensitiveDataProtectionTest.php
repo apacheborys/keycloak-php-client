@@ -23,7 +23,7 @@ final class KeycloakSensitiveDataProtectionTest extends TestCase
 {
     public function testAuthenticationExceptionDoesNotLeakAuthorizationHeaderToken(): void
     {
-        $core = $this->createCore($this->createStub(ClientInterface::class));
+        $core = $this->createCore(self::createStub(ClientInterface::class));
         $request = $core->createRequest(
             method: 'GET',
             endpoint: 'https://keycloak.example/admin/realms/master/users?safe=value',

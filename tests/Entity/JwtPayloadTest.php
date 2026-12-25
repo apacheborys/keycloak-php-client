@@ -6,6 +6,7 @@ namespace Apacheborys\KeycloakPhpClient\Tests\Entity;
 
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class JwtPayloadTest extends TestCase
@@ -69,5 +70,43 @@ final class JwtPayloadTest extends TestCase
         $this->expectException(\Assert\InvalidArgumentException::class);
 
         JsonWebToken::fromRawToken(JwtTestFactory::buildJwtToken(payloadOverrides: ['jti' => '']));
+    }
+
+    public function testKeepsTheRolesOfEveryClient(): void
+    {
+        $token = JsonWebToken::fromRawToken(JwtTestFactory::buildJwtToken());
+
+        self::assertSame(
+            ['backend' => ['roles' => ['role']], 'account' => ['roles' => ['role']]],
+            $token->getPayload()->getResourceAccess(),
+        );
+        self::assertSame(['roles' => ['role']], $token->getPayload()->getRealmAccess());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function malformedClaims(): iterable
+    {
+        yield 'realm role is not a string' => [['realm_access' => ['roles' => ['role', 7]]]];
+        yield 'client role is not a string' => [['resource_access' => ['account' => ['roles' => [['x']]]]]];
+        yield 'client entry has no roles' => [
+            ['resource_access' => ['account' => ['roles' => []], 'backend' => ['scopes' => []]]],
+        ];
+        yield 'client id is not a string' => [['client_id' => 42]];
+        yield 'client host is not a string' => [['clientHost' => ['127.0.0.1']]];
+        yield 'client address is not a string' => [['clientAddress' => false]];
+        yield 'subject is not a string' => [['sub' => 92]];
+    }
+
+    /**
+     * @param array<string, mixed> $overrides
+     */
+    #[DataProvider('malformedClaims')]
+    public function testRejectsAMalformedClaimWithAnAssertionError(array $overrides): void
+    {
+        $this->expectException(\Assert\InvalidArgumentException::class);
+
+        JsonWebToken::fromRawToken(JwtTestFactory::buildJwtToken(payloadOverrides: $overrides));
     }
 }

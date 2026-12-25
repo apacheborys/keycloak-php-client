@@ -88,7 +88,6 @@ final class PhpMockServer
      */
     public function setScenario(array $scenario): void
     {
-        /** @var string $encoded */
         $encoded = json_encode($scenario, JSON_THROW_ON_ERROR);
         file_put_contents($this->scenarioFile, $encoded);
         file_put_contents($this->stateFile, '');

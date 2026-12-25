@@ -44,7 +44,7 @@ final readonly class OidcInteractionHttpClient implements OidcInteractionHttpCli
         $request = $this->httpCore->createRequest(method: 'GET', endpoint: $endpoint);
 
         $response = $this->httpCore->sendRequest(request: $request);
-        return $this->httpCore->mapJsonResponse(
+        return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
             mapper: static fn (array $data): OpenIdConfigurationDto => OpenIdConfigurationDto::fromArray(data: $data),
@@ -60,7 +60,7 @@ final readonly class OidcInteractionHttpClient implements OidcInteractionHttpCli
         );
 
         $response = $this->httpCore->sendRequest(request: $request);
-        return $this->httpCore->mapJsonResponse(
+        return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
             mapper: static fn (array $data): JwksDto => JwksDto::fromArray(data: $data),

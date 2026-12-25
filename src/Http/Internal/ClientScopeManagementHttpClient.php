@@ -80,7 +80,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
         );
 
         $response = $this->httpCore->sendRequest(request: $request);
-        return $this->httpCore->mapJsonResponse(
+        return $this->httpCore->mapJsonObjectResponse(
             request: $request,
             response: $response,
             mapper: static fn (array $data): ClientScopeDto => ClientScopeDto::fromArray(data: $data),
@@ -481,7 +481,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
             return null;
         }
 
-        if (!preg_match('/([0-9a-fA-F\\-]{36})$/', $locationHeader, $matches)) {
+        if (preg_match('/([0-9a-fA-F\\-]{36})$/', $locationHeader, $matches) !== 1) {
             return null;
         }
 

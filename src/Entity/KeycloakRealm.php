@@ -20,6 +20,9 @@ final readonly class KeycloakRealm implements JsonSerializable
     ) {
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     public static function fromArray(array $data): self
     {
         Assert::that($data)->keyExists('realm');
@@ -27,6 +30,7 @@ final readonly class KeycloakRealm implements JsonSerializable
 
         $id = null;
         if (array_key_exists(key: 'id', array: $data)) {
+            Assert::that($data['id'])->string();
             Assert::that(Uuid::isValid($data['id']))->true();
             $id = Uuid::fromString(uuid: $data['id']);
         }
@@ -62,6 +66,9 @@ final readonly class KeycloakRealm implements JsonSerializable
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     #[\Override]
     public function jsonSerialize(): array
     {

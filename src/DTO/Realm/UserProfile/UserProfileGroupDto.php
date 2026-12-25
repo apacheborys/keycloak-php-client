@@ -8,6 +8,10 @@ use Assert\Assert;
 
 final readonly class UserProfileGroupDto
 {
+    /**
+     * @param array<string, mixed> $annotations
+     * @param array<string, mixed> $extra fields Keycloak returned that this DTO does not model
+     */
     public function __construct(
         private string $name,
         private ?string $displayHeader = null,
@@ -147,7 +151,6 @@ final readonly class UserProfileGroupDto
         $annotations = [];
         foreach ($data as $key => $value) {
             Assert::that($key)->string()->notBlank();
-            /** @var string $key */
             $annotations[$key] = $value;
         }
 

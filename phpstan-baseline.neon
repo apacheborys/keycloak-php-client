@@ -1,0 +1,889 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '''
+				#^Fetching deprecated class constant BCRYPT of enum Apacheborys\\KeycloakPhpClient\\ValueObject\\HashAlgorithm\:
+				since 0\.5, use PHP_BCRYPT \(PasswordDto\:\:fromPhpHash\(\)\); still verifies as an alias$#
+			'''
+			identifier: classConstant.deprecated
+			count: 2
+			path: tests/DTO/PasswordDtoTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/DTO/Realm/UserProfile/UserProfileDtoTest.php
+
+		-
+			message: '#^Cannot access offset 1 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/DTO/Realm/UserProfile/UserProfileDtoTest.php
+
+		-
+			message: '#^Cannot access property \$annotations on mixed\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/DTO/Realm/UserProfile/UserProfileDtoTest.php
+
+		-
+			message: '#^Cannot access property \$email on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/DTO/Realm/UserProfile/UserProfileDtoTest.php
+
+		-
+			message: '#^Cannot access property \$length on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/DTO/Realm/UserProfile/UserProfileDtoTest.php
+
+		-
+			message: '#^Cannot access property \$max on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: tests/DTO/Realm/UserProfile/UserProfileDtoTest.php
+
+		-
+			message: '#^Cannot access property \$validations on mixed\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: tests/DTO/Realm/UserProfile/UserProfileDtoTest.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<string, mixed\> is not subtype of type array\{attributes\: array\{array\{name\: ''email'', displayName\: ''\$\{email\}'', validations\: array\{email\: array\{\}, length\: array\{max\: 255\}\}, required\: array\{roles\: array\{''user''\}\}, permissions\: array\{view\: array\{''admin'', ''user''\}, edit\: array\{''admin'', ''user''\}\}, multivalued\: false\}, array\{name\: ''external\-user\-id'', validations\: array\{\}, annotations\: array\{\}, permissions\: array\{view\: array\{''admin''\}, edit\: array\{''admin''\}\}, multivalued\: false\}\}, groups\: array\{array\{name\: ''user\-metadata'', displayHeader\: ''User metadata'', annotations\: array\{\}\}\}\}\.$#'
+			identifier: varTag.type
+			count: 1
+			path: tests/DTO/Realm/UserProfile/UserProfileDtoTest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Apacheborys\\KeycloakPhpClient\\DTO\\Realm\\UserProfile\\UserProfileGroupDto\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: tests/DTO/Realm/UserProfile/UserProfileDtoTest.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: tests/DTO/Realm/UserProfile/Validators/TypedAttributeValidatorDtoTest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Apacheborys\\KeycloakPhpClient\\DTO\\Realm\\UserProfile\\Validators\\AttributeValidatorsDto\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: tests/DTO/Request/Realm/UserProfile/EnsureUserIdentifierAttributeDtoTest.php
+
+		-
+			message: '#^Parameter \$userId of class Apacheborys\\KeycloakPhpClient\\DTO\\Request\\Role\\AssignUserRolesDto constructor expects Ramsey\\Uuid\\UuidInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/DTO/Request/Role/AssignUserRolesDtoTest.php
+
+		-
+			message: '#^Parameter \$userId of class Apacheborys\\KeycloakPhpClient\\DTO\\Request\\Role\\GetUserAvailableRolesDto constructor expects Ramsey\\Uuid\\UuidInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/DTO/Request/Role/GetUserAvailableRolesDtoTest.php
+
+		-
+			message: '#^Parameter \$attributes of class Apacheborys\\KeycloakPhpClient\\DTO\\Request\\User\\CreateUserProfileDto constructor expects array\<int\<0, max\>\|string, Apacheborys\\KeycloakPhpClient\\DTO\\Request\\User\\AttributeValueDto\|int\|list\<string\>\|Ramsey\\Uuid\\UuidInterface\|string\>, array\{external\-user\-id\: array\{123\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/DTO/Request/User/CreateUserProfileDtoTest.php
+
+		-
+			message: '#^Parameter \$userId of class Apacheborys\\KeycloakPhpClient\\DTO\\Request\\User\\DeleteUserDto constructor expects Ramsey\\Uuid\\UuidInterface\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/DTO/Request/User/DeleteUserDtoTest.php
+
+		-
+			message: '#^Parameter \$userId of class Apacheborys\\KeycloakPhpClient\\DTO\\Request\\User\\UpdateUserDto constructor expects Ramsey\\Uuid\\UuidInterface\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/DTO/Request/User/UpdateUserDtoTest.php
+
+		-
+			message: '#^Parameter \$attributes of class Apacheborys\\KeycloakPhpClient\\DTO\\Request\\User\\UpdateUserProfileDto constructor expects array\<int\<0, max\>\|string, Apacheborys\\KeycloakPhpClient\\DTO\\Request\\User\\AttributeValueDto\|int\|list\<string\>\|Ramsey\\Uuid\\UuidInterface\|string\>\|null, array\{external\-user\-id\: array\{true\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/DTO/Request/User/UpdateUserProfileDtoTest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Ramsey\\Uuid\\UuidInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: tests/DTO/Response/Realm/ClientScopeDtoTest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Ramsey\\Uuid\\UuidInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: tests/DTO/Response/Realm/ClientScopesProtocolMapperDtoTest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Ramsey\\Uuid\\UuidInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: tests/DTO/RoleDtoTest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Ramsey\\Uuid\\UuidInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: tests/E2E/IdentifierAttributePermissionsE2ETest.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: tests/E2E/UserLifecycleE2ETest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Apacheborys\\KeycloakPhpClient\\DTO\\Realm\\UserProfile\\Annotations\\InputType\:\:SELECT\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: tests/E2E/UserProfileManagementE2ETest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Apacheborys\\KeycloakPhpClient\\DTO\\Realm\\UserProfile\\AttributeRequiredDto\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: tests/E2E/UserProfileManagementE2ETest.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Apacheborys\\KeycloakPhpClient\\DTO\\Realm\\UserProfile\\UserProfileGroupDto\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: tests/E2E/UserProfileManagementE2ETest.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getMessage\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: tests/Exception/KeycloakExceptionTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Exception/KeycloakExceptionTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 6
+			path: tests/Exception/KeycloakExceptionTest.php
+
+		-
+			message: '#^Cannot access offset ''annotations'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''attributes'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 9
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''claim\.name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''clientRole'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''composite'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''config'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''customGroupProperty'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''description'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''displayName'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''group'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''groups'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''name'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''protocolMapper'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''required'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''selector'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''unmanagedAttributePolicy'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset ''user\.attribute'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 6
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Cannot access offset 1 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: tests/Http/Internal/InternalHttpClientIntegrationTest.php
+
+		-
+			message: '#^Parameter \#1 \$expected of static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) expects class\-string\<object\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Http/Internal/KeycloakHttpCoreTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Apacheborys\\KeycloakPhpClient\\Exception\\KeycloakErrorContext and ''getRequestBody'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/Http/Internal/KeycloakSensitiveDataProtectionTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Apacheborys\\KeycloakPhpClient\\Exception\\KeycloakErrorContext and ''getRequestHeaders'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/Http/Internal/KeycloakSensitiveDataProtectionTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Apacheborys\\KeycloakPhpClient\\Exception\\KeycloakErrorContext and ''getRequestBody'' will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: tests/Http/Internal/OidcInteractionHttpClientTokenErrorHandlingTest.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: tests/Http/Internal/OidcInteractionHttpClientTokenErrorHandlingTest.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: tests/Http/Internal/SigningKeyCacheTest.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$random$#'
+			identifier: parameter.notFound
+			count: 1
+			path: tests/Http/Internal/SigningKeyCacheTest.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$sleep$#'
+			identifier: parameter.notFound
+			count: 1
+			path: tests/Http/Internal/SigningKeyCacheTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\Http\\\\KeycloakHttpClientInterface'' and Apacheborys\\KeycloakPhpClient\\Http\\KeycloakHttpClientInterface will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Http/KeycloakHttpClientFactoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\Http\\\\Test\\\\TestKeycloakHttpClient'' and Apacheborys\\KeycloakPhpClient\\Http\\Test\\TestKeycloakHttpClient will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Http/KeycloakHttpClientFactoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\Token\\\\AccessTokenProviderInterface'' and Apacheborys\\KeycloakPhpClient\\Token\\AccessTokenProviderInterface will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Http/KeycloakHttpClientFactoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\Entity\\\\JsonWebToken'' and Apacheborys\\KeycloakPhpClient\\Entity\\JsonWebToken will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Oidc/OidcComplianceTest.php
+
+		-
+			message: '#^Parameter \$roles of class Apacheborys\\KeycloakPhpClient\\DTO\\Request\\Role\\UserRolesDto constructor expects list\<Apacheborys\\KeycloakPhpClient\\DTO\\RoleDto\>\|null, array\<Apacheborys\\KeycloakPhpClient\\DTO\\RoleDto\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Service/Fixtures/ServiceTestMapper.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:acceptedClaims\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:invalidAllowlists\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:loggedRejections\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:rejectedClaims\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:signedToken\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:signedToken\(\) has parameter \$remove with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:testAcceptsMatchingIssuerAndAudience\(\) has parameter \$audiences with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:testAcceptsMatchingIssuerAndAudience\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:testLogsRejectionReasonWithoutTokenOrClaims\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:testRejectsInvalidSettingsBeforeParsingToken\(\) has parameter \$audiences with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:testRejectsInvalidSettingsBeforeParsingToken\(\) has parameter \$issuers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:testRejectsUnacceptableClaimsBeforeAnyHttpCall\(\) has parameter \$overrides with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtAcceptanceServiceTest\:\:testRejectsUnacceptableClaimsBeforeAnyHttpCall\(\) has parameter \$remove with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Parameter \#2 \$allowedIssuers of method Apacheborys\\KeycloakPhpClient\\Service\\KeycloakJwtAcceptanceServiceInterface\:\:verifyJwt\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Parameter \#3 \$allowedAudiences of method Apacheborys\\KeycloakPhpClient\\Service\\KeycloakJwtAcceptanceServiceInterface\:\:verifyJwt\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Parameter \$payloadOverrides of static method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\JwtTestFactory\:\:buildSignedJwtToken\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Parameter \$removedClaims of static method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\JwtTestFactory\:\:buildSignedJwtToken\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakJwtAcceptanceServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\Service\\\\KeycloakJwtVerificationServiceInterface'' and Apacheborys\\KeycloakPhpClient\\Service\\KeycloakJwtVerificationService will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\Service\\\\KeycloakJwtAcceptanceServiceInterface'' and Apacheborys\\KeycloakPhpClient\\Service\\KeycloakJwtVerificationService will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Cannot access offset ''e'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Cannot access offset ''n'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtVerificationServiceTest\:\:invalidTemporalClaims\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtVerificationServiceTest\:\:testRejectsExpiredOrFutureIssuedTokensBeforeHttp\(\) has parameter \$claims with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakJwtVerificationServiceTest\:\:unsupportedAlgorithms\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Parameter \#1 \$key of function openssl_pkey_get_details expects OpenSSLAsymmetricKey, OpenSSLAsymmetricKey\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Parameter \#1 \$string of function base64_encode expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Parameter \$payloadOverrides of static method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\JwtTestFactory\:\:buildSignedJwtToken\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakJwtVerificationServiceTest.php
+
+		-
+			message: '#^Cannot call method getName\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Service/KeycloakRoleManagementServiceTest.php
+
+		-
+			message: '#^Cannot call method getRole\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Service/KeycloakRoleManagementServiceTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\DTO\\\\Response\\\\Oidc\\\\OidcTokenResponseDto'' and Apacheborys\\KeycloakPhpClient\\DTO\\Response\\Oidc\\OidcTokenResponseDto will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/KeycloakServiceFactoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\Service\\\\KeycloakServiceInterface'' and Apacheborys\\KeycloakPhpClient\\Service\\KeycloakServiceInterface will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Service/KeycloakServiceFactoryTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\DTO\\\\Response\\\\Oidc\\\\OidcTokenResponseDto'' and Apacheborys\\KeycloakPhpClient\\DTO\\Response\\Oidc\\OidcTokenResponseDto will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 2
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Cannot call method getName\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Cannot call method getRealm\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Cannot call method getRole\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Cannot call method getUserId\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Cannot call method toString\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakServiceTest\:\:testVerifyJwtAppliesCallerIssuerAndAudienceRestrictions\(\) has parameter \$audiences with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakServiceTest\:\:testVerifyJwtAppliesCallerIssuerAndAudienceRestrictions\(\) has parameter \$issuers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakServiceTest\:\:unacceptableJwtPolicies\(\) return type has no value type specified in iterable type iterable\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Parameter \#2 \$allowedIssuers of method Apacheborys\\KeycloakPhpClient\\Service\\KeycloakJwtAcceptanceServiceInterface\:\:verifyJwt\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Parameter \#3 \$allowedAudiences of method Apacheborys\\KeycloakPhpClient\\Service\\KeycloakJwtAcceptanceServiceInterface\:\:verifyJwt\(\) expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Parameter \$csr of function openssl_csr_sign expects OpenSSLCertificateSigningRequest\|string, OpenSSLCertificateSigningRequest\|true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Parameter \$private_key of function openssl_csr_sign expects array\|OpenSSLAsymmetricKey\|OpenSSLCertificate\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Parameter \$subject of function preg_replace expects array\<float\|int\|string\>\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Parameter \$value of method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\KeycloakServiceTest\:\:base64UrlEncode\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/KeycloakServiceTest.php
+
+		-
+			message: '#^Cannot access offset 0 on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Service/LegacyHashCredentialTest.php
+
+		-
+			message: '''
+				#^Fetching deprecated class constant BCRYPT of enum Apacheborys\\KeycloakPhpClient\\ValueObject\\HashAlgorithm\:
+				since 0\.5, use PHP_BCRYPT \(PasswordDto\:\:fromPhpHash\(\)\); still verifies as an alias$#
+			'''
+			identifier: classConstant.deprecated
+			count: 1
+			path: tests/Service/LegacyHashCredentialTest.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Service\\LegacyHashCredentialTest\:\:createUserAndCaptureCredential\(\) should return array\{type\: string, credentialData\: string, secretData\: string\} but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Service/LegacyHashCredentialTest.php
+
+		-
+			message: '#^Offset int\<0, max\>\|false might not exist on list\<array\{method\: string, args\: list\<mixed\>\}\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: tests/Service/LegacyHashCredentialTest.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Service/LegacyHashCredentialTest.php
+
+		-
+			message: '#^Only booleans are allowed in a negated boolean, int\|false given\.$#'
+			identifier: booleanNot.exprNotBoolean
+			count: 1
+			path: tests/Support/Http/NativePsr18Client.php
+
+		-
+			message: '#^Variable \$http_response_header on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: tests/Support/Http/NativePsr18Client.php
+
+		-
+			message: '#^Property Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleRequest\:\:\$headers \(array\<string, list\<string\>\>\) does not accept non\-empty\-array\<string, array\<string\>\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Support/Http/SimpleRequest.php
+
+		-
+			message: '#^Property Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleResponse\:\:\$headers \(array\<string, list\<string\>\>\) does not accept non\-empty\-array\<string, array\<string\>\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Support/Http/SimpleResponse.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleStream\:\:getSize\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: tests/Support/Http/SimpleStream.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri\:\:withFragment\(\) should return Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri but returns Psr\\Http\\Message\\UriInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Support/Http/SimpleUri.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri\:\:withHost\(\) should return Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri but returns Psr\\Http\\Message\\UriInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Support/Http/SimpleUri.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri\:\:withPath\(\) should return Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri but returns Psr\\Http\\Message\\UriInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Support/Http/SimpleUri.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri\:\:withPort\(\) should return Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri but returns Psr\\Http\\Message\\UriInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Support/Http/SimpleUri.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri\:\:withQuery\(\) should return Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri but returns Psr\\Http\\Message\\UriInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Support/Http/SimpleUri.php
+
+		-
+			message: '#^Method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri\:\:withScheme\(\) should return Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri but returns Psr\\Http\\Message\\UriInterface\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Support/Http/SimpleUri.php
+
+		-
+			message: '#^Property Apacheborys\\KeycloakPhpClient\\Tests\\Support\\Http\\SimpleUri\:\:\$parts \(array\{scheme\: string, user\: string, pass\: string, host\: string, port\: int\|null, path\: string, query\: string, fragment\: string\}\) does not accept non\-empty\-array\<string, mixed\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Support/Http/SimpleUri.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: tests/Support/Http/SimpleUri.php
+
+		-
+			message: '#^Call to function base64_decode\(\) requires parameter \#2 to be set\.$#'
+			identifier: function.strict
+			count: 1
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Cannot access offset ''e'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Cannot access offset ''n'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Parameter \#1 \$csr of function openssl_csr_sign expects OpenSSLCertificateSigningRequest\|string, OpenSSLCertificateSigningRequest\|true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Parameter \#1 \$key of function openssl_pkey_get_details expects OpenSSLAsymmetricKey, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Apacheborys\\KeycloakPhpClient\\Tests\\Support\\JwtTestFactory\:\:encode\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Parameter \#3 \$private_key of function openssl_csr_sign expects array\|OpenSSLAsymmetricKey\|OpenSSLCertificate\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Parameter \#3 \$private_key of function openssl_sign expects array\|OpenSSLAsymmetricKey\|OpenSSLCertificate\|string, OpenSSLAsymmetricKey\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Static property Apacheborys\\KeycloakPhpClient\\Tests\\Support\\JwtTestFactory\:\:\$signingKey \(OpenSSLAsymmetricKey\|null\) does not accept mixed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Support/JwtTestFactory.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: tests/Support/Log/CollectingLogger.php
+
+		-
+			message: '#^Parameter \#5 \$env_vars of function proc_open expects array\<string, mixed\>\|null, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/Support/MockServer/PhpMockServer.php
+
+		-
+			message: '#^Property Apacheborys\\KeycloakPhpClient\\Tests\\Support\\MockServer\\PhpMockServer\:\:\$process \(resource\|null\) does not accept resource\|false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Support/MockServer/PhpMockServer.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/Support/MockServer/router.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: tests/Support/MockServer/router.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 7
+			path: tests/Support/MockServer/router.php
+
+		-
+			message: '#^Function popResponse\(\) should return array\{status\: int, headers\: array\<string, string\>, body\: string\} but returns array\{status\: int, headers\: array\<mixed\>, body\: string\}\.$#'
+			identifier: return.type
+			count: 1
+			path: tests/Support/MockServer/router.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 4
+			path: tests/Support/MockServer/router.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Apacheborys\\\\KeycloakPhpClient\\\\Entity\\\\JsonWebToken'' and Apacheborys\\KeycloakPhpClient\\Entity\\JsonWebToken will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/Token/ClientCredentialsTokenProviderTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''client_credentials'' and ''client_credentials'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: tests/ValueObject/OidcGrantTypeTest.php
+
+		-
+			message: '#^Parameter \#1 \$jwksTtl of class Apacheborys\\KeycloakPhpClient\\ValueObject\\SigningKeyCachePolicy constructor expects int, float\|int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/ValueObject/SigningKeyCachePolicyTest.php

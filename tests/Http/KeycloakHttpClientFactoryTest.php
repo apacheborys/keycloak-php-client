@@ -30,9 +30,9 @@ final class KeycloakHttpClientFactoryTest extends TestCase
 
         $client = $factory->create(
             config: $config,
-            httpClient: $this->createStub(ClientInterface::class),
-            requestFactory: $this->createStub(RequestFactoryInterface::class),
-            streamFactory: $this->createStub(StreamFactoryInterface::class),
+            httpClient: self::createStub(ClientInterface::class),
+            requestFactory: self::createStub(RequestFactoryInterface::class),
+            streamFactory: self::createStub(StreamFactoryInterface::class),
         );
 
         self::assertInstanceOf(KeycloakHttpClientInterface::class, $client);
@@ -58,9 +58,9 @@ final class KeycloakHttpClientFactoryTest extends TestCase
 
         $provider = $factory->createClientCredentialsTokenProvider(
             config: $config,
-            httpClient: $this->createStub(ClientInterface::class),
-            requestFactory: $this->createStub(RequestFactoryInterface::class),
-            streamFactory: $this->createStub(StreamFactoryInterface::class),
+            httpClient: self::createStub(ClientInterface::class),
+            requestFactory: self::createStub(RequestFactoryInterface::class),
+            streamFactory: self::createStub(StreamFactoryInterface::class),
         );
 
         self::assertInstanceOf(AccessTokenProviderInterface::class, $provider);

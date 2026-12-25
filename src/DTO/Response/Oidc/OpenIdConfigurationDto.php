@@ -681,7 +681,6 @@ final readonly class OpenIdConfigurationDto
         Assert::that($data)->keyExists($key);
         Assert::that($data[$key])->string()->notBlank()->url();
 
-        /** @var string $value */
         $value = $data[$key];
 
         return $value;
@@ -698,7 +697,6 @@ final readonly class OpenIdConfigurationDto
 
         Assert::that($data[$key])->string()->notBlank()->url();
 
-        /** @var string $value */
         $value = $data[$key];
 
         return $value;
@@ -739,7 +737,6 @@ final readonly class OpenIdConfigurationDto
         $result = [];
         foreach ($values as $value) {
             Assert::that($value)->string()->notBlank();
-            /** @var string $value */
             $result[] = $value;
         }
 
@@ -765,8 +762,6 @@ final readonly class OpenIdConfigurationDto
         foreach ($values as $mapKey => $value) {
             Assert::that($mapKey)->string()->notBlank();
             Assert::that($value)->string()->notBlank()->url();
-            /** @var string $mapKey */
-            /** @var string $value */
             $result[$mapKey] = $value;
         }
 

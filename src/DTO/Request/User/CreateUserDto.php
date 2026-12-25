@@ -22,11 +22,14 @@ readonly final class CreateUserDto
         return $this->profile;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         $result = $this->profile->toArray();
 
-        if (!empty($this->credentials)) {
+        if ($this->credentials !== []) {
             $result['credentials'] = array_map(
                 callback: static fn(KeycloakCredential $credentials): array => $credentials->jsonSerialize(),
                 array: $this->credentials

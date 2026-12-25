@@ -111,8 +111,7 @@ final readonly class AttributeValidatorsDto
             Assert::that($validatorType)->string()->notBlank();
             Assert::that($config)->isArray();
 
-            /** @var string $validatorType */
-            /** @var array<string, mixed> $config */
+            /** @var array<string, mixed> $config a JSON object: its keys are strings */
             $validators[] = AttributeValidatorFactory::fromTypeAndConfig(
                 type: $validatorType,
                 config: $config,

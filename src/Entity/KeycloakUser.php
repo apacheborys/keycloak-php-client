@@ -144,6 +144,9 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
         return $this->requiredActions;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     #[Override]
     public function jsonSerialize(): array
     {
@@ -250,7 +253,6 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
 
         Assert::that($data[$key])->string();
 
-        /** @phpstan-ignore-next-line */
         return $data[$key];
     }
 
@@ -265,7 +267,6 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
 
         Assert::that($data[$key])->boolean();
 
-        /** @phpstan-ignore-next-line */
         return $data[$key];
     }
 
@@ -280,7 +281,6 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
 
         Assert::that($data[$key])->integer();
 
-        /** @phpstan-ignore-next-line */
         return $data[$key];
     }
 
@@ -355,7 +355,6 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
         $attributes = [];
         foreach ($data as $attributeName => $attributeValues) {
             Assert::that($attributeName)->string()->notBlank();
-            /** @var string $attributeName */
             $attributes[$attributeName] = self::normalizeAttributeValues(attributeValues: $attributeValues);
         }
 
@@ -398,8 +397,6 @@ final readonly class KeycloakUser implements KeycloakUserInterface, JsonSerializ
         }
 
         Assert::that($data)->isArray();
-
-        /** @var array $data */
 
         $values = [];
         foreach ($data as $value) {

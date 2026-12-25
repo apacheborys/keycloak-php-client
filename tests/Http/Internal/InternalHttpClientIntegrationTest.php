@@ -55,6 +55,13 @@ use RuntimeException;
 final class InternalHttpClientIntegrationTest extends TestCase
 {
     private ?PhpMockServer $server = null;
+
+    private function server(): PhpMockServer
+    {
+        self::assertNotNull($this->server, 'setUp() starts the mock server.');
+
+        return $this->server;
+    }
     private InMemoryCachePool $cache;
     private KeycloakHttpCore $httpCore;
     private AccessTokenProviderInterface $accessTokenProvider;
@@ -64,14 +71,14 @@ final class InternalHttpClientIntegrationTest extends TestCase
         try {
             $this->server = new PhpMockServer();
         } catch (RuntimeException $exception) {
-            $this->markTestSkipped(
+            self::markTestSkipped(
                 'Local HTTP server is not available in this environment: ' . $exception->getMessage()
             );
         }
 
         $this->cache = new InMemoryCachePool();
         $this->httpCore = new KeycloakHttpCore(
-            baseUrl: $this->server->getBaseUrl(),
+            baseUrl: $this->server()->getBaseUrl(),
             httpClient: new NativePsr18Client(),
             requestFactory: new SimpleRequestFactory(),
             streamFactory: new SimpleStreamFactory(),
@@ -81,7 +88,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
                 httpCore: $this->httpCore,
             ),
             config: new KeycloakClientConfig(
-                baseUrl: $this->server->getBaseUrl(),
+                baseUrl: $this->server()->getBaseUrl(),
                 clientRealm: 'master',
                 clientId: 'backend',
                 clientSecret: 'secret',
@@ -98,7 +105,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
     public function testUserManagementGetUsersSendsExpectedRequestAndParsesResponse(): void
     {
         $this->seedAccessToken();
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /admin/realms/master/users?email=user%40example.com&first=0&max=20&exact=false' => [
                     [
@@ -139,7 +146,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             $users[0]->getAttributes(),
         );
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('GET', $requests[0]['method']);
         self::assertSame(
@@ -153,7 +160,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
     public function testUserManagementGetUserByIdSendsExpectedRequestAndParsesResponse(): void
     {
         $this->seedAccessToken();
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /admin/realms/master/users/92a372d5-c338-4e77-a1b3-08771241036e' => [
                     [
@@ -195,7 +202,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             $user->getAttributes(),
         );
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('GET', $requests[0]['method']);
         self::assertSame(
@@ -209,7 +216,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
     public function testRoleManagementCreateRoleSendsExpectedRequestBody(): void
     {
         $this->seedAccessToken();
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'POST /admin/realms/master/roles' => [
                     [
@@ -235,7 +242,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             ),
         );
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('POST', $requests[0]['method']);
         self::assertSame('/admin/realms/master/roles', $requests[0]['uri']);
@@ -251,7 +258,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
     public function testUserManagementCreateUserSendsAttributesInPayload(): void
     {
         $this->seedAccessToken();
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'POST /admin/realms/master/users' => [
                     [
@@ -286,7 +293,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             ),
         );
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('POST', $requests[0]['method']);
         self::assertSame('/admin/realms/master/users', $requests[0]['uri']);
@@ -304,7 +311,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
     public function testUserManagementUpdateUserSendsAttributesInPayload(): void
     {
         $this->seedAccessToken();
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'PUT /admin/realms/master/users/92a372d5-c338-4e77-a1b3-08771241036e' => [
                     [
@@ -334,7 +341,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             ),
         );
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('PUT', $requests[0]['method']);
         self::assertSame('/admin/realms/master/users/92a372d5-c338-4e77-a1b3-08771241036e', $requests[0]['uri']);
@@ -351,7 +358,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
     public function testClientScopeManagementGetClientScopesParsesResponse(): void
     {
         $this->seedAccessToken();
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /admin/realms/master/client-scopes' => [
                     [
@@ -392,7 +399,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             $scopes[0]->getId()?->toString(),
         );
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('GET', $requests[0]['method']);
         self::assertSame('/admin/realms/master/client-scopes', $requests[0]['uri']);
@@ -403,7 +410,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         $this->seedAccessToken();
         $clientScopeId = '39c0fcbc-db18-4236-8cae-2c074d730f4b';
 
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /admin/realms/master/client-scopes/' . $clientScopeId => [
                     [
@@ -460,7 +467,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertCount(1, $scope->getProtocolMappers());
         self::assertSame('external_user_id', $scope->getProtocolMappers()[0]->getConfig()->get('claim.name'));
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('GET', $requests[0]['method']);
         self::assertSame('/admin/realms/master/client-scopes/' . $clientScopeId, $requests[0]['uri']);
@@ -471,7 +478,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         $this->seedAccessToken();
         $clientScopeId = '39c0fcbc-db18-4236-8cae-2c074d730f4b';
 
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /admin/realms/master/client-scopes/' . $clientScopeId . '/protocol-mappers/models' => [
                     [
@@ -517,7 +524,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             $protocolMappers[0]->getConfig()->get('claim.name'),
         );
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('GET', $requests[0]['method']);
         self::assertSame(
@@ -531,14 +538,14 @@ final class InternalHttpClientIntegrationTest extends TestCase
         $this->seedAccessToken();
         $clientScopeId = 'f480fece-9dc0-41e6-9a6a-ac25137d800e';
 
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'POST /admin/realms/master/client-scopes' => [
                     [
                         'status' => 201,
                         'headers' => [
                             'Content-Type' => 'application/json',
-                            'Location' => $this->server->getBaseUrl()
+                            'Location' => $this->server()->getBaseUrl()
                                 . '/admin/realms/master/client-scopes/'
                                 . $clientScopeId,
                         ],
@@ -643,7 +650,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             ),
         );
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(8, $requests);
         self::assertSame('POST', $requests[0]['method']);
         self::assertSame('/admin/realms/master/client-scopes', $requests[0]['uri']);
@@ -669,7 +676,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         $clientScopeId = '39c0fcbc-db18-4236-8cae-2c074d730f4b';
         $mapperId = '3b1caa7b-dad7-4f43-9127-15969f303fe8';
 
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'POST /admin/realms/master/client-scopes/' . $clientScopeId . '/protocol-mappers/models' => [
                     [
@@ -758,7 +765,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             ),
         );
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(3, $requests);
         self::assertSame('POST', $requests[0]['method']);
         self::assertSame(
@@ -788,7 +795,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
     public function testOidcRequestTokenByPasswordSendsExpectedFormAndParsesResponse(): void
     {
         $token = JwtTestFactory::buildJwtToken();
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'POST /realms/master/protocol/openid-connect/token' => [
                     [
@@ -831,7 +838,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertSame('refresh-token', $response->getRefreshToken());
         self::assertSame($token, $response->getAccessToken()->getRawToken());
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('POST', $requests[0]['method']);
         self::assertSame('/realms/master/protocol/openid-connect/token', $requests[0]['uri']);
@@ -916,7 +923,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
 
         $afterDelete = $initialProfile;
 
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /admin/realms/master/users/profile' => [
                     [
@@ -1003,7 +1010,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
         );
         self::assertFalse($deleted->hasAttribute('test_attribute'));
 
-        $requests = $this->server->getRequests();
+        $requests = $this->server()->getRequests();
         self::assertCount(7, $requests);
         self::assertSame('GET', $requests[0]['method']);
         self::assertSame('GET', $requests[1]['method']);
@@ -1037,7 +1044,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
     public function testRoleManagementGetRolesThrowsForNonSuccessStatus(): void
     {
         $this->seedAccessToken();
-        $this->server->setScenario(
+        $this->server()->setScenario(
             [
                 'GET /admin/realms/master/roles' => [
                     [
@@ -1055,13 +1062,13 @@ final class InternalHttpClientIntegrationTest extends TestCase
         );
 
         $this->expectException(KeycloakServerException::class);
-        $this->expectExceptionMessage('status 500');
+        $this->expectExceptionMessageIsOrContains('status 500');
         $client->getRoles(new GetRolesDto(realm: 'master'));
     }
 
     private function seedAccessToken(): void
     {
-        $cacheKey = 'keycloak.access_token.' . sha1($this->server->getBaseUrl() . '|master|backend');
+        $cacheKey = 'keycloak.access_token.' . sha1($this->server()->getBaseUrl() . '|master|backend');
         $cacheItem = $this->cache->getItem($cacheKey);
         $cacheItem->set(JwtTestFactory::buildJwtToken());
         $cacheItem->expiresAfter(3600);

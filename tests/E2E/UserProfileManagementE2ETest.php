@@ -410,7 +410,7 @@ final class UserProfileManagementE2ETest extends E2ETestCase
     public function testCreatingSomethingThatExistsIsRejectedBeforeTheRequestIsSent(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(self::$attributeName);
+        $this->expectExceptionMessageIsOrContains(self::$attributeName);
 
         self::$client->createUserProfileAttribute(
             new CreateUserProfileAttributeDto(
@@ -424,7 +424,7 @@ final class UserProfileManagementE2ETest extends E2ETestCase
     public function testDeletingSomethingAbsentIsRejectedBeforeTheRequestIsSent(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(self::$groupName);
+        $this->expectExceptionMessageIsOrContains(self::$groupName);
 
         self::$client->deleteUserProfileGroup(
             new DeleteUserProfileGroupDto(realm: self::$config->realm, groupName: self::$groupName),

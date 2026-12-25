@@ -61,6 +61,9 @@ final readonly class OidcTokenResponseDto
         return $this->idToken;
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     public static function fromArray(array $data): self
     {
         Assert::that($data)->keyExists('access_token');

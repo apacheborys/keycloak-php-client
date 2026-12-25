@@ -79,7 +79,7 @@ readonly class AttributeValueDto
             Assert::that($attributeName)->string()->notEmpty();
 
             $normalized[] = new self(
-                attributeName: (string) $attributeName,
+                attributeName: $attributeName,
                 attributeValue: $attributeValue,
             );
         }

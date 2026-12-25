@@ -39,6 +39,9 @@ final readonly class JwtHeader
         return $this->kid;
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     public static function fromArray(array $data): self
     {
         Assert::that($data)->keyExists('alg');

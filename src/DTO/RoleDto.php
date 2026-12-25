@@ -131,7 +131,6 @@ final readonly class RoleDto
 
         if (array_key_exists('id', $data) && $data['id'] !== null) {
             Assert::that($data['id'])->string()->notBlank();
-            /** @var string $id */
             $id = $data['id'];
             Assert::that(Uuid::isValid($id))->true();
         }
@@ -150,7 +149,6 @@ final readonly class RoleDto
 
         if (array_key_exists('containerId', $data) && $data['containerId'] !== null) {
             Assert::that($data['containerId'])->string()->notBlank();
-            /** @var string $containerId */
             $containerId = $data['containerId'];
             Assert::that(Uuid::isValid($containerId))->true();
         }

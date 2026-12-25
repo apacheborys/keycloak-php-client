@@ -46,14 +46,12 @@ final readonly class ClientScopesProtocolMapperConfigDto
         foreach ($data as $key => $value) {
             Assert::that($key)->string()->notBlank();
             Assert::that($value)->scalar();
-            /** @var string $key */
 
             if (is_bool($value)) {
                 $normalized[$key] = $value ? 'true' : 'false';
                 continue;
             }
 
-            /** @var scalar $value */
             $normalized[$key] = (string) $value;
         }
 

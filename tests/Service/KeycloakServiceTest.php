@@ -473,7 +473,7 @@ final class KeycloakServiceTest extends TestCase
     public function testUpdateUserFailsWhenDesiredRoleIsNotAssignableForUser(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Role "role-new" cannot be resolved in Keycloak available roles.');
+        $this->expectExceptionMessageIs('Role "role-new" cannot be resolved in Keycloak available roles.');
 
         $httpClient = new TestKeycloakHttpClient();
         $mappedUpdateDto = new UpdateUserDto(
@@ -527,7 +527,7 @@ final class KeycloakServiceTest extends TestCase
     public function testUpdateUserRejectsDifferentIds(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Old and new user versions must reference the same Keycloak user id.');
+        $this->expectExceptionMessageIs('Old and new user versions must reference the same Keycloak user id.');
 
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
@@ -545,7 +545,7 @@ final class KeycloakServiceTest extends TestCase
     public function testUpdateUserRejectsDifferentLocalIds(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Old and new user versions must reference the same local user id.');
+        $this->expectExceptionMessageIs('Old and new user versions must reference the same local user id.');
 
         $httpClient = new TestKeycloakHttpClient();
         $mapper = new ServiceTestMapper(
@@ -690,7 +690,7 @@ final class KeycloakServiceTest extends TestCase
     public function testFindUserFailsWhenLocalUserIdLookupDoesNotMatchExactlyOneUser(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIs(
             'Expected exactly one Keycloak user with app-user-id "mapped-user-id" in realm "master" during findUser, got 0.'
         );
 

@@ -76,11 +76,13 @@ final readonly class JwtPayload
          */
         private int $acr,
         /**
-         * @var array{roles:string[]}
+         * @var array{roles: list<string>}
          */
         private array $realmAccess,
         /**
-         * @var array{backend:array{roles:string[]}, account:array{roles:string[]}}
+         * Client roles by client id; Keycloak always includes `account`.
+         *
+         * @var array<string, array{roles: list<string>}>
          */
         private array $resourceAccess,
         private string $scope,
@@ -151,7 +153,7 @@ final readonly class JwtPayload
     }
 
     /**
-     * @return array{roles:string[]}
+     * @return array{roles: list<string>}
      */
     public function getRealmAccess(): array
     {
@@ -159,7 +161,7 @@ final readonly class JwtPayload
     }
 
     /**
-     * @return array{backend:array{roles:string[]}, account:array{roles:string[]}}
+     * @return array<string, array{roles: list<string>}>
      */
     public function getResourceAccess(): array
     {
@@ -227,6 +229,9 @@ final readonly class JwtPayload
         );
     }
 
+    /**
+     * @param array<mixed> $data decoded payload of a token whose signature is not checked yet
+     */
     public static function fromArray(array $data): self
     {
         Assert::that($data)->keyExists('exp');
@@ -249,6 +254,7 @@ final readonly class JwtPayload
         $aud = self::normalizeAudience($data['aud']);
 
         Assert::that($data)->keyExists('sub');
+        Assert::that($data['sub'])->string();
         Assert::that(Uuid::isValid($data['sub']))->true();
         $sub = Uuid::fromString(uuid: $data['sub']);
 
@@ -265,17 +271,15 @@ final readonly class JwtPayload
         $acr = (int) $data['acr'];
 
         Assert::that($data)->keyExists('realm_access');
-        Assert::that($data['realm_access'])->isArray()->keyExists('roles');
-        Assert::that($data['realm_access']['roles'])->isArray();
-        $realmAccess = $data['realm_access'];
+        $realmAccess = self::roles($data['realm_access']);
 
         Assert::that($data)->keyExists('resource_access');
-        Assert::that($data['resource_access'])->isArray();
-
         Assert::that($data['resource_access'])->isArray()->keyExists('account');
-        Assert::that($data['resource_access']['account'])->isArray()->keyExists('roles');
-        Assert::that($data['resource_access']['account']['roles'])->isArray();
-        $resourceAccess = $data['resource_access'];
+        $resourceAccess = [];
+        foreach ($data['resource_access'] as $client => $access) {
+            Assert::that($client)->string()->notBlank();
+            $resourceAccess[$client] = self::roles($access);
+        }
 
         Assert::that($data)->keyExists('scope');
         Assert::that($data['scope'])->string();
@@ -286,14 +290,23 @@ final readonly class JwtPayload
         $emailVerified = $data['email_verified'];
 
         $clientHost = $data['clientHost'] ?? '';
+        Assert::that($clientHost)->string();
 
         Assert::that($data)->keyExists('preferred_username');
         Assert::that($data['preferred_username'])->string()->notBlank();
         $preferredUsername = $data['preferred_username'];
 
         $clientAddress = $data['clientAddress'] ?? '';
+        Assert::that($clientAddress)->string();
 
         $clientId = $data['client_id'] ?? '';
+        Assert::that($clientId)->string();
+
+        $claims = [];
+        foreach ($data as $name => $value) {
+            Assert::that($name)->string()->notBlank();
+            $claims[$name] = $value;
+        }
 
         return new self(
             exp: $exp,
@@ -313,24 +326,38 @@ final readonly class JwtPayload
             preferredUsername: $preferredUsername,
             clientAddress: $clientAddress,
             clientId: $clientId,
-            claims: $data,
+            claims: $claims,
         );
     }
 
     /**
-     * @return string[]
+     * @return array{roles: list<string>}
+     */
+    private static function roles(mixed $access): array
+    {
+        Assert::that($access)->isArray()->keyExists('roles');
+        Assert::that($access['roles'])->isArray();
+
+        $roles = [];
+        foreach ($access['roles'] as $role) {
+            Assert::that($role)->string();
+            $roles[] = $role;
+        }
+
+        return ['roles' => $roles];
+    }
+
+    /**
+     * @return list<string>
      */
     private static function normalizeAudience(mixed $data): array
     {
         if (is_string($data)) {
-            /** @var string $data */
             Assert::that($data)->notEmpty();
             return [$data];
         }
 
         Assert::that($data)->isArray()->notEmpty();
-
-        /** @var array $data */
         Assert::that(array_is_list($data))->true();
         $values = [];
         foreach ($data as $value) {

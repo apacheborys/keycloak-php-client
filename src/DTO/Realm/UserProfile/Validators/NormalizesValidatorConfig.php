@@ -62,7 +62,6 @@ trait NormalizesValidatorConfig
             return (int) $value;
         }
 
-        /** @var int|string $value */
         return $value;
     }
 
@@ -79,7 +78,6 @@ trait NormalizesValidatorConfig
         $value = $config[$key];
         Assert::that($value)->numeric(sprintf('Validator config "%s" must be numeric.', $key));
 
-        /** @var int|float|string $value */
         return $value;
     }
 
@@ -180,7 +178,7 @@ trait NormalizesValidatorConfig
             Assert::that($key)->string()->notBlank();
             Assert::that($key)->notInArray(
                 $knownKeys,
-                sprintf('Validator config "%s" is a typed option and must not be passed as extra.', (string) $key),
+                sprintf('Validator config "%s" is a typed option and must not be passed as extra.', $key),
             );
         }
     }

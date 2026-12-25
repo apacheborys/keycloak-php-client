@@ -157,7 +157,7 @@ final class E2ERequiredAttributesTest extends TestCase
         ]);
 
         $this->expectException(E2EUnsupportedRealmException::class);
-        $this->expectExceptionMessage('serial-number');
+        $this->expectExceptionMessageIsOrContains('serial-number');
 
         E2ERequiredAttributes::valuesFor($profile, [], 'abcd1234');
     }
