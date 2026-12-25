@@ -10,6 +10,11 @@
       <directory>tests/E2E</directory>
     </testsuite>
   </testsuites>
+  <source>
+    <include>
+      <directory>src</directory>
+    </include>
+  </source>
   <extensions>
     <!-- Removes the disposable E2E realm and client after the run; no-op when no E2E test ran. -->
     <bootstrap class="Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2EStandExtension"/>

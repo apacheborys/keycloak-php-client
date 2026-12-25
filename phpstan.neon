@@ -8,5 +8,6 @@ parameters:
     paths:
         - src
         - tests
+        - scripts
     # PHPDoc types are not proof: tokens and Keycloak responses are checked at runtime.
     treatPhpDocTypesAsCertain: false

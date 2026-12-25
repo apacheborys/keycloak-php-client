@@ -24,6 +24,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           tools: composer
+          coverage: pcov
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
@@ -39,3 +40,7 @@ jobs:
 
       - name: PHPUnit (with deprecations)
         run: ./vendor/bin/phpunit --display-phpunit-deprecations
+
+      - name: Line coverage floor (once)
+        if: ${{ matrix.php == '8.4' }}
+        run: composer test:coverage

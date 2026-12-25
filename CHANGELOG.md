@@ -13,6 +13,7 @@ Design decisions behind these changes are recorded in
 
 ### Changed (development only)
 
+- Line-coverage floor of 85 % (`composer test:coverage`, pcov; `scripts/check-coverage.php`). It only goes up.
 - Code style: PHP CS Fixer with PER-CS 2.0, on `src` and `tests` (`composer cs:fix` applies it). PHP_CodeSniffer
   keeps the 120-character limit, PSR-1 and the ban on debug functions. `composer cs:check` replaces
   `composer phpcs`.
