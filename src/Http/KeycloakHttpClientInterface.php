@@ -39,7 +39,8 @@ interface KeycloakHttpClientInterface extends
     /**
      * Refetches the realm's discovery document and key set and stores them (ADR 0008 rule 10), for a
      * scheduled command (cron). Run it every TTL / 2 or more often with the pool the web processes use;
-     * request paths then never see an expired set. The last good set stays in place on failure.
+     * request paths then never see an expired set. The last good set stays in place on failure, and a
+     * failure does not keep request paths from fetching the keys themselves (ADR 0008 Addendum 2).
      *
      * @throws \Throwable when Keycloak cannot be reached or answers with an error
      */

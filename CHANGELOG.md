@@ -9,6 +9,15 @@ Design decisions behind these changes are recorded in
 [keycloak-cluster/docs/architecture](https://github.com/apacheborys/keycloak-cluster/blob/main/docs/architecture/README.md)
 (ADR 0003–0008).
 
+## [0.3.1] — 2026-12-25
+
+### Fixed
+
+- **A failed `refreshSigningKeys()` no longer blocks request paths for the refresh interval** (ADR 0008
+  Addendum 2). In 0.3.0 a warm-up or cron run that could not reach Keycloak held the 30-second interval, so
+  with an empty cache every token verification failed until it passed. Now the first request fetches the keys;
+  processes already waiting still stop at once. No API change.
+
 ## [0.3.0] — 2026-12-24
 
 Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/signing-key-cache.md), ADR 0008).
@@ -144,6 +153,7 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   from `edit` of an existing attribute. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
+[0.3.1]: https://github.com/apacheborys/keycloak-php-client/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.1.2...0.2.0
 [0.1.2]: https://github.com/apacheborys/keycloak-php-client/compare/0.1.1...0.1.2

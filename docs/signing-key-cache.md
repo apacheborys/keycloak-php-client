@@ -91,7 +91,8 @@ $httpClient = (new KeycloakHttpClientFactory())->create(
 scheduled command every TTL / 2 or more often (every 5 minutes with the default TTL). Request paths then always
 find a fresh set and never ask Keycloak themselves. The call throws when Keycloak cannot be reached, so the
 scheduler reports the failure. The last good set stays in the pool, and request paths keep working within
-the grace period.
+the grace period. A failed call does not start the refresh interval: when it ran before Keycloak was up
+(a warm-up at deploy), the first request that needs the keys fetches them.
 
 The command must use **the same pool as the web processes**. APCu does not share memory between the CLI and
 PHP-FPM, so with APCu a scheduled refresh has no effect: use Redis, Memcached or a filesystem pool instead.

@@ -528,7 +528,45 @@ final class SigningKeyCacheTest extends TestCase
 
         self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
         self::assertNull($cache->findSigningKey('app', 'k2', 'RS256'));
-        self::assertSame(2, $this->oidc->jwksCalls(), 'the failed run started the refresh interval');
+        self::assertNull($cache->findSigningKey('app', 'k3', 'RS256'));
+        self::assertSame(
+            3,
+            $this->oidc->jwksCalls(),
+            'the failed run did not hold the interval: one request tried, and that attempt started it',
+        );
+    }
+
+    public function testFailedWarmUpDoesNotBlockTheFirstRequestOnceKeycloakIsBack(): void
+    {
+        $this->oidc->answerJwks(self::outage(), self::set('k1'));
+        $cache = $this->cache();
+
+        try {
+            $cache->refreshSigningKeys('app');           // warm-up before Keycloak is up
+            self::fail('a failed warm-up must be reported');
+        } catch (KeycloakServerException) {
+        }
+
+        $this->clock->advance(5);                        // well inside the refresh interval
+        self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
+        self::assertNotNull($cache->findSigningKey('app', 'k1', 'RS256'));
+        self::assertSame(0, $this->sleptMicroseconds, 'the failed marker does not make requests wait');
+        self::assertSame(2, $this->oidc->jwksCalls(), 'one failed warm-up, one request fetch');
+    }
+
+    public function testFailedExplicitRefreshStillStopsWaitingProcessesAtOnce(): void
+    {
+        $this->oidc->answerJwks(self::outage());
+        $cache = $this->cache();
+
+        try {
+            $cache->refreshSigningKeys('app');
+        } catch (KeycloakServerException) {
+        }
+
+        $marker = $this->pool->getItem('keycloak.jwks_refresh.' . sha1(self::BASE_URL . '|app'));
+        self::assertTrue($marker->isHit(), 'waiting processes still read the failure');
+        self::assertStringContainsString('"failed":true', (string) $marker->get());
     }
 
     private function cache(

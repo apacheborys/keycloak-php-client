@@ -25,7 +25,8 @@ use Throwable;
  * The key set and the discovery document follow one algorithm:
  * - an entry per realm, fresh for its TTL; HTTP cache headers are ignored;
  * - at most one refresh attempt per realm per refresh interval, whatever triggered it; the marker lives
- *   in the pool, so the limit holds across processes that share it;
+ *   in the pool, so the limit holds across processes that share it; a failed explicit refresh (cron,
+ *   warm-up) does not hold the interval (Addendum 2);
  * - near the end of the TTL lookups refresh early with a rising probability, so processes sharing a
  *   pool do not all refresh at expiry;
  * - a lookup that finds nothing usable while another process refreshes waits briefly for its result;
@@ -128,8 +129,10 @@ final readonly class SigningKeyCache
     }
 
     /**
-     * Scheduled refresh (rule 10): refetches discovery and the key set, stores both and starts the
-     * refresh interval. A failure propagates; the entries already stored stay as they are.
+     * Explicit refresh (rule 10, ADR 0008 Addendum 2): refetches discovery and the key set, stores both and
+     * starts the refresh interval. A failure propagates and the entries already stored stay as they are; the
+     * marker then reports the failure, so waiting processes stop, but does not hold the interval: a cron run
+     * or a warm-up that ran before Keycloak was up must not keep requests from fetching.
      */
     public function refreshSigningKeys(string $realm): JwksDto
     {
@@ -140,7 +143,7 @@ final readonly class SigningKeyCache
 
             return $this->fetchJwks($realm);
         } catch (Throwable $exception) {
-            $this->writeMarker(self::JWKS, $realm, failed: true);
+            $this->writeMarker(self::JWKS, $realm, failed: true, holdsInterval: false);
 
             throw $exception;
         }
@@ -313,10 +316,15 @@ final readonly class SigningKeyCache
         return ['at' => $decoded['at'], 'failed' => $decoded['failed']];
     }
 
-    private function writeMarker(string $kind, string $realm, bool $failed): void
+    /**
+     * @param bool $holdsInterval false dates the marker one interval back: claim() succeeds at once, while
+     *                            waiting processes still read the failure until the item expires
+     */
+    private function writeMarker(string $kind, string $realm, bool $failed, bool $holdsInterval = true): void
     {
+        $at = $this->now() - ($holdsInterval ? 0 : $this->policy->getRefreshInterval());
         $item = $this->cache->getItem(key: $this->key($kind, 'marker', $realm));
-        $item->set(value: json_encode(value: ['at' => $this->now(), 'failed' => $failed], flags: JSON_THROW_ON_ERROR));
+        $item->set(value: json_encode(value: ['at' => $at, 'failed' => $failed], flags: JSON_THROW_ON_ERROR));
         $item->expiresAfter(time: $this->policy->getRefreshInterval());
         $this->cache->save(item: $item);
     }
