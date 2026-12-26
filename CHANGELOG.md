@@ -11,14 +11,19 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-26
+
+Upgrade note: only access tokens pass `verifyJwt()` with allowlists now. If you passed ID tokens to it, send the
+access token instead. The low-level `KeycloakJwtVerificationServiceInterface` still checks signature and time only.
+
 ### Security
 
 - `KeycloakServiceInterface::verifyJwt()` (the acceptance path, used by the Symfony bundle) accepts only access
   tokens, `typ` "Bearer". Keycloak signs ID tokens with the same key and issuer, and their audience is the client:
   an application whose allowed audiences include its own client id could have accepted an ID token. Until now only
   the missing `scope` claim kept ID tokens out. Other types (`ID`, `Refresh`, `Logout`) are rejected with the
-  reason `token_type_not_allowed`, and so are DPoP-bound tokens, whose proof the library does not check. The low-level `KeycloakJwtVerificationServiceInterface` is unchanged.
-  Audit finding A1, keycloak-cluster TASK-053.
+  reason `token_type_not_allowed`, and so are DPoP-bound tokens, whose proof the library does not check. The
+  low-level `KeycloakJwtVerificationServiceInterface` is unchanged. Audit finding A1, keycloak-cluster TASK-053.
 
 ## [0.6.0] — 2026-12-26
 
@@ -312,7 +317,8 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   only the identifier. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
-[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.6.0...HEAD
+[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.7.0...HEAD
+[0.7.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.5.2...0.6.0
 [0.5.2]: https://github.com/apacheborys/keycloak-php-client/compare/0.5.1...0.5.2
 [0.5.1]: https://github.com/apacheborys/keycloak-php-client/compare/0.5.0...0.5.1
