@@ -92,7 +92,7 @@ final class OidcComplianceTest extends TestCase
 
         $dto = OidcTokenResponseDto::fromArray(data: $data);
 
-        self::assertInstanceOf(JsonWebToken::class, $dto->getAccessToken());
+        self::assertSame($jwt, $dto->getAccessToken()->getRawToken());
         self::assertSame('refresh-token', $dto->getRefreshToken());
         self::assertInstanceOf(JsonWebToken::class, $dto->getIdToken());
     }

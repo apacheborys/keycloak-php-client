@@ -6,9 +6,6 @@ namespace Apacheborys\KeycloakPhpClient\Tests\Http;
 
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientFactory;
-use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
-use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
-use Apacheborys\KeycloakPhpClient\Token\AccessTokenProviderInterface;
 use Apacheborys\KeycloakPhpClient\Token\ClientCredentialsTokenProvider;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakClientConfig;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +32,6 @@ final class KeycloakHttpClientFactoryTest extends TestCase
             streamFactory: self::createStub(StreamFactoryInterface::class),
         );
 
-        self::assertInstanceOf(KeycloakHttpClientInterface::class, $client);
         self::assertInstanceOf(KeycloakHttpClient::class, $client);
     }
 
@@ -43,7 +39,7 @@ final class KeycloakHttpClientFactoryTest extends TestCase
     {
         $factory = new KeycloakHttpClientFactory();
 
-        self::assertInstanceOf(TestKeycloakHttpClient::class, $factory->createForTest());
+        self::assertSame([], $factory->createForTest()->getCalls(), 'a new test client has recorded nothing');
     }
 
     public function testCreateClientCredentialsTokenProviderReturnsPublicProvider(): void
@@ -63,7 +59,6 @@ final class KeycloakHttpClientFactoryTest extends TestCase
             streamFactory: self::createStub(StreamFactoryInterface::class),
         );
 
-        self::assertInstanceOf(AccessTokenProviderInterface::class, $provider);
         self::assertInstanceOf(ClientCredentialsTokenProvider::class, $provider);
     }
 }

@@ -41,6 +41,7 @@ final class DeleteUserDtoTest extends TestCase
 
         new DeleteUserDto(
             realm: 'master',
+            // @phpstan-ignore argument.type (an untyped caller passes a string)
             userId: 'not-a-uuid',
         );
     }

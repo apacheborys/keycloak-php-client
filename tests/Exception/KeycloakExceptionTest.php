@@ -33,6 +33,7 @@ final class KeycloakExceptionTest extends TestCase
         self::assertSame($statusCode ?? 0, $exception->getCode());
     }
 
+    /** @param class-string<KeycloakException> $exceptionClass */
     #[DataProvider('exceptionClassProvider')]
     public function testMessageIncludesMethodStatusAndSafeUri(
         string $exceptionClass,
@@ -60,6 +61,7 @@ final class KeycloakExceptionTest extends TestCase
         self::assertStringContainsString('description:', $message);
     }
 
+    /** @param class-string<KeycloakException> $exceptionClass */
     #[DataProvider('exceptionClassProvider')]
     public function testMessageDoesNotIncludeSensitiveFields(
         string $exceptionClass,

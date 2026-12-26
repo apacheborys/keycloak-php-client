@@ -90,6 +90,7 @@ final class UpdateUserProfileDtoTest extends TestCase
 
         new UpdateUserProfileDto(
             username: 'user@example.com',
+            // @phpstan-ignore argument.type (an untyped caller passes a boolean)
             attributes: [
                 'external-user-id' => [true],
             ],

@@ -6,6 +6,7 @@ namespace Apacheborys\KeycloakPhpClient\Tests\Service;
 
 use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
@@ -396,7 +397,9 @@ final class KeycloakRoleManagementServiceTest extends TestCase
             ['getRoles', 'createRole', 'getRoles', 'getAvailableUserRoles', 'assignRolesToUser'],
             array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
-        self::assertSame('missing-role', $httpClient->getCalls()[1]['args'][0]->getRole()->getName());
+        $createDto = $httpClient->getCalls()[1]['args'][0];
+        self::assertInstanceOf(CreateRoleDto::class, $createDto);
+        self::assertSame('missing-role', $createDto->getRole()->getName());
         /** @var AssignUserRolesDto $assignDto */
         $assignDto = $httpClient->getCalls()[4]['args'][0];
         self::assertSame([$createdRole], $assignDto->getRoles());

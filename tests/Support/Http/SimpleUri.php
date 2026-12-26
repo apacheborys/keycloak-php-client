@@ -24,16 +24,20 @@ final class SimpleUri implements UriInterface
 
     public function __construct(string $uri)
     {
-        $parsed = parse_url($uri) ?: [];
+        $parsed = parse_url($uri);
+        if ($parsed === false) {
+            $parsed = [];
+        }
+
         $this->parts = [
-            'scheme' => (string) ($parsed['scheme'] ?? ''),
-            'user' => (string) ($parsed['user'] ?? ''),
-            'pass' => (string) ($parsed['pass'] ?? ''),
-            'host' => (string) ($parsed['host'] ?? ''),
-            'port' => isset($parsed['port']) ? (int) $parsed['port'] : null,
-            'path' => (string) ($parsed['path'] ?? ''),
-            'query' => (string) ($parsed['query'] ?? ''),
-            'fragment' => (string) ($parsed['fragment'] ?? ''),
+            'scheme' => $parsed['scheme'] ?? '',
+            'user' => $parsed['user'] ?? '',
+            'pass' => $parsed['pass'] ?? '',
+            'host' => $parsed['host'] ?? '',
+            'port' => $parsed['port'] ?? null,
+            'path' => $parsed['path'] ?? '',
+            'query' => $parsed['query'] ?? '',
+            'fragment' => $parsed['fragment'] ?? '',
         ];
     }
 
@@ -97,7 +101,10 @@ final class SimpleUri implements UriInterface
 
     public function withScheme(string $scheme): UriInterface
     {
-        return $this->cloneWith('scheme', strtolower($scheme));
+        $clone = clone $this;
+        $clone->parts['scheme'] = strtolower($scheme);
+
+        return $clone;
     }
 
     public function withUserInfo(string $user, ?string $password = null): UriInterface
@@ -111,27 +118,42 @@ final class SimpleUri implements UriInterface
 
     public function withHost(string $host): UriInterface
     {
-        return $this->cloneWith('host', strtolower($host));
+        $clone = clone $this;
+        $clone->parts['host'] = strtolower($host);
+
+        return $clone;
     }
 
     public function withPort(?int $port): UriInterface
     {
-        return $this->cloneWith('port', $port);
+        $clone = clone $this;
+        $clone->parts['port'] = $port;
+
+        return $clone;
     }
 
     public function withPath(string $path): UriInterface
     {
-        return $this->cloneWith('path', $path);
+        $clone = clone $this;
+        $clone->parts['path'] = $path;
+
+        return $clone;
     }
 
     public function withQuery(string $query): UriInterface
     {
-        return $this->cloneWith('query', ltrim($query, '?'));
+        $clone = clone $this;
+        $clone->parts['query'] = ltrim($query, '?');
+
+        return $clone;
     }
 
     public function withFragment(string $fragment): UriInterface
     {
-        return $this->cloneWith('fragment', ltrim($fragment, '#'));
+        $clone = clone $this;
+        $clone->parts['fragment'] = ltrim($fragment, '#');
+
+        return $clone;
     }
 
     public function __toString(): string
@@ -157,13 +179,5 @@ final class SimpleUri implements UriInterface
         }
 
         return $uri;
-    }
-
-    private function cloneWith(string $key, mixed $value): UriInterface
-    {
-        $clone = clone $this;
-        $clone->parts[$key] = $value;
-
-        return $clone;
     }
 }

@@ -206,22 +206,36 @@ final class UserProfileDtoTest extends TestCase
             JSON;
         $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($data);
-        /** @var array<string, mixed> $data */
 
         $encoded = UserProfileDto::fromArray($data)->toKeycloakJson();
         $decoded = json_decode($encoded, flags: JSON_THROW_ON_ERROR);
         self::assertInstanceOf(\stdClass::class, $decoded);
 
-        $email = $decoded->attributes[0];
-        self::assertEquals(new \stdClass(), $email->validations->email);
-        self::assertSame(255, $email->validations->length->max);
-        self::assertEquals(new \stdClass(), $email->annotations);
+        $empty = new \stdClass();
+        self::assertEquals($empty, self::node($decoded, 'attributes', 0, 'validations', 'email'));
+        self::assertSame(255, self::node($decoded, 'attributes', 0, 'validations', 'length', 'max'));
+        self::assertEquals($empty, self::node($decoded, 'attributes', 0, 'annotations'));
+        self::assertEquals($empty, self::node($decoded, 'attributes', 1, 'validations'));
+        self::assertEquals($empty, self::node($decoded, 'attributes', 1, 'annotations'));
+        self::assertEquals($empty, self::node($decoded, 'groups', 0, 'annotations'));
+    }
 
-        $identifier = $decoded->attributes[1];
-        self::assertEquals(new \stdClass(), $identifier->validations);
-        self::assertEquals(new \stdClass(), $identifier->annotations);
+    /** Walks decoded JSON: an int key reads a list, a string key reads an object. */
+    private static function node(mixed $node, int|string ...$keys): mixed
+    {
+        foreach ($keys as $key) {
+            if (\is_int($key)) {
+                self::assertIsArray($node);
+                self::assertArrayHasKey($key, $node);
+                $node = $node[$key];
+            } else {
+                self::assertInstanceOf(\stdClass::class, $node);
+                self::assertObjectHasProperty($key, $node);
+                $node = $node->{$key};
+            }
+        }
 
-        self::assertEquals(new \stdClass(), $decoded->groups[0]->annotations);
+        return $node;
     }
 
     public function testGroupsAreReadAndLookedUpByName(): void
@@ -284,8 +298,8 @@ final class UserProfileDtoTest extends TestCase
 
         $group = $updated->getGroup('company');
         self::assertSame('Company renamed', $group?->getDisplayHeader());
-        self::assertSame(['collapsed' => 'true'], $group?->getAnnotations());
-        self::assertSame(['futureField' => 'kept'], $group?->getExtra());
+        self::assertSame(['collapsed' => 'true'], $group->getAnnotations());
+        self::assertSame(['futureField' => 'kept'], $group->getExtra());
     }
 
     public function testUpdatingOrRemovingAnAbsentGroupFails(): void

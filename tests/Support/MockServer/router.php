@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-$scenarioFile = getenv('MOCK_SERVER_SCENARIO_FILE') ?: '';
-$stateFile = getenv('MOCK_SERVER_STATE_FILE') ?: '';
-$logFile = getenv('MOCK_SERVER_LOG_FILE') ?: '';
+$scenarioFile = textOf(getenv('MOCK_SERVER_SCENARIO_FILE'));
+$stateFile = textOf(getenv('MOCK_SERVER_STATE_FILE'));
+$logFile = textOf(getenv('MOCK_SERVER_LOG_FILE'));
 
 if ($scenarioFile === '' || $stateFile === '' || $logFile === '') {
     http_response_code(500);
@@ -14,8 +14,8 @@ if ($scenarioFile === '' || $stateFile === '' || $logFile === '') {
 }
 
 $request = [
-    'method' => (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
-    'uri' => (string) ($_SERVER['REQUEST_URI'] ?? '/'),
+    'method' => textOf($_SERVER['REQUEST_METHOD'] ?? null, 'GET'),
+    'uri' => textOf($_SERVER['REQUEST_URI'] ?? null, '/'),
     'headers' => collectHeaders(),
     'body' => (string) file_get_contents('php://input'),
 ];
@@ -33,12 +33,12 @@ $response = popResponse(
     uri: $request['uri'],
 );
 
-http_response_code((int) $response['status']);
+http_response_code($response['status']);
 foreach ($response['headers'] as $headerName => $headerValue) {
     header($headerName . ': ' . $headerValue);
 }
 
-echo (string) $response['body'];
+echo $response['body'];
 
 /**
  * @return array<string, string>
@@ -46,15 +46,12 @@ echo (string) $response['body'];
 function collectHeaders(): array
 {
     if (function_exists('getallheaders')) {
-        $headers = getallheaders();
-        if (is_array($headers)) {
-            $normalized = [];
-            foreach ($headers as $name => $value) {
-                $normalized[strtolower((string) $name)] = (string) $value;
-            }
-
-            return $normalized;
+        $normalized = [];
+        foreach (getallheaders() as $name => $value) {
+            $normalized[strtolower((string) $name)] = textOf($value);
         }
+
+        return $normalized;
     }
 
     $normalized = [];
@@ -64,15 +61,15 @@ function collectHeaders(): array
         }
 
         $name = strtolower(str_replace('_', '-', substr($key, 5)));
-        $normalized[$name] = (string) $value;
+        $normalized[$name] = textOf($value);
     }
 
     if (isset($_SERVER['CONTENT_TYPE'])) {
-        $normalized['content-type'] = (string) $_SERVER['CONTENT_TYPE'];
+        $normalized['content-type'] = textOf($_SERVER['CONTENT_TYPE']);
     }
 
     if (isset($_SERVER['CONTENT_LENGTH'])) {
-        $normalized['content-length'] = (string) $_SERVER['CONTENT_LENGTH'];
+        $normalized['content-length'] = textOf($_SERVER['CONTENT_LENGTH']);
     }
 
     return $normalized;
@@ -112,7 +109,7 @@ function popResponse(string $scenarioFile, string $stateFile, string $method, st
     }
 
     $requestKey = $method . ' ' . $uri;
-    $path = (string) (parse_url($uri, PHP_URL_PATH) ?: '/');
+    $path = textOf(parse_url($uri, PHP_URL_PATH), '/');
     $fallbackKey = $method . ' ' . $path;
 
     $response = null;
@@ -141,9 +138,22 @@ function popResponse(string $scenarioFile, string $stateFile, string $method, st
         ];
     }
 
+    $headers = [];
+    foreach (is_array($response['headers'] ?? null) ? $response['headers'] : [] as $name => $value) {
+        $headers[(string) $name] = textOf($value);
+    }
+
     return [
-        'status' => (int) ($response['status'] ?? 200),
-        'headers' => is_array($response['headers'] ?? null) ? $response['headers'] : [],
-        'body' => (string) ($response['body'] ?? ''),
+        'status' => is_int($response['status'] ?? null) ? $response['status'] : 200,
+        'headers' => $headers,
+        'body' => textOf($response['body'] ?? null),
     ];
+}
+
+/** A scalar as text; anything else, and an empty string, as the default. */
+function textOf(mixed $value, string $default = ''): string
+{
+    $text = is_scalar($value) ? (string) $value : '';
+
+    return $text === '' ? $default : $text;
 }

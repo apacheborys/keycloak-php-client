@@ -72,7 +72,6 @@ final class ClientCredentialsTokenProviderTest extends TestCase
 
         $accessToken = $provider->getAccessToken();
 
-        self::assertInstanceOf(JsonWebToken::class, $accessToken);
         self::assertSame($rawToken, $accessToken->getRawToken());
     }
 

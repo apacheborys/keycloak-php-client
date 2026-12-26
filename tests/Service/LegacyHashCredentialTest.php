@@ -91,6 +91,7 @@ final class LegacyHashCredentialTest extends TestCase
         yield 'deprecated bcrypt case with an empty salt (0.4 shape)' => [
             static fn(): PasswordDto => new PasswordDto(
                 hashedPassword: '$2y$04$MBoTsna5DQOpC6EFVO70ueTbGaV3x.UG/KHZRBCk7.V4e21YyW4MO',
+                // @phpstan-ignore classConstant.deprecated (the deprecated alias must keep working)
                 hashAlgorithm: HashAlgorithm::BCRYPT,
                 hashIterations: 4,
                 hashSalt: '',
@@ -186,11 +187,23 @@ final class LegacyHashCredentialTest extends TestCase
 
         $methods = array_column($httpClient->getCalls(), 'method');
         self::assertNotContains('resetPassword', $methods, 'a hash is imported, never set as a plain password');
-        $dto = $httpClient->getCalls()[array_search('createUser', $methods, true)]['args'][0];
+        $index = array_search('createUser', $methods, true);
+        self::assertIsInt($index);
+        $dto = $httpClient->getCalls()[$index]['args'][0];
         self::assertInstanceOf(CreateUserDto::class, $dto);
         $credentials = $dto->toArray()['credentials'] ?? [];
+        self::assertIsArray($credentials);
         self::assertCount(1, $credentials);
+        $credential = $credentials[0];
+        self::assertIsArray($credential);
+        self::assertIsString($credential['type']);
+        self::assertIsString($credential['credentialData']);
+        self::assertIsString($credential['secretData']);
 
-        return $credentials[0];
+        return [
+            'type' => $credential['type'],
+            'credentialData' => $credential['credentialData'],
+            'secretData' => $credential['secretData'],
+        ];
     }
 }

@@ -44,7 +44,7 @@ final class EnsureUserIdentifierAttributeDtoTest extends TestCase
 
         self::assertTrue($dto->hasDeclaredValidators());
         self::assertTrue($dto->getValidators()?->has(AttributeValidatorType::LENGTH));
-        self::assertSame(['length' => ['min' => 3, 'max' => 36]], $dto->getValidators()?->toKeycloakArray());
+        self::assertSame(['length' => ['min' => 3, 'max' => 36]], $dto->getValidators()->toKeycloakArray());
     }
 
     public function testExplicitClaimAndProtocolMapperNames(): void

@@ -79,7 +79,7 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
             realm: $this->createUserProfile->getRealm(),
             roles: array_map(
                 static fn(string $roleName): RoleDto => new RoleDto(name: $roleName),
-                $localUser->getRoles(),
+                array_values($localUser->getRoles()),
             ),
         );
     }
@@ -153,7 +153,7 @@ final class ServiceTestMapper implements LocalKeycloakUserBridgeMapperInterface
             realm: $this->realmForDeletion,
             roles: array_map(
                 static fn(string $roleName): RoleDto => new RoleDto(name: $roleName),
-                $newUserVersion->getRoles(),
+                array_values($newUserVersion->getRoles()),
             ),
         );
     }

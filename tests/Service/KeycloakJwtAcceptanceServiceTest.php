@@ -19,6 +19,10 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
     private const string ISSUER = 'https://identity.example.test/realms/demo';
     private const string JWKS_URI = self::ISSUER . '/protocol/openid-connect/certs';
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @param list<string> $audiences
+     */
     #[DataProvider('acceptedClaims')]
     public function testAcceptsMatchingIssuerAndAudience(array $overrides, array $audiences): void
     {
@@ -33,6 +37,7 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         self::assertSame(['getOpenIdConfiguration', 'findSigningKey'], array_column($http->getCalls(), 'method'));
     }
 
+    /** @return iterable<string, array{array<string, mixed>, list<string>}> */
     public static function acceptedClaims(): iterable
     {
         yield 'string audience' => [['aud' => 'orders-api'], ['orders-api']];
@@ -44,6 +49,10 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         yield 'issued within existing future clock skew' => [['iat' => time() + 120], ['orders-api']];
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @param list<string> $remove
+     */
     #[DataProvider('rejectedClaims')]
     public function testRejectsUnacceptableClaimsBeforeAnyHttpCall(array $overrides, array $remove = []): void
     {
@@ -54,6 +63,7 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         self::assertSame([], $http->getCalls());
     }
 
+    /** @return iterable<string, array{0: array<string, mixed>, 1?: list<string>}> */
     public static function rejectedClaims(): iterable
     {
         yield 'different issuer host, same realm' => [['iss' => 'https://another.example.test/realms/demo']];
@@ -128,6 +138,10 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         self::assertSame(['getOpenIdConfiguration'], array_column($http->getCalls(), 'method'));
     }
 
+    /**
+     * @param array<mixed> $issuers
+     * @param array<mixed> $audiences
+     */
     #[DataProvider('invalidAllowlists')]
     public function testRejectsInvalidSettingsBeforeParsingToken(
         array $issuers,
@@ -139,12 +153,14 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         $this->expectExceptionMessageIs($parameter . ' must be a non-empty list of non-empty strings.');
 
         try {
+            // @phpstan-ignore argument.type, argument.type (an untyped caller passes invalid allowlists)
             $this->createService($http)->verifyJwt('malformed.jwt.token', $issuers, $audiences);
         } finally {
             self::assertSame([], $http->getCalls());
         }
     }
 
+    /** @return iterable<string, array{array<mixed>, array<mixed>, string}> */
     public static function invalidAllowlists(): iterable
     {
         yield 'empty issuers' => [[], ['orders-api'], 'allowedIssuers'];
@@ -163,6 +179,7 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         yield 'associative audience list' => [[self::ISSUER], ['audience' => 'orders-api'], 'allowedAudiences'];
     }
 
+    /** @param array<string, mixed> $overrides */
     #[DataProvider('loggedRejections')]
     public function testLogsRejectionReasonWithoutTokenOrClaims(
         array $overrides,
@@ -182,6 +199,7 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         self::assertSame([], $http->getCalls());
     }
 
+    /** @return iterable<string, array{array<string, mixed>, ?string, string}> */
     public static function loggedRejections(): iterable
     {
         yield 'malformed token' => [[], 'malformed.jwt.token', 'token_parse_failed'];
@@ -201,6 +219,10 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         return $http;
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     * @param list<string> $remove
+     */
     private function signedToken(array $overrides = [], array $remove = []): string
     {
         return JwtTestFactory::buildSignedJwtToken(

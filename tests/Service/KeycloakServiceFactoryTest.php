@@ -11,8 +11,8 @@ use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
+use Apacheborys\KeycloakPhpClient\Service\KeycloakService;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakServiceFactory;
-use Apacheborys\KeycloakPhpClient\Service\KeycloakServiceInterface;
 use Apacheborys\KeycloakPhpClient\Tests\Service\Fixtures\ServiceTestMapper;
 use Apacheborys\KeycloakPhpClient\Tests\Service\Fixtures\ServiceTestUser;
 use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
@@ -21,16 +21,18 @@ use PHPUnit\Framework\TestCase;
 
 final class KeycloakServiceFactoryTest extends TestCase
 {
-    public function testCreateReturnsKeycloakServiceInterface(): void
+    public function testCreateDoesNotCallKeycloak(): void
     {
         $factory = new KeycloakServiceFactory();
 
+        $httpClient = new TestKeycloakHttpClient();
         $service = $factory->create(
-            httpClient: new TestKeycloakHttpClient(),
+            httpClient: $httpClient,
             mappers: [new ServiceTestMapper($this->buildProfileDto(), $this->buildTokenRequestDto())],
         );
 
-        self::assertInstanceOf(KeycloakServiceInterface::class, $service);
+        self::assertSame([], $httpClient->getCalls(), 'creating the service calls nothing');
+        self::assertInstanceOf(KeycloakService::class, $service);
     }
 
     public function testCreateBuildsWorkingServiceGraphForLogin(): void
@@ -44,14 +46,16 @@ final class KeycloakServiceFactoryTest extends TestCase
             mappers: [$mapper],
         );
 
-        $httpClient->queueResult('requestOidcToken', $this->buildTokenResponseDto());
+        $tokenResponse = $this->buildTokenResponseDto();
+        $httpClient->queueResult('requestOidcToken', $tokenResponse);
 
         $result = $service->loginUser(
             user: new ServiceTestUser('92a372d5-c338-4e77-a1b3-08771241036e'),
             plainPassword: 'SecretPassword!2026',
         );
 
-        self::assertInstanceOf(OidcTokenResponseDto::class, $result);
+        self::assertSame($tokenResponse, $result);
+
         self::assertSame('requestOidcToken', $httpClient->getCalls()[0]['method']);
         self::assertSame('SecretPassword!2026', $mapper->getCapturedPlainPassword());
     }

@@ -39,7 +39,7 @@ final class ClientScopeDtoTest extends TestCase
         );
 
         self::assertNotNull($dto->getId());
-        self::assertSame('39c0fcbc-db18-4236-8cae-2c074d730f4b', $dto->getId()?->toString());
+        self::assertSame('39c0fcbc-db18-4236-8cae-2c074d730f4b', $dto->getId()->toString());
         self::assertSame('backend-dedicated', $dto->getName());
         self::assertSame('Backend client scope', $dto->getDescription());
         self::assertSame('openid-connect', $dto->getProtocol());

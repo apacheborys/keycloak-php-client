@@ -87,6 +87,7 @@ final class UpdateUserDtoTest extends TestCase
 
         new UpdateUserDto(
             realm: 'master',
+            // @phpstan-ignore argument.type (an untyped caller passes a string)
             userId: 'not-a-uuid',
             profile: new UpdateUserProfileDto(
                 username: 'user@example.com',

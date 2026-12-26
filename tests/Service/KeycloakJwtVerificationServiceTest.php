@@ -9,7 +9,6 @@ use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
 use Apacheborys\KeycloakPhpClient\Http\Test\TestKeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtAcceptanceServiceInterface;
 use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtVerificationService;
-use Apacheborys\KeycloakPhpClient\Service\KeycloakJwtVerificationServiceInterface;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Clock\MutableClock;
 use Apacheborys\KeycloakPhpClient\Tests\Support\JwtTestFactory;
 use Apacheborys\KeycloakPhpClient\Tests\Support\Log\CollectingLogger;
@@ -27,8 +26,7 @@ final class KeycloakJwtVerificationServiceTest extends TestCase
         $http = $this->configuredHttpClient();
         $verifier = new KeycloakJwtVerificationService($http);
 
-        self::assertInstanceOf(KeycloakJwtVerificationServiceInterface::class, $verifier);
-        self::assertNotInstanceOf(KeycloakJwtAcceptanceServiceInterface::class, $verifier);
+        self::assertNotContains(KeycloakJwtAcceptanceServiceInterface::class, class_implements($verifier));
         self::assertTrue($verifier->verifyJwt(JwtTestFactory::buildSignedJwtToken(
             payloadOverrides: ['aud' => 'account', 'azp' => 'orders-api'],
         )));
@@ -47,6 +45,7 @@ final class KeycloakJwtVerificationServiceTest extends TestCase
         self::assertSame(['getOpenIdConfiguration'], array_column($http->getCalls(), 'method'));
     }
 
+    /** @param array<string, int> $claims */
     #[DataProvider('invalidTemporalClaims')]
     public function testRejectsExpiredOrFutureIssuedTokensBeforeHttp(array $claims): void
     {
@@ -58,6 +57,7 @@ final class KeycloakJwtVerificationServiceTest extends TestCase
         self::assertSame([], $http->getCalls());
     }
 
+    /** @return iterable<string, array{array<string, int>}> */
     public static function invalidTemporalClaims(): iterable
     {
         yield 'expired' => [['exp' => time() - 3600]];
@@ -103,6 +103,7 @@ final class KeycloakJwtVerificationServiceTest extends TestCase
         self::assertSame([], $http->getCalls());
     }
 
+    /** @return iterable<string, array{string}> */
     public static function unsupportedAlgorithms(): iterable
     {
         yield 'none' => ['none'];
@@ -137,15 +138,16 @@ final class KeycloakJwtVerificationServiceTest extends TestCase
             issuer: self::ISSUER,
             jwksUri: self::ISSUER . '/protocol/openid-connect/certs',
         ));
-        $details = openssl_pkey_get_details(openssl_pkey_new(['private_key_bits' => 2048]));
-        self::assertIsArray($details);
+        $otherKey = openssl_pkey_new(['private_key_bits' => 2048]);
+        self::assertInstanceOf(\OpenSSLAsymmetricKey::class, $otherKey);
+        [$modulus, $exponent] = JwtTestFactory::rsaModulusAndExponent($otherKey);
         $http->queueResult('findSigningKey', new JwkDto(
             kty: 'RSA',
             kid: 'test-key',
             use: 'sig',
             alg: 'RS256',
-            n: rtrim(strtr(base64_encode($details['rsa']['n']), '+/', '-_'), '='),
-            e: rtrim(strtr(base64_encode($details['rsa']['e']), '+/', '-_'), '='),
+            n: rtrim(strtr(base64_encode($modulus), '+/', '-_'), '='),
+            e: rtrim(strtr(base64_encode($exponent), '+/', '-_'), '='),
         ));
 
         self::assertFalse(new KeycloakJwtVerificationService($http)->verifyJwt(JwtTestFactory::buildSignedJwtToken()));

@@ -45,7 +45,7 @@ final class KeycloakSensitiveDataProtectionTest extends TestCase
             self::fail('Expected exception was not thrown.');
         } catch (KeycloakAuthenticationException $exception) {
             self::assertStringNotContainsString('very-secret-token', $exception->getMessage());
-            self::assertFalse(method_exists($exception->getContext(), 'getRequestHeaders'));
+            self::assertFalse(new \ReflectionClass($exception->getContext())->hasMethod('getRequestHeaders'));
         }
     }
 
@@ -142,7 +142,7 @@ final class KeycloakSensitiveDataProtectionTest extends TestCase
         } catch (KeycloakAuthenticationException $exception) {
             self::assertStringNotContainsString('very-secret-client-secret', $exception->getMessage());
             self::assertSame($responseBody, $exception->getContext()->getResponseBody());
-            self::assertFalse(method_exists($exception->getContext(), 'getRequestBody'));
+            self::assertFalse(new \ReflectionClass($exception->getContext())->hasMethod('getRequestBody'));
         }
     }
 

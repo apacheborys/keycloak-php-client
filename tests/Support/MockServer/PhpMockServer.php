@@ -47,7 +47,7 @@ final class PhpMockServer
         ];
 
         $environment = array_merge(
-            $_ENV,
+            array_filter($_ENV, is_string(...), ARRAY_FILTER_USE_KEY),
             [
                 'MOCK_SERVER_SCENARIO_FILE' => $this->scenarioFile,
                 'MOCK_SERVER_STATE_FILE' => $this->stateFile,
@@ -55,7 +55,7 @@ final class PhpMockServer
             ],
         );
 
-        $this->process = proc_open(
+        $process = proc_open(
             $command,
             [
                 0 => ['pipe', 'r'],
@@ -67,10 +67,11 @@ final class PhpMockServer
             $environment,
         );
 
-        if (!is_resource($this->process)) {
+        if (!is_resource($process)) {
             throw new RuntimeException('Unable to start PHP built-in mock server.');
         }
 
+        $this->process = $process;
         fclose($pipes[0]);
         fclose($pipes[1]);
         fclose($pipes[2]);

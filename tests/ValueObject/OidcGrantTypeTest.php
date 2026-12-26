@@ -11,6 +11,6 @@ final class OidcGrantTypeTest extends TestCase
 {
     public function testClientCredentialsValueIsExposed(): void
     {
-        self::assertSame('client_credentials', OidcGrantType::CLIENT_CREDENTIALS->value);
+        self::assertSame(OidcGrantType::CLIENT_CREDENTIALS, OidcGrantType::tryFrom('client_credentials'));
     }
 }

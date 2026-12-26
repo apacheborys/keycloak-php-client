@@ -251,6 +251,6 @@ final class TypedAttributeValidatorDtoTest extends TestCase
     {
         sort($values);
 
-        return array_values($values);
+        return $values;
     }
 }

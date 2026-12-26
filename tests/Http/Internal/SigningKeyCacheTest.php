@@ -321,10 +321,6 @@ final class SigningKeyCacheTest extends TestCase
         $cache->getJwks('app');
     }
 
-    /**
-     * @param (Closure(): float)|null $random defaults to 1.0: refresh ahead never fires
-     * @param (Closure(int): void)|null $sleep defaults to counting sleeps without waiting
-     */
     public function testNoRefreshAheadBeforeTheWindow(): void
     {
         $this->oidc->answerJwks(self::set('k1'));
@@ -567,7 +563,9 @@ final class SigningKeyCacheTest extends TestCase
 
         $marker = $this->pool->getItem('keycloak.jwks_refresh.' . sha1(self::BASE_URL . '|app'));
         self::assertTrue($marker->isHit(), 'waiting processes still read the failure');
-        self::assertStringContainsString('"failed":true', (string) $marker->get());
+        $stored = $marker->get();
+        self::assertIsString($stored);
+        self::assertStringContainsString('"failed":true', $stored);
     }
 
     public function testTheDefaultDrawIsUniformInTheHalfOpenUnitInterval(): void
@@ -769,7 +767,9 @@ final class SigningKeyCacheTest extends TestCase
     private function setAge(): int
     {
         $key = 'keycloak.jwks.' . sha1(self::BASE_URL . '|app');
-        $stored = json_decode((string) $this->pool->getItem($key)->get(), true);
+        $raw = $this->pool->getItem($key)->get();
+        self::assertIsString($raw);
+        $stored = json_decode($raw, true);
         self::assertIsArray($stored);
         self::assertIsInt($stored['fetched_at']);
 

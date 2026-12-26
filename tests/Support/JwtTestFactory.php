@@ -28,13 +28,17 @@ final class JwtTestFactory
             $payloadOverrides,
             array_replace(['kid' => 'test-key'], $headerOverrides),
         ));
-        $payload = json_decode(base64_decode(strtr($encodedPayload, '-_', '+/')), flags: JSON_THROW_ON_ERROR);
+        $decoded = base64_decode(strtr($encodedPayload, '-_', '+/'), true);
+        Assert::assertIsString($decoded);
+        $payload = json_decode($decoded, flags: JSON_THROW_ON_ERROR);
         Assert::assertInstanceOf(\stdClass::class, $payload);
         foreach ($removedClaims as $claim) {
             unset($payload->{$claim});
         }
         $input = $header . '.' . self::encode(json_encode($payload, JSON_THROW_ON_ERROR));
+        Assert::assertNotNull(self::$signingKey);
         Assert::assertTrue(openssl_sign($input, $signature, self::$signingKey, OPENSSL_ALGO_SHA256));
+        Assert::assertIsString($signature);
 
         return $input . '.' . self::encode($signature);
     }
@@ -59,6 +63,7 @@ final class JwtTestFactory
         [$header, $payload] = explode('.', $unsigned);
         $input = $header . '.' . $payload;
         Assert::assertTrue(openssl_sign($input, $signature, $key, $digest));
+        Assert::assertIsString($signature);
 
         return $input . '.' . self::encode($signature);
     }
@@ -99,10 +104,13 @@ final class JwtTestFactory
         // openssl_csr_new() takes the key by reference; a copy keeps $key typed.
         $csrKey = $key;
         $csr = openssl_csr_new(['commonName' => 'identity.example.test'], $csrKey, ['digest_alg' => 'sha256']);
-        Assert::assertNotFalse($csr);
+        Assert::assertInstanceOf(\OpenSSLCertificateSigningRequest::class, $csr);
         $certificate = openssl_csr_sign($csr, null, $key, 1, ['digest_alg' => 'sha256']);
         Assert::assertNotFalse($certificate);
         Assert::assertTrue(openssl_x509_export($certificate, $pem));
+        Assert::assertIsString($pem);
+        $der = preg_replace('/-----BEGIN CERTIFICATE-----|-----END CERTIFICATE-----|\s+/', '', $pem);
+        Assert::assertIsString($der);
         [$modulus, $exponent] = self::rsaModulusAndExponent($key);
         self::$signingJwk = new JwkDto(
             kty: 'RSA',
@@ -111,7 +119,7 @@ final class JwtTestFactory
             alg: 'RS256',
             n: self::encode($modulus),
             e: self::encode($exponent),
-            x5c: [preg_replace('/-----BEGIN CERTIFICATE-----|-----END CERTIFICATE-----|\s+/', '', $pem)],
+            x5c: [$der],
         );
         self::$signingKey = $key;
     }

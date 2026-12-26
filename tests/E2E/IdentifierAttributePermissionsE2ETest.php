@@ -131,8 +131,8 @@ final class IdentifierAttributePermissionsE2ETest extends E2ETestCase
         self::assertSame(['someone-else-' . self::$runId], self::storedAttributeValue());
 
         // Restore the original value as an administrator for the next step.
-        self::$service->updateUser(self::localUser(keycloakId: self::$userId?->toString()), self::localUser(
-            keycloakId: self::$userId?->toString(),
+        self::$service->updateUser(self::localUser(keycloakId: self::$userId->toString()), self::localUser(
+            keycloakId: self::$userId->toString(),
         ));
         self::assertSame([self::localId()], self::storedAttributeValue());
     }

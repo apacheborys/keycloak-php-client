@@ -10,6 +10,16 @@ use Assert\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @phpstan-type PolicyArguments array{
+ *     jwksTtl?: int,
+ *     refreshInterval?: int,
+ *     staleGrace?: int,
+ *     discoveryTtl?: int,
+ *     refreshAheadRatio?: float,
+ *     coldStartWaitMs?: int,
+ * }
+ */
 final class SigningKeyCachePolicyTest extends TestCase
 {
     public function testDefaultsFollowAdr0008(): void
@@ -39,7 +49,7 @@ final class SigningKeyCachePolicyTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, int|float>}>
+     * @return iterable<string, array{PolicyArguments}>
      */
     public static function invalidPolicies(): iterable
     {
@@ -58,7 +68,7 @@ final class SigningKeyCachePolicyTest extends TestCase
     }
 
     /**
-     * @param array<string, int|float> $arguments
+     * @param PolicyArguments $arguments
      */
     #[DataProvider('invalidPolicies')]
     public function testOutOfRangeValuesAreRejected(array $arguments): void

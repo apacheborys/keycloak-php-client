@@ -286,7 +286,7 @@ final class UserLifecycleE2ETest extends E2ETestCase
 
     private function assertImportedHashLogsIn(string $name, PasswordDto $password, string $plainPassword): void
     {
-        $providerId = $password->getHashAlgorithm()?->value ?? '';
+        $providerId = $password->getHashAlgorithm()->value ?? '';
         if (!self::$config->supportsPasswordHashing($providerId)) {
             self::markTestSkipped(sprintf(
                 'No "%s" password-hashing provider known for this Keycloak (not part of stock Keycloak; it comes from '
