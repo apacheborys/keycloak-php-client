@@ -117,7 +117,7 @@ final class JwtPayloadTest extends TestCase
      */
     public static function requiredClaims(): iterable
     {
-        $required = ['exp', 'iat', 'jti', 'iss', 'aud', 'sub', 'typ', 'azp', 'acr', 'realm_access', 'resource_access'];
+        $required = ['exp', 'iat', 'jti', 'iss', 'aud', 'sub', 'typ', 'azp', 'acr'];
         foreach ([...$required, 'scope', 'email_verified', 'preferred_username'] as $claim) {
             yield $claim => [$claim];
         }
@@ -158,11 +158,6 @@ final class JwtPayloadTest extends TestCase
         yield 'realm_access is a list of roles' => ['realm_access', ['role'], 'realm_access'];
         yield 'realm_access roles is a string' => ['realm_access', ['roles' => 'role'], 'realm_access.roles'];
         yield 'resource_access is a string' => ['resource_access', 'account', 'resource_access'];
-        yield 'resource_access has no account' => [
-            'resource_access',
-            ['backend' => ['roles' => []]],
-            'resource_access',
-        ];
         yield 'resource_access has an empty client' => [
             'resource_access',
             ['account' => ['roles' => []], '' => ['roles' => []]],
@@ -216,6 +211,27 @@ final class JwtPayloadTest extends TestCase
         self::assertSame('', $payload->getClientHost());
         self::assertSame('', $payload->getClientAddress());
         self::assertSame('', $payload->getClientId());
+    }
+
+    /**
+     * A realm without default roles issues tokens without realm_access, resource_access or the `account` client.
+     */
+    public function testATokenWithoutRoleClaimsHasNoRoles(): void
+    {
+        $data = self::claims();
+        unset($data['realm_access'], $data['resource_access']);
+
+        $payload = JwtPayload::fromArray($data);
+
+        self::assertSame(['roles' => []], $payload->getRealmAccess());
+        self::assertSame([], $payload->getResourceAccess());
+    }
+
+    public function testResourceAccessNeedsNoAccountClient(): void
+    {
+        $payload = JwtPayload::fromArray([...self::claims(), 'resource_access' => ['backend' => ['roles' => ['r']]]]);
+
+        self::assertSame(['backend' => ['roles' => ['r']]], $payload->getResourceAccess());
     }
 
     public function testMapsEveryClaimToItsGetter(): void

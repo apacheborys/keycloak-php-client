@@ -253,8 +253,10 @@ final readonly class JwtPayload
         Assert::that($azp, null, 'azp')->string()->notBlank();
         $acr = self::claim($data, 'acr');
         Assert::that($acr, null, 'acr')->numeric();
-        $resourceAccess = self::claim($data, 'resource_access');
-        Assert::that($resourceAccess, null, 'resource_access')->isArray()->keyExists('account');
+        // Keycloak leaves out realm_access and resource_access when the user holds no such roles (a realm can
+        // remove its default roles): a missing claim means no roles. Nothing here needs the `account` client.
+        $resourceAccess = $data['resource_access'] ?? [];
+        Assert::that($resourceAccess, null, 'resource_access')->isArray();
         $scope = self::claim($data, 'scope');
         Assert::that($scope, null, 'scope')->string();
         $emailVerified = self::claim($data, 'email_verified');
@@ -287,7 +289,7 @@ final readonly class JwtPayload
             typ: $typ,
             azp: $azp,
             acr: (int) $acr,
-            realmAccess: self::roles(self::claim($data, 'realm_access'), 'realm_access'),
+            realmAccess: self::roles($data['realm_access'] ?? ['roles' => []], 'realm_access'),
             resourceAccess: $clients,
             scope: $scope,
             emailVerified: $emailVerified,
