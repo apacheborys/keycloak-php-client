@@ -142,6 +142,9 @@ the token. Empty lists, associative arrays and blank/non-string entries throw
 - `aud` may be a non-empty string or a non-empty JSON array of non-empty strings.
   At least one audience must exactly match an allowed value; additional audiences
   are permitted. JSON objects and other types are rejected.
+- `typ` must be `Bearer`: only access tokens are accepted. Keycloak signs ID tokens with the same key and
+  issuer, and their audience is the client, so an ID token would otherwise pass. DPoP-bound tokens are not
+  supported (the library does not check the proof).
 - `azp` identifies the requesting client. It is not compared with `aud`, is not an
   additional client allowlist and never replaces a missing or mismatched audience.
 - Claims that fail these checks are rejected by the facade before delegating to

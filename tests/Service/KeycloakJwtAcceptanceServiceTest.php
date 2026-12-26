@@ -205,6 +205,10 @@ final class KeycloakJwtAcceptanceServiceTest extends TestCase
         yield 'malformed token' => [[], 'malformed.jwt.token', 'token_parse_failed'];
         yield 'issuer mismatch' => [['iss' => 'https://another.example.test/realms/demo'], null, 'issuer_not_allowed'];
         yield 'audience mismatch' => [['aud' => 'account', 'azp' => 'orders-api'], null, 'audience_not_allowed'];
+        // An ID token: same key and issuer, audience = the client. Rejected even with every other claim present.
+        yield 'ID token' => [['typ' => 'ID'], null, 'token_type_not_allowed'];
+        yield 'refresh token type' => [['typ' => 'Refresh'], null, 'token_type_not_allowed'];
+        yield 'type in another case' => [['typ' => 'bearer'], null, 'token_type_not_allowed'];
     }
 
     private function configuredHttpClient(): TestKeycloakHttpClient
