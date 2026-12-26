@@ -17,6 +17,7 @@ use Assert\Assert;
 use LogicException;
 use Ramsey\Uuid\UuidInterface;
 
+/** @internal not part of the public API */
 final readonly class UserManagementHttpClient implements UserManagementHttpClientInterface
 {
     public function __construct(

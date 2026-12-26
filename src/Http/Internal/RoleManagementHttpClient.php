@@ -14,6 +14,7 @@ use Apacheborys\KeycloakPhpClient\Http\RoleManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Token\AccessTokenProviderInterface;
 use Assert\Assert;
 
+/** @internal not part of the public API */
 final readonly class RoleManagementHttpClient implements RoleManagementHttpClientInterface
 {
     public function __construct(

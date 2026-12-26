@@ -7,6 +7,7 @@ namespace Apacheborys\KeycloakPhpClient\Http\Internal;
 use JsonException;
 use stdClass;
 
+/** @internal not part of the public API */
 final class KeycloakErrorResponseParser
 {
     public static function parse(string $body): ParsedKeycloakErrorResponse

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Http\Internal;
 
+/** @internal not part of the public API */
 final class SafeUriSanitizer
 {
     private const string INVALID_URI = '[invalid URI]';

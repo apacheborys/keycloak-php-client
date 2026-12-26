@@ -9,6 +9,7 @@ use Apacheborys\KeycloakPhpClient\Mapper\LocalKeycloakUserBridgeMapperInterface;
 use LogicException;
 use Psr\Log\LoggerInterface;
 
+/** @internal not part of the public API */
 final readonly class LocalUserMapperResolver
 {
     public function __construct(

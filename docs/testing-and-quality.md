@@ -37,13 +37,20 @@ composer check
 composer test:e2e
 ```
 
+`composer check` runs, in order: `cs:check` (PHP CS Fixer with PER-CS 2.0, then PHP_CodeSniffer for line length,
+PSR-1 and debug functions), `phpstan` (level max with strict and deprecation rules, no baseline), `rector`
+(dry run), `deps:check` (validate, normalize, audit, unused and shadow dependencies) and `test`.
+
 Run separately:
 
 ```bash
-composer test
-composer phpcs
+composer cs:check        # composer cs:fix applies the style
 composer phpstan
 composer rector
+composer deps:check
+composer test
+composer test:coverage   # line-coverage floor (pcov), only goes up
+composer test:mutation   # mutation score floor (Infection) on the security-critical code, only goes up
 ```
 
 Direct PHPUnit run (with deprecation output):

@@ -13,6 +13,7 @@ use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
+/** @internal not part of the public API */
 final readonly class KeycloakUserLookup
 {
     public function __construct(

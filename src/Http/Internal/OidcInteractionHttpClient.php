@@ -29,6 +29,7 @@ use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 use TypeError;
 
+/** @internal not part of the public API */
 final readonly class OidcInteractionHttpClient implements OidcInteractionHttpClientInterface
 {
     public function __construct(

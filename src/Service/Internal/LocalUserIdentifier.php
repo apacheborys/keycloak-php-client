@@ -6,6 +6,7 @@ namespace Apacheborys\KeycloakPhpClient\Service\Internal;
 
 use Ramsey\Uuid\UuidInterface;
 
+/** @internal not part of the public API */
 final readonly class LocalUserIdentifier
 {
     public static function normalize(int|string|UuidInterface $id): string

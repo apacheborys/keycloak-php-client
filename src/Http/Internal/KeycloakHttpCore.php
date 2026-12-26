@@ -25,6 +25,7 @@ use RuntimeException;
 use TypeError;
 use UnexpectedValueException;
 
+/** @internal not part of the public API */
 final readonly class KeycloakHttpCore
 {
     private const string CLIENT_NAME = 'Keycloak PHP Client';
@@ -207,21 +208,6 @@ final readonly class KeycloakHttpCore
             request: $request,
             response: $response,
             mapper: static fn(array $data): array => $data,
-        );
-    }
-
-    /**
-     * @return array<mixed>
-     */
-    public function decodeJson(string $body): array
-    {
-        return $this->decodeJsonBody(
-            body: $body,
-            context: new KeycloakErrorContext(
-                method: 'UNKNOWN',
-                uri: 'unknown',
-                responseBody: $body,
-            ),
         );
     }
 
