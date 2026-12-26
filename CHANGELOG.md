@@ -11,6 +11,13 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+### Fixed
+
+- A token without `realm_access`, `resource_access` or the `account` client parses, with no roles there.
+  Keycloak leaves those claims out when a realm drops its default roles, and `verifyJwt()` used to return false for
+  every such token. The role getters keep their types: `getRealmAccess()` returns `['roles' => []]`, and
+  `getResourceAccess()` returns `[]`.
+
 ### Changed
 
 - `php-http/discovery` is no longer required: nothing in the library used it. An application that relied on it
