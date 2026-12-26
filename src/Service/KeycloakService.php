@@ -21,6 +21,8 @@ use Ramsey\Uuid\UuidInterface;
 
 final readonly class KeycloakService implements KeycloakServiceInterface
 {
+    private const string ACCESS_TOKEN_TYPE = 'Bearer';
+
     public function __construct(
         private KeycloakUserManagementServiceInterface $userManagementService,
         private KeycloakRoleManagementServiceInterface $roleManagementService,
@@ -143,6 +145,17 @@ final readonly class KeycloakService implements KeycloakServiceInterface
             $this->logger?->debug('JWT acceptance failed: issuer is not allowed.', [
                 'jwt_fingerprint' => $jwtFingerprint,
                 'reason' => 'issuer_not_allowed',
+            ]);
+
+            return false;
+        }
+
+        // Keycloak signs ID tokens with the same key and issuer, and their audience is the client: only an access
+        // token (typ "Bearer") is accepted here.
+        if ($token->getPayload()->getTyp() !== self::ACCESS_TOKEN_TYPE) {
+            $this->logger?->debug('JWT acceptance failed: token type is not allowed.', [
+                'jwt_fingerprint' => $jwtFingerprint,
+                'reason' => 'token_type_not_allowed',
             ]);
 
             return false;
