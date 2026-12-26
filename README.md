@@ -33,6 +33,8 @@ foreach ($keycloak->searchUsers(new SearchUsersDto(realm: 'demo')) as $user) {
 [Create your own client and its permissions](docs/keycloak-api-client-setup.md), then
 [map your local users](docs/local-user-mapping.md) and pass a [cache pool](docs/signing-key-cache.md) for JWT
 verification. In a Symfony application use [`symfony-keycloak-bundle`](https://github.com/apacheborys/symfony-keycloak-bundle).
+Before production, read the [operating rules](https://github.com/apacheborys/keycloak-cluster/blob/main/docs/stack.md): TLS for `base_url`, verified JWTs stay valid
+until they expire, no password changes between hash import and cut-over.
 
 ## Documentation
 
