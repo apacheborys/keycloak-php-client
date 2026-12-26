@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
 
+      - name: Dependencies (validate, normalize, audit, unused and shadow dependencies)
+        run: composer deps:check
+
       - name: Code style (PHP CS Fixer, PHP_CodeSniffer)
         run: composer cs:check
 

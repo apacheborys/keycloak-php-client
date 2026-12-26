@@ -11,6 +11,21 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+### Changed
+
+- `php-http/discovery` is no longer required: nothing in the library used it. An application that relied on it
+  arriving with this library requires it itself.
+- `ext-openssl` (JWT signatures) and `ext-ctype` (hash checks) are declared requirements; they were used but not
+  declared.
+- The `composer.json` no longer points Symfony Flex at a bundle class that does not exist, and no longer suggests
+  packages for it.
+
+### Changed (development only)
+
+- `composer deps:check`: `composer validate --strict`, `composer normalize --dry-run` (ergebnis/composer-normalize),
+  `composer audit` and shipmonk/composer-dependency-analyser (unused and shadow dependencies). Part of
+  `composer check` and of CI.
+
 ## [0.5.2] — 2026-12-25
 
 ### Fixed

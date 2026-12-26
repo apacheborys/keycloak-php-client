@@ -1,32 +1,41 @@
 {
     "name": "apacheborys/keycloak-php-client",
     "description": "This bundle helps to communicate your PHP application with Keycloak",
-    "type": "library",
     "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Borys Yermokhin",
+            "email": "borys_ermokhin@yahoo.com"
+        }
+    ],
     "require": {
         "php": "^8.4",
-        "php-http/discovery": "^1.0",
+        "ext-ctype": "*",
+        "ext-openssl": "*",
+        "beberlei/assert": "^3.3",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.0",
         "psr/http-message": "^1.0 || ^2.0",
         "psr/log": "^3.0",
-        "ramsey/uuid": "^4.7 || ^5.0",
-        "beberlei/assert": "^3.3"
+        "ramsey/uuid": "^4.7 || ^5.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^13.5",
+        "ergebnis/composer-normalize": "^2.59",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "infection/infection": "^0.35.16",
+        "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.1",
-        "rector/rector": "^2.9",
-        "squizlabs/php_codesniffer": "^4.0",
-        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpstan/phpstan-beberlei-assert": "^2.0",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-phpunit": "^2.1",
-        "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan-beberlei-assert": "^2.0",
-        "friendsofphp/php-cs-fixer": "^3.95",
-        "infection/infection": "^0.35.16"
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^13.5",
+        "rector/rector": "^2.9",
+        "shipmonk/composer-dependency-analyser": "^1.8",
+        "squizlabs/php_codesniffer": "^4.0"
     },
     "autoload": {
         "psr-4": {
@@ -38,12 +47,32 @@
             "Apacheborys\\KeycloakPhpClient\\Tests\\": "tests/"
         }
     },
+    "config": {
+        "allow-plugins": {
+            "ergebnis/composer-normalize": true,
+            "infection/extension-installer": false,
+            "phpstan/extension-installer": true
+        }
+    },
     "scripts": {
+        "check": [
+            "@cs:check",
+            "@phpstan",
+            "@rector",
+            "@deps:check",
+            "@test"
+        ],
         "cs:check": [
             "php-cs-fixer check --show-progress=none --diff",
             "phpcs"
         ],
         "cs:fix": "php-cs-fixer fix",
+        "deps:check": [
+            "@composer validate --strict --no-check-lock",
+            "@composer normalize --dry-run --no-check-lock --no-update-lock",
+            "@composer audit",
+            "composer-dependency-analyser"
+        ],
         "phpstan": "phpstan analyse -c phpstan.neon --memory-limit=512M",
         "rector": "rector process --dry-run",
         "test": "phpunit",
@@ -51,35 +80,7 @@
             "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-clover build/coverage/clover.xml",
             "@php scripts/check-coverage.php build/coverage/clover.xml 85"
         ],
-        "test:mutation": "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Service/KeycloakJwtVerificationService.php,src/Service/Internal/RsaPublicKeyPem.php,src/Service/KeycloakService.php,src/Entity/JsonWebToken.php,src/Entity/JwtPayload.php,src/Http/Internal/SigningKeyCache.php,src/DTO/PasswordDto.php,src/Service/KeycloakUserManagementService.php",
         "test:e2e": "phpunit --testsuite e2e --log-junit build/e2e/junit.xml",
-        "check": [
-            "@cs:check",
-            "@phpstan",
-            "@rector",
-            "@test"
-        ]
-    },
-    "suggest": {
-        "symfony/http-kernel": "Needed to use the Symfony bundle.",
-        "symfony/dependency-injection": "Needed to use the Symfony bundle."
-    },
-    "extra": {
-        "symfony": {
-            "bundle-class": "Apacheborys\\KeycloakPhpClient\\Symfony\\KeycloakPhpClientBundle"
-        }
-    },
-    "authors": [
-        {
-            "name": "Borys Yermokhin",
-            "email": "borys_ermokhin@yahoo.com"
-        }
-    ],
-    "config": {
-        "allow-plugins": {
-            "php-http/discovery": false,
-            "phpstan/extension-installer": true,
-            "infection/extension-installer": false
-        }
+        "test:mutation": "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Service/KeycloakJwtVerificationService.php,src/Service/Internal/RsaPublicKeyPem.php,src/Service/KeycloakService.php,src/Entity/JsonWebToken.php,src/Entity/JwtPayload.php,src/Http/Internal/SigningKeyCache.php,src/DTO/PasswordDto.php,src/Service/KeycloakUserManagementService.php"
     }
 }
