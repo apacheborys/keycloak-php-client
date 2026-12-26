@@ -11,6 +11,17 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-26
+
+Upgrade notes (two changes may need action):
+
+- If your application uses `php-http/discovery` (for example `Psr18ClientDiscovery`) and got it only through this
+  library, add it to your own `composer.json`: `composer require php-http/discovery`.
+- Tokens without role claims now verify, with no roles. If you relied on `verifyJwt()` rejecting them, check roles
+  explicitly.
+- Code that used classes from `Http\Internal` or `Service\Internal` should move to the public interfaces and
+  factories: those classes are now `@internal`.
+
 ### Fixed
 
 - A token without `realm_access`, `resource_access` or the `account` client parses, with no roles there.
@@ -34,7 +45,6 @@ Design decisions behind these changes are recorded in
 
 - Sweep: the `NormalizesValidatorConfig` trait is marked `@internal`; `docs/testing-and-quality.md` lists today's
   commands.
-
 - The PHPStan test baseline is cleared and `phpstan-baseline.neon` removed: `src`, `tests` and `scripts` pass level max
   with no baseline. The 7 remaining inline ignores each give a reason (tests that pass wrong types on purpose, and
   the deprecated `HashAlgorithm::BCRYPT` alias that must keep working).
@@ -293,6 +303,11 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   only the identifier. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
+[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.6.0...HEAD
+[0.6.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.5.2...0.6.0
+[0.5.2]: https://github.com/apacheborys/keycloak-php-client/compare/0.5.1...0.5.2
+[0.5.1]: https://github.com/apacheborys/keycloak-php-client/compare/0.5.0...0.5.1
+[0.5.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/apacheborys/keycloak-php-client/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.2.0...0.3.0
