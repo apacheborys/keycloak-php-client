@@ -16,6 +16,7 @@ use Apacheborys\KeycloakPhpClient\Http\UserProfileManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Token\AccessTokenProviderInterface;
 use RuntimeException;
 
+/** @internal not part of the public API */
 final readonly class UserProfileManagementHttpClient implements UserProfileManagementHttpClientInterface
 {
     public function __construct(

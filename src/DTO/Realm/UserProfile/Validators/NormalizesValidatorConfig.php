@@ -14,6 +14,8 @@ use Assert\Assert;
  * strings for numeric fields, while Keycloak's own built-in defaults are numbers. Typed DTOs
  * therefore keep the scalar exactly as given (`int|string`) and only convert in the getters, so
  * re-writing a user-profile document never rewrites someone else's representation.
+ *
+ * @internal shared by the validator DTOs; not part of the public API
  */
 trait NormalizesValidatorConfig
 {

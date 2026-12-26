@@ -20,6 +20,9 @@ Design decisions behind these changes are recorded in
 
 ### Changed
 
+- Classes in the `Http\Internal` and `Service\Internal` namespaces are marked `@internal`, and
+  `docs/architecture.md` says so: they are not public API. The unused `KeycloakHttpCore::decodeJson()` is removed.
+
 - `php-http/discovery` is no longer required: nothing in the library used it. An application that relied on it
   arriving with this library requires it itself.
 - `ext-openssl` (JWT signatures) and `ext-ctype` (hash checks) are declared requirements; they were used but not
@@ -28,6 +31,9 @@ Design decisions behind these changes are recorded in
   packages for it.
 
 ### Changed (development only)
+
+- Sweep: the `NormalizesValidatorConfig` trait is marked `@internal`; `docs/testing-and-quality.md` lists today's
+  commands.
 
 - The PHPStan test baseline is cleared and `phpstan-baseline.neon` removed: `src`, `tests` and `scripts` pass level max
   with no baseline. The 7 remaining inline ignores each give a reason (tests that pass wrong types on purpose, and

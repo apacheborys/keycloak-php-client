@@ -23,6 +23,7 @@ use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 use RuntimeException;
 
+/** @internal not part of the public API */
 final readonly class ClientScopeManagementHttpClient implements ClientScopeManagementHttpClientInterface
 {
     public function __construct(

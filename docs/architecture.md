@@ -151,6 +151,12 @@ User profile mapping and role mapping are separate mapper contracts. `CreateUser
 
 ## Boundary Rules
 
+### Public API
+
+Classes in an `Internal` namespace (`Http\Internal`, `Service\Internal`) and anything marked `@internal` are not
+part of the public API. They may change in any release. Build on the interfaces, factories, DTOs and value
+objects instead.
+
 ### HTTP layer
 
 The HTTP layer should answer questions like:
