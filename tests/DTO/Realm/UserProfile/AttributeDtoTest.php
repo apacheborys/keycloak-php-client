@@ -542,7 +542,7 @@ final class AttributeDtoTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        /** @phpstan-ignore argument.type */
+        /** @phpstan-ignore argument.type (the missing key is the point of the test) */
         new AttributeDto(name: 'external-user-id')->withPermissions(['view' => ['admin']]);
     }
 }
