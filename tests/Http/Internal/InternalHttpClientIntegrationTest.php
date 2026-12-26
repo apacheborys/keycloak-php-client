@@ -249,11 +249,10 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertSame('/admin/realms/master/roles', $requests[0]['uri']);
         self::assertSame('application/json', $requests[0]['headers']['content-type'] ?? '');
 
-        $payload = json_decode($requests[0]['body'], true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('my-role', $payload['name'] ?? null);
-        self::assertSame('Role for test', $payload['description'] ?? null);
-        self::assertFalse((bool) ($payload['composite'] ?? true));
-        self::assertFalse((bool) ($payload['clientRole'] ?? true));
+        self::assertSame('my-role', self::jsonField($requests[0]['body'], 'name'));
+        self::assertSame('Role for test', self::jsonField($requests[0]['body'], 'description'));
+        self::assertFalse((bool) (self::jsonField($requests[0]['body'], 'composite') ?? true));
+        self::assertFalse((bool) (self::jsonField($requests[0]['body'], 'clientRole') ?? true));
     }
 
     public function testUserManagementCreateUserSendsAttributesInPayload(): void
@@ -299,13 +298,12 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertSame('POST', $requests[0]['method']);
         self::assertSame('/admin/realms/master/users', $requests[0]['uri']);
 
-        $payload = json_decode($requests[0]['body'], true, flags: JSON_THROW_ON_ERROR);
         self::assertSame(
             [
                 'locale' => [''],
                 'external-user-id' => ['external-id-123'],
             ],
-            $payload['attributes'] ?? null,
+            self::jsonField($requests[0]['body'], 'attributes'),
         );
     }
 
@@ -347,12 +345,11 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertSame('PUT', $requests[0]['method']);
         self::assertSame('/admin/realms/master/users/92a372d5-c338-4e77-a1b3-08771241036e', $requests[0]['uri']);
 
-        $payload = json_decode($requests[0]['body'], true, flags: JSON_THROW_ON_ERROR);
         self::assertSame(
             [
                 'external-user-id' => ['external-id-456'],
             ],
-            $payload['attributes'] ?? null,
+            self::jsonField($requests[0]['body'], 'attributes'),
         );
     }
 
@@ -784,13 +781,11 @@ final class InternalHttpClientIntegrationTest extends TestCase
             $requests[2]['uri'],
         );
 
-        $createPayload = json_decode($requests[0]['body'], true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('oidc-usermodel-attribute-mapper', $createPayload['protocolMapper'] ?? null);
-        self::assertSame('external-user-id', $createPayload['config']['user.attribute'] ?? null);
+        self::assertSame('oidc-usermodel-attribute-mapper', self::jsonField($requests[0]['body'], 'protocolMapper'));
+        self::assertSame('external-user-id', self::jsonField($requests[0]['body'], 'config', 'user.attribute'));
 
-        $updatePayload = json_decode($requests[1]['body'], true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame($mapperId, $updatePayload['id'] ?? null);
-        self::assertSame('external_user_id_test', $updatePayload['config']['claim.name'] ?? null);
+        self::assertSame($mapperId, self::jsonField($requests[1]['body'], 'id'));
+        self::assertSame('external_user_id_test', self::jsonField($requests[1]['body'], 'config', 'claim.name'));
     }
 
     public function testOidcRequestTokenByPasswordSendsExpectedFormAndParsesResponse(): void
@@ -1022,24 +1017,30 @@ final class InternalHttpClientIntegrationTest extends TestCase
         self::assertSame('PUT', $requests[6]['method']);
         self::assertSame('/admin/realms/master/users/profile', $requests[6]['uri']);
 
-        $createPayload = json_decode($requests[2]['body'], true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('ENABLED', $createPayload['unmanagedAttributePolicy'] ?? null);
-        self::assertSame('user-metadata', $createPayload['attributes'][0]['group'] ?? null);
-        self::assertSame(['roles' => ['admin']], $createPayload['attributes'][0]['required'] ?? null);
-        self::assertSame(['roles' => ['admin', 'user']], $createPayload['attributes'][1]['required'] ?? null);
-        self::assertSame(['enabled' => true], $createPayload['groups'][0]['customGroupProperty'] ?? null);
-        self::assertSame(['collapsed' => false], $createPayload['groups'][0]['annotations'] ?? null);
+        self::assertSame('ENABLED', self::jsonField($requests[2]['body'], 'unmanagedAttributePolicy'));
+        self::assertSame('user-metadata', self::jsonField($requests[2]['body'], 'attributes', 0, 'group'));
+        self::assertSame(['roles' => ['admin']], self::jsonField($requests[2]['body'], 'attributes', 0, 'required'));
+        self::assertSame(
+            ['roles' => ['admin', 'user']],
+            self::jsonField($requests[2]['body'], 'attributes', 1, 'required'),
+        );
+        self::assertSame(
+            ['enabled' => true],
+            self::jsonField($requests[2]['body'], 'groups', 0, 'customGroupProperty'),
+        );
+        self::assertSame(['collapsed' => false], self::jsonField($requests[2]['body'], 'groups', 0, 'annotations'));
 
-        $updatePayload = json_decode($requests[4]['body'], true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('ENABLED', $updatePayload['unmanagedAttributePolicy'] ?? null);
-        self::assertSame(['roles' => ['admin', 'user']], $updatePayload['attributes'][1]['required'] ?? null);
-        self::assertSame(['scopes' => ['openid']], $updatePayload['attributes'][1]['selector'] ?? null);
-        self::assertSame('Updated attribute', $updatePayload['attributes'][1]['displayName'] ?? null);
+        self::assertSame('ENABLED', self::jsonField($requests[4]['body'], 'unmanagedAttributePolicy'));
+        self::assertSame(
+            ['roles' => ['admin', 'user']],
+            self::jsonField($requests[4]['body'], 'attributes', 1, 'required'),
+        );
+        self::assertSame(['scopes' => ['openid']], self::jsonField($requests[4]['body'], 'attributes', 1, 'selector'));
+        self::assertSame('Updated attribute', self::jsonField($requests[4]['body'], 'attributes', 1, 'displayName'));
 
-        $deletePayload = json_decode($requests[6]['body'], true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('ENABLED', $deletePayload['unmanagedAttributePolicy'] ?? null);
-        self::assertSame(['roles' => ['admin']], $deletePayload['attributes'][0]['required'] ?? null);
-        self::assertSame(['collapsed' => false], $deletePayload['groups'][0]['annotations'] ?? null);
+        self::assertSame('ENABLED', self::jsonField($requests[6]['body'], 'unmanagedAttributePolicy'));
+        self::assertSame(['roles' => ['admin']], self::jsonField($requests[6]['body'], 'attributes', 0, 'required'));
+        self::assertSame(['collapsed' => false], self::jsonField($requests[6]['body'], 'groups', 0, 'annotations'));
     }
 
     public function testRoleManagementGetRolesThrowsForNonSuccessStatus(): void
@@ -1074,5 +1075,20 @@ final class InternalHttpClientIntegrationTest extends TestCase
         $cacheItem->set(JwtTestFactory::buildJwtToken());
         $cacheItem->expiresAfter(3600);
         $this->cache->save($cacheItem);
+    }
+
+    /** One value of a JSON request body; null when the path does not exist. */
+    private static function jsonField(string $json, int|string ...$path): mixed
+    {
+        $value = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+        foreach ($path as $key) {
+            if (!\is_array($value) || !\array_key_exists($key, $value)) {
+                return null;
+            }
+
+            $value = $value[$key];
+        }
+
+        return $value;
     }
 }

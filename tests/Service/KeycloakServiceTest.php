@@ -10,8 +10,11 @@ use Apacheborys\KeycloakPhpClient\DTO\Realm\UserProfile\UserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Oidc\OidcTokenRequestDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdentifierAttributeDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserProfileDto;
@@ -334,7 +337,7 @@ final class KeycloakServiceTest extends TestCase
             ],
             array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
-        self::assertSame('missing-role', $httpClient->getCalls()[4]['args'][0]->getRole()->getName());
+        self::assertSame('missing-role', self::argOf($httpClient, 4, CreateRoleDto::class)->getRole()->getName());
         /** @var AssignUserRolesDto $assignRolesDto */
         $assignRolesDto = $httpClient->getCalls()[6]['args'][0];
         self::assertSame(
@@ -578,8 +581,11 @@ final class KeycloakServiceTest extends TestCase
         $calls = $httpClient->getCalls();
         self::assertCount(1, $calls);
         self::assertSame('deleteUser', $calls[0]['method']);
-        self::assertSame('master', $calls[0]['args'][0]->getRealm());
-        self::assertSame($user->getKeycloakId(), $calls[0]['args'][0]->getUserId()?->toString());
+        self::assertSame('master', self::argOf($httpClient, 0, DeleteUserDto::class)->getRealm());
+        self::assertSame(
+            $user->getKeycloakId(),
+            self::argOf($httpClient, 0, DeleteUserDto::class)->getUserId()?->toString(),
+        );
     }
 
     public function testDeleteUserFallsBackToLocalUserIdLookup(): void
@@ -617,7 +623,7 @@ final class KeycloakServiceTest extends TestCase
         self::assertSame(['app-user-id' => 'mapped-user-id'], $searchDto->getCustomAttributes());
         self::assertSame(
             '92a372d5-c338-4e77-a1b3-08771241036e',
-            $httpClient->getCalls()[1]['args'][0]->getUserId()?->toString(),
+            self::argOf($httpClient, 1, DeleteUserDto::class)->getUserId()?->toString(),
         );
     }
 
@@ -647,8 +653,11 @@ final class KeycloakServiceTest extends TestCase
             ['getUserById'],
             array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
-        self::assertSame('master', $httpClient->getCalls()[0]['args'][0]->getRealm());
-        self::assertSame($user->getKeycloakId(), $httpClient->getCalls()[0]['args'][0]->getUserId()->toString());
+        self::assertSame('master', self::argOf($httpClient, 0, GetUserByIdDto::class)->getRealm());
+        self::assertSame(
+            $user->getKeycloakId(),
+            self::argOf($httpClient, 0, GetUserByIdDto::class)->getUserId()->toString(),
+        );
     }
 
     public function testFindUserFallsBackToLocalUserIdLookup(): void
@@ -686,7 +695,7 @@ final class KeycloakServiceTest extends TestCase
         self::assertSame(['app-user-id' => 'mapped-user-id'], $searchDto->getCustomAttributes());
         self::assertSame(
             '92a372d5-c338-4e77-a1b3-08771241036e',
-            $httpClient->getCalls()[1]['args'][0]->getUserId()->toString(),
+            self::argOf($httpClient, 1, GetUserByIdDto::class)->getUserId()->toString(),
         );
     }
 
@@ -774,8 +783,11 @@ final class KeycloakServiceTest extends TestCase
             ['getUserById'],
             array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
-        self::assertSame('master', $httpClient->getCalls()[0]['args'][0]->getRealm());
-        self::assertSame($userId->toString(), $httpClient->getCalls()[0]['args'][0]->getUserId()->toString());
+        self::assertSame('master', self::argOf($httpClient, 0, GetUserByIdDto::class)->getRealm());
+        self::assertSame(
+            $userId->toString(),
+            self::argOf($httpClient, 0, GetUserByIdDto::class)->getUserId()->toString(),
+        );
     }
 
     public function testEnsureUserIdentifierAttributeDelegatesToUnderlyingServices(): void
@@ -883,6 +895,10 @@ final class KeycloakServiceTest extends TestCase
         );
     }
 
+    /**
+     * @param list<string> $issuers
+     * @param list<string> $audiences
+     */
     #[DataProvider('unacceptableJwtPolicies')]
     public function testVerifyJwtAppliesCallerIssuerAndAudienceRestrictions(array $issuers, array $audiences): void
     {
@@ -895,6 +911,7 @@ final class KeycloakServiceTest extends TestCase
         self::assertSame([], $httpClient->getCalls());
     }
 
+    /** @return iterable<string, array{list<string>, list<string>}> */
     public static function unacceptableJwtPolicies(): iterable
     {
         yield 'issuer mismatch' => [['https://another.example.test/realms/master'], ['account']];
@@ -942,10 +959,12 @@ final class KeycloakServiceTest extends TestCase
         $service = $this->createService($httpClient, $mapper);
         $user = new ServiceTestUser('92a372d5-c338-4e77-a1b3-08771241036e');
 
-        $httpClient->queueResult('requestOidcToken', $this->buildTokenResponseDto());
+        $tokenResponse = $this->buildTokenResponseDto();
+        $httpClient->queueResult('requestOidcToken', $tokenResponse);
 
         $result = $service->loginUser($user, $plainPassword);
-        self::assertInstanceOf(OidcTokenResponseDto::class, $result);
+
+        self::assertSame($tokenResponse, $result);
         self::assertSame('requestOidcToken', $httpClient->getCalls()[0]['method']);
         self::assertSame($plainPassword, $mapper->getCapturedPlainPassword());
     }
@@ -969,10 +988,12 @@ final class KeycloakServiceTest extends TestCase
             grantType: OidcGrantType::REFRESH_TOKEN,
         );
 
-        $httpClient->queueResult('requestOidcToken', $this->buildTokenResponseDto());
+        $tokenResponse = $this->buildTokenResponseDto();
+        $httpClient->queueResult('requestOidcToken', $tokenResponse);
 
         $result = $service->refreshToken($refreshDto);
-        self::assertInstanceOf(OidcTokenResponseDto::class, $result);
+
+        self::assertSame($tokenResponse, $result);
         self::assertSame('requestOidcToken', $httpClient->getCalls()[0]['method']);
     }
 
@@ -1076,6 +1097,7 @@ final class KeycloakServiceTest extends TestCase
             algorithm: OPENSSL_ALGO_SHA256,
         );
         self::assertTrue($isSigned);
+        self::assertIsString($signature);
 
         $jwt = $signingInput . '.' . $this->base64UrlEncode(value: $signature);
         $jwks = new JwksDto(
@@ -1100,12 +1122,14 @@ final class KeycloakServiceTest extends TestCase
 
     private function buildCertificateBody(OpenSSLAsymmetricKey $privateKey): string
     {
+        // openssl_csr_new() takes the key by reference; a copy keeps $privateKey typed.
+        $csrKey = $privateKey;
         $csr = openssl_csr_new(
             distinguished_names: ['commonName' => 'localhost'],
-            private_key: $privateKey,
+            private_key: $csrKey,
             options: ['digest_alg' => 'sha256'],
         );
-        self::assertNotFalse($csr);
+        self::assertInstanceOf(\OpenSSLCertificateSigningRequest::class, $csr);
 
         $certificate = openssl_csr_sign(
             csr: $csr,
@@ -1119,6 +1143,7 @@ final class KeycloakServiceTest extends TestCase
         $certificatePem = '';
         $isExported = openssl_x509_export(certificate: $certificate, output: $certificatePem);
         self::assertTrue($isExported);
+        self::assertIsString($certificatePem);
 
         $certificateBody = preg_replace(
             pattern: '/-----BEGIN CERTIFICATE-----|-----END CERTIFICATE-----|\\s+/',
@@ -1146,5 +1171,18 @@ final class KeycloakServiceTest extends TestCase
             httpClient: $httpClient,
             mappers: [$mapper],
         );
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T
+     */
+    private static function argOf(TestKeycloakHttpClient $httpClient, int $call, string $class): object
+    {
+        $argument = $httpClient->getCalls()[$call]['args'][0] ?? null;
+        self::assertInstanceOf($class, $argument);
+
+        return $argument;
     }
 }

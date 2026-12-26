@@ -56,7 +56,7 @@ final class OidcInteractionHttpClientTokenErrorHandlingTest extends TestCase
             self::assertStringNotContainsString('refresh-secret', $exception->getMessage());
             self::assertStringNotContainsString('access-secret', $exception->getMessage());
             self::assertStringNotContainsString('bearer-secret', $exception->getMessage());
-            self::assertStringNotContainsString('top-secret', $exception->getContext()->getResponseBody() ?? '');
+            self::assertStringNotContainsString('top-secret', $exception->getContext()->getResponseBody());
             self::assertStringNotContainsString(
                 'SecretPassword!2026',
                 $exception->getContext()->getKeycloakErrorDescription() ?? '',
@@ -117,7 +117,7 @@ final class OidcInteractionHttpClientTokenErrorHandlingTest extends TestCase
             self::assertStringNotContainsString('top-secret', $exception->getMessage());
             self::assertStringNotContainsString('Authorization', $exception->getMessage());
             self::assertStringNotContainsString('Bearer', $exception->getMessage());
-            self::assertFalse(method_exists($exception->getContext(), 'getRequestBody'));
+            self::assertFalse(new \ReflectionClass($exception->getContext())->hasMethod('getRequestBody'));
         }
     }
 

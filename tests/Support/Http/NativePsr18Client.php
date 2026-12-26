@@ -38,10 +38,7 @@ final class NativePsr18Client implements ClientInterface
                 throw new RuntimeException('HTTP request failed for URI: ' . $request->getUri());
             }
 
-            /**
-             * @var list<string> $http_response_header
-             */
-            $responseHeaders = $http_response_header ?? [];
+            $responseHeaders = http_get_last_response_headers() ?? [];
             [$statusCode, $headers] = $this->parseResponseHeaders($responseHeaders);
 
             return new SimpleResponse(
@@ -65,7 +62,7 @@ final class NativePsr18Client implements ClientInterface
         }
 
         $statusLine = $responseHeaders[0];
-        if (!preg_match('/^HTTP\/\d+\.\d+\s+(\d{3})/', $statusLine, $matches)) {
+        if (preg_match('/^HTTP\/\d+\.\d+\s+(\d{3})/', $statusLine, $matches) !== 1) {
             throw new RuntimeException('Unable to parse status line: ' . $statusLine);
         }
 

@@ -28,7 +28,7 @@ final class ClientScopesProtocolMapperDtoTest extends TestCase
         );
 
         self::assertNotNull($dto->getId());
-        self::assertSame('d4e57d40-32a6-4c24-9ae1-b704d5ed882f', $dto->getId()?->toString());
+        self::assertSame('d4e57d40-32a6-4c24-9ae1-b704d5ed882f', $dto->getId()->toString());
         self::assertSame('External user id attribute', $dto->getName());
         self::assertSame('openid-connect', $dto->getProtocol());
         self::assertSame('oidc-usermodel-attribute-mapper', $dto->getProtocolMapper());

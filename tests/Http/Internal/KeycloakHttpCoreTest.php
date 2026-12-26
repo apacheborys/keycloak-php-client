@@ -25,6 +25,7 @@ use Psr\Http\Client\ClientInterface;
 
 final class KeycloakHttpCoreTest extends TestCase
 {
+    /** @param class-string<\Throwable> $expectedExceptionClass */
     #[DataProvider('responseExceptionProvider')]
     public function testAssertSuccessfulResponseMapsNon2xxStatusesToTypedExceptions(
         int $statusCode,

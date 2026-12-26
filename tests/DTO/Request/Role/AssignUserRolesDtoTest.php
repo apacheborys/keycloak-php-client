@@ -53,6 +53,7 @@ final class AssignUserRolesDtoTest extends TestCase
 
         new AssignUserRolesDto(
             realm: 'master',
+            // @phpstan-ignore argument.type (an untyped caller passes a string)
             userId: 'not-a-uuid',
             roles: [],
         );

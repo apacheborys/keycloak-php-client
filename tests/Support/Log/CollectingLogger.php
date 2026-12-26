@@ -14,7 +14,11 @@ final class CollectingLogger extends AbstractLogger
 
     public function log($level, string|Stringable $message, array $context = []): void
     {
-        $this->records[] = ['level' => (string) $level, 'message' => (string) $message, 'context' => $context];
+        $this->records[] = [
+            'level' => is_string($level) ? $level : get_debug_type($level),
+            'message' => (string) $message,
+            'context' => $context,
+        ];
     }
 
     /**

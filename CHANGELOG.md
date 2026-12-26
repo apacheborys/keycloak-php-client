@@ -22,6 +22,9 @@ Design decisions behind these changes are recorded in
 
 ### Changed (development only)
 
+- The PHPStan test baseline is cleared and `phpstan-baseline.neon` removed: `src`, `tests` and `scripts` pass level max
+  with no baseline. The 7 remaining inline ignores each give a reason (tests that pass wrong types on purpose, and
+  the deprecated `HashAlgorithm::BCRYPT` alias that must keep working).
 - `composer deps:check`: `composer validate --strict`, `composer normalize --dry-run` (ergebnis/composer-normalize),
   `composer audit` and shipmonk/composer-dependency-analyser (unused and shadow dependencies). Part of
   `composer check` and of CI.

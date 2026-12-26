@@ -112,6 +112,7 @@ final class CreateUserProfileDtoTest extends TestCase
             firstName: 'User',
             lastName: 'Example',
             realm: 'master',
+            // @phpstan-ignore argument.type (an untyped caller passes an integer)
             attributes: [
                 'external-user-id' => [123],
             ],

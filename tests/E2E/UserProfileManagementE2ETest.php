@@ -180,13 +180,13 @@ final class UserProfileManagementE2ETest extends E2ETestCase
 
         // "Required for" and "Required when".
         self::assertSame(['admin'], $attribute->getRequired()?->getRoles());
-        self::assertSame([self::SCOPE], $attribute->getRequired()?->getScopes());
-        self::assertFalse($attribute->getRequired()?->isAlways());
+        self::assertSame([self::SCOPE], $attribute->getRequired()->getScopes());
+        self::assertFalse($attribute->getRequired()->isAlways());
 
         // Annotations: typed reads of what Keycloak stored, including a non-string value.
         $annotations = $attribute->getAnnotations();
         self::assertSame(InputType::SELECT, $annotations->getInputType());
-        self::assertTrue($annotations->getInputType()?->hasOptions());
+        self::assertTrue($annotations->getInputType()->hasOptions());
         self::assertSame(['alpha' => 'Alpha', 'beta' => 'Beta'], $annotations->getOptionLabels());
         self::assertSame('Pick one', $annotations->getHelperTextBefore());
         self::assertSame('Only alpha or beta', $annotations->getHelperTextAfter());
@@ -360,7 +360,7 @@ final class UserProfileManagementE2ETest extends E2ETestCase
 
         $group = self::profile()->getGroup(self::$groupName);
         self::assertSame('E2E group renamed', $group?->getDisplayHeader());
-        self::assertSame('Updated through the user-profile client', $group?->getDisplayDescription());
+        self::assertSame('Updated through the user-profile client', $group->getDisplayDescription());
     }
 
     /**

@@ -92,7 +92,7 @@ final class SimpleResponse implements ResponseInterface
         $clone = clone $this;
         $existing = $clone->getHeader($name);
         $clone->removeHeader($name);
-        $clone->headers[$name] = array_merge($existing, $this->normalizeHeaderValues($value));
+        $clone->headers[$name] = [...array_values($existing), ...$this->normalizeHeaderValues($value)];
 
         return $clone;
     }

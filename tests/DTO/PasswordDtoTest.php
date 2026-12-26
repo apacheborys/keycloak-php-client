@@ -28,9 +28,9 @@ final class PasswordDtoTest extends TestCase
 
     public function testHashWithoutIterationsAndSaltIsAccepted(): void
     {
-        $dto = new PasswordDto(hashedPassword: self::BCRYPT, hashAlgorithm: HashAlgorithm::BCRYPT);
+        $dto = new PasswordDto(hashedPassword: self::BCRYPT, hashAlgorithm: HashAlgorithm::PHP_BCRYPT);
 
-        self::assertSame(HashAlgorithm::BCRYPT, $dto->getHashAlgorithm());
+        self::assertSame(HashAlgorithm::PHP_BCRYPT, $dto->getHashAlgorithm());
         self::assertNull($dto->getHashIterations());
         self::assertNull($dto->getHashSalt());
     }
