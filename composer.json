@@ -81,6 +81,6 @@
             "@php scripts/check-coverage.php build/coverage/clover.xml 85"
         ],
         "test:e2e": "phpunit --testsuite e2e --log-junit build/e2e/junit.xml",
-        "test:mutation": "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Service/KeycloakJwtVerificationService.php,src/Service/Internal/RsaPublicKeyPem.php,src/Service/KeycloakService.php,src/Entity/JsonWebToken.php,src/Entity/JwtPayload.php,src/Http/Internal/SigningKeyCache.php,src/DTO/PasswordDto.php,src/Service/KeycloakUserManagementService.php"
+        "test:mutation": "@php -d pcov.enabled=1 vendor/bin/infection --no-progress --show-mutations=0 --filter=src/Service/KeycloakJwtVerificationService.php,src/Service/Internal/RsaPublicKeyPem.php,src/Service/KeycloakService.php,src/Entity/JsonWebToken.php,src/Entity/JwtPayload.php,src/Http/Internal/SigningKeyCache.php,src/DTO/PasswordDto.php,src/Service/KeycloakUserManagementService.php,src/Webhook/WebhookSignatureVerifier.php,src/Event/EnvelopeParser.php,src/Event/StoredEventMapper.php,src/Event/KeycloakEventFeed.php,src/Event/EventFeedCursor.php,src/DTO/Request/Event/GetStoredEventsDto.php"
     }
 }

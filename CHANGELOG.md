@@ -11,6 +11,22 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+### Added
+
+- Keycloak events (keycloak-cluster TASK-061, ADR 0015; see [docs/keycloak-events.md](docs/keycloak-events.md)):
+  - `Webhook\WebhookSignatureVerifier` checks `X-Keycloak-Signature` from keycloak-event-delivery: HMAC-SHA256
+    over the timestamp and the raw body, a 300 s replay window, several secrets for rotation, and a reason code
+    on refusal (`WebhookSignatureException::getReason()`). Checked against the extension's shared vectors.
+  - `Event\EnvelopeParser` reads envelope v1 into one read-only class per type (`UserCreated`, `UserUpdated`, …).
+    An unknown type gives `UnknownKeycloakEvent`; only an unknown `specversion` or a broken envelope throws.
+  - `Event\KeycloakEventFeed` reads Keycloak's stored user and admin events from a cursor, oldest first, with a
+    60 s overlap and no repeats, as the same typed events. It needs Keycloak 26.8 (event ids, millisecond
+    `dateFrom`, `direction=asc`) and throws `EventFeedUnsupportedException` on older versions.
+    `KeycloakHttpClientFactory::createEventStoreHttpClient()` gives the client it reads through (role
+    `view-events`, plus the `kc-admin-api` scope on 26.8).
+  - `Event\StoredEventMapper` maps stored events with the extension's table, checked against its shared mapping
+    vectors. Only ids, type names and changed field names leave it: no IP addresses, usernames or values.
+
 ## [0.7.0] — 2026-12-26
 
 Upgrade note: only access tokens pass `verifyJwt()` with allowlists now. If you passed ID tokens to it, send the

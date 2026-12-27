@@ -1,0 +1,944 @@
+{
+  "description": "Mapping vectors: a Keycloak event as its Admin API returns it (GET /admin/realms/{realm}/events or /admin-events, Keycloak 26.8) in, the envelope v1 the listener sends out, or null when the table of TDD-004 §4.6 does not map it. The realm name comes from the request, not from the event. Shared by the Java listener and the PHP stored-event mapper (ADR 0015); envelopes are compared as JSON values.",
+  "vectors": [
+    {
+      "name": "register",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000001-0000-4000-8000-000000000000",
+        "time": 1798374167000,
+        "type": "REGISTER",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "app",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "auth_method": "openid-connect",
+          "register_method": "form",
+          "username": "ann",
+          "email": "ann@example.test",
+          "first_name": "Ann",
+          "last_name": "Lee",
+          "redirect_uri": "https://app.example.test/"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000001-0000-4000-8000-000000000000",
+        "type": "user.created",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.000Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "REGISTER"
+        }
+      }
+    },
+    {
+      "name": "profile update keeps field names only",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000002-0000-4000-8000-000000000000",
+        "time": 1798374167010,
+        "type": "UPDATE_PROFILE",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "context": "ACCOUNT",
+          "updated_first_name": "Anna",
+          "updated_email": "anna@example.test",
+          "previous_first_name": "Annie",
+          "previous_email": "ann@example.test"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000002-0000-4000-8000-000000000000",
+        "type": "user.updated",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.010Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "changes": [
+          "email",
+          "firstName"
+        ],
+        "origin": {
+          "kind": "user",
+          "keycloakType": "UPDATE_PROFILE"
+        }
+      }
+    },
+    {
+      "name": "profile update with a custom attribute",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000003-0000-4000-8000-000000000000",
+        "time": 1798374167020,
+        "type": "UPDATE_PROFILE",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "context": "ACCOUNT",
+          "updated_last_name": "Smith",
+          "previous_last_name": "Lee",
+          "updated_phone": "+15550100",
+          "previous_phone": ""
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000003-0000-4000-8000-000000000000",
+        "type": "user.updated",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.020Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "changes": [
+          "lastName",
+          "phone"
+        ],
+        "origin": {
+          "kind": "user",
+          "keycloakType": "UPDATE_PROFILE"
+        }
+      }
+    },
+    {
+      "name": "profile update without changed fields",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000004-0000-4000-8000-000000000000",
+        "time": 1798374167030,
+        "type": "UPDATE_PROFILE",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "context": "ACCOUNT"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000004-0000-4000-8000-000000000000",
+        "type": "user.updated",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.030Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "UPDATE_PROFILE"
+        }
+      }
+    },
+    {
+      "name": "profile update with a bare prefix key",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000005-0000-4000-8000-000000000000",
+        "time": 1798374167040,
+        "type": "UPDATE_PROFILE",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "updated_": "x"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000005-0000-4000-8000-000000000000",
+        "type": "user.updated",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.040Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "UPDATE_PROFILE"
+        }
+      }
+    },
+    {
+      "name": "email change",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000006-0000-4000-8000-000000000000",
+        "time": 1798374167050,
+        "type": "UPDATE_EMAIL",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "previous_email": "ann@example.test",
+          "updated_email": "anna@example.test"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000006-0000-4000-8000-000000000000",
+        "type": "user.email_changed",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.050Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "UPDATE_EMAIL"
+        }
+      }
+    },
+    {
+      "name": "email verified",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000007-0000-4000-8000-000000000000",
+        "time": 1798374167060,
+        "type": "VERIFY_EMAIL",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "email": "anna@example.test",
+          "token_id": "t-1"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000007-0000-4000-8000-000000000000",
+        "type": "user.email_verified",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.060Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "VERIFY_EMAIL"
+        }
+      }
+    },
+    {
+      "name": "password update",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000008-0000-4000-8000-000000000000",
+        "time": 1798374167070,
+        "type": "UPDATE_PASSWORD",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "auth_method": "openid-connect",
+          "username": "ann"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000008-0000-4000-8000-000000000000",
+        "type": "user.password_changed",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.070Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "UPDATE_PASSWORD"
+        }
+      }
+    },
+    {
+      "name": "password credential update",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000009-0000-4000-8000-000000000000",
+        "time": 1798374167080,
+        "type": "UPDATE_CREDENTIAL",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "credential_type": "password",
+          "username": "ann"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000009-0000-4000-8000-000000000000",
+        "type": "user.password_changed",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.080Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "UPDATE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "name": "otp credential update is not mapped",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000010-0000-4000-8000-000000000000",
+        "time": 1798374167090,
+        "type": "UPDATE_CREDENTIAL",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "credential_type": "otp",
+          "username": "ann"
+        }
+      },
+      "envelope": null
+    },
+    {
+      "name": "credential update without a type is not mapped",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000011-0000-4000-8000-000000000000",
+        "time": 1798374167100,
+        "type": "UPDATE_CREDENTIAL",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "username": "ann"
+        }
+      },
+      "envelope": null
+    },
+    {
+      "name": "account deleted",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000012-0000-4000-8000-000000000000",
+        "time": 1798374167110,
+        "type": "DELETE_ACCOUNT",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "username": "ann"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000012-0000-4000-8000-000000000000",
+        "type": "user.deleted",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.110Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "DELETE_ACCOUNT"
+        }
+      }
+    },
+    {
+      "name": "temporary lockout",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000013-0000-4000-8000-000000000000",
+        "time": 1798374167120,
+        "type": "USER_DISABLED_BY_TEMPORARY_LOCKOUT",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "app",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "username": "ann"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000013-0000-4000-8000-000000000000",
+        "type": "user.locked",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.120Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "USER_DISABLED_BY_TEMPORARY_LOCKOUT"
+        }
+      }
+    },
+    {
+      "name": "permanent lockout",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000014-0000-4000-8000-000000000000",
+        "time": 1798374167130,
+        "type": "USER_DISABLED_BY_PERMANENT_LOCKOUT",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "app",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "username": "ann"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000014-0000-4000-8000-000000000000",
+        "type": "user.locked",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.130Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "USER_DISABLED_BY_PERMANENT_LOCKOUT"
+        }
+      }
+    },
+    {
+      "name": "event without details",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000015-0000-4000-8000-000000000000",
+        "time": 1798374167140,
+        "type": "VERIFY_EMAIL",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000015-0000-4000-8000-000000000000",
+        "type": "user.email_verified",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.140Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "VERIFY_EMAIL"
+        }
+      }
+    },
+    {
+      "name": "event without a user id",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000016-0000-4000-8000-000000000000",
+        "time": 1798374167150,
+        "type": "REGISTER",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "username": "ann"
+        }
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "e0000016-0000-4000-8000-000000000000",
+        "type": "user.created",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.150Z",
+        "origin": {
+          "kind": "user",
+          "keycloakType": "REGISTER"
+        }
+      }
+    },
+    {
+      "name": "login is not mapped",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000017-0000-4000-8000-000000000000",
+        "time": 1798374167160,
+        "type": "LOGIN",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "app",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "sessionId": "MOs5afJwkQaAjSQaVe5KZAed",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "auth_method": "openid-connect",
+          "grant_type": "password",
+          "username": "ann"
+        }
+      },
+      "envelope": null
+    },
+    {
+      "name": "register error is not mapped",
+      "kind": "user",
+      "realm": "demo",
+      "event": {
+        "id": "e0000018-0000-4000-8000-000000000000",
+        "time": 1798374167170,
+        "type": "REGISTER_ERROR",
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "clientId": "account",
+        "ipAddress": "203.0.113.7",
+        "details": {
+          "username": "ann"
+        },
+        "error": "username_in_use"
+      },
+      "envelope": null
+    },
+    {
+      "name": "admin creates a user",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000019-0000-4000-8000-000000000000",
+        "time": 1798374167180,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "CREATE",
+        "resourceType": "USER",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "a0000019-0000-4000-8000-000000000000",
+        "type": "user.created",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.180Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "admin",
+          "keycloakType": "CREATE:USER"
+        }
+      }
+    },
+    {
+      "name": "admin updates a user, representation dropped",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000020-0000-4000-8000-000000000000",
+        "time": 1798374167190,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "UPDATE",
+        "resourceType": "USER",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "representation": "{\"firstName\": \"Annie\", \"email\": \"ann@example.test\"}"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "a0000020-0000-4000-8000-000000000000",
+        "type": "user.updated",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.190Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "admin",
+          "keycloakType": "UPDATE:USER"
+        }
+      }
+    },
+    {
+      "name": "admin deletes a user",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000021-0000-4000-8000-000000000000",
+        "time": 1798374167200,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "DELETE",
+        "resourceType": "USER",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "a0000021-0000-4000-8000-000000000000",
+        "type": "user.deleted",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.200Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "admin",
+          "keycloakType": "DELETE:USER"
+        }
+      }
+    },
+    {
+      "name": "admin resets a password",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000022-0000-4000-8000-000000000000",
+        "time": 1798374167210,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "ACTION",
+        "resourceType": "USER",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c/reset-password"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "a0000022-0000-4000-8000-000000000000",
+        "type": "user.password_changed",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.210Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "admin",
+          "keycloakType": "ACTION:USER"
+        }
+      }
+    },
+    {
+      "name": "admin sends an actions email is not mapped",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000023-0000-4000-8000-000000000000",
+        "time": 1798374167220,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "ACTION",
+        "resourceType": "USER",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c/execute-actions-email"
+      },
+      "envelope": null
+    },
+    {
+      "name": "admin updates a user credential is not mapped",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000024-0000-4000-8000-000000000000",
+        "time": 1798374167230,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "UPDATE",
+        "resourceType": "USER",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c/credentials/c-1"
+      },
+      "envelope": null
+    },
+    {
+      "name": "realm role added",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000025-0000-4000-8000-000000000000",
+        "time": 1798374167240,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "CREATE",
+        "resourceType": "REALM_ROLE_MAPPING",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c/role-mappings/realm"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "a0000025-0000-4000-8000-000000000000",
+        "type": "user.roles_changed",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.240Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "admin",
+          "keycloakType": "CREATE:REALM_ROLE_MAPPING"
+        }
+      }
+    },
+    {
+      "name": "realm role removed",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000026-0000-4000-8000-000000000000",
+        "time": 1798374167250,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "DELETE",
+        "resourceType": "REALM_ROLE_MAPPING",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c/role-mappings/realm"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "a0000026-0000-4000-8000-000000000000",
+        "type": "user.roles_changed",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.250Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "admin",
+          "keycloakType": "DELETE:REALM_ROLE_MAPPING"
+        }
+      }
+    },
+    {
+      "name": "client role added",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000027-0000-4000-8000-000000000000",
+        "time": 1798374167260,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "CREATE",
+        "resourceType": "CLIENT_ROLE_MAPPING",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c/role-mappings/clients/20f7953d-e5eb-478f-abe6-8af722c55b69"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "a0000027-0000-4000-8000-000000000000",
+        "type": "user.roles_changed",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.260Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "admin",
+          "keycloakType": "CREATE:CLIENT_ROLE_MAPPING"
+        }
+      }
+    },
+    {
+      "name": "role mapping update is not mapped",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000028-0000-4000-8000-000000000000",
+        "time": 1798374167270,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "UPDATE",
+        "resourceType": "REALM_ROLE_MAPPING",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c/role-mappings/realm"
+      },
+      "envelope": null
+    },
+    {
+      "name": "group role mapping is not mapped",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000029-0000-4000-8000-000000000000",
+        "time": 1798374167280,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "CREATE",
+        "resourceType": "REALM_ROLE_MAPPING",
+        "resourcePath": "groups/96a00c10-f17b-44c3-9596-93c49c401c5e/role-mappings/realm"
+      },
+      "envelope": null
+    },
+    {
+      "name": "joined a group",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000030-0000-4000-8000-000000000000",
+        "time": 1798374167290,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "CREATE",
+        "resourceType": "GROUP_MEMBERSHIP",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c/groups/96a00c10-f17b-44c3-9596-93c49c401c5e"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "a0000030-0000-4000-8000-000000000000",
+        "type": "user.groups_changed",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.290Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "admin",
+          "keycloakType": "CREATE:GROUP_MEMBERSHIP"
+        }
+      }
+    },
+    {
+      "name": "left a group",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000031-0000-4000-8000-000000000000",
+        "time": 1798374167300,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "DELETE",
+        "resourceType": "GROUP_MEMBERSHIP",
+        "resourcePath": "users/36ccadc1-3d22-4948-88fc-43b0287edc0c/groups/96a00c10-f17b-44c3-9596-93c49c401c5e"
+      },
+      "envelope": {
+        "specversion": "1",
+        "id": "a0000031-0000-4000-8000-000000000000",
+        "type": "user.groups_changed",
+        "source": "keycloak",
+        "realm": "demo",
+        "occurredAt": "2026-12-27T12:22:47.300Z",
+        "userId": "36ccadc1-3d22-4948-88fc-43b0287edc0c",
+        "origin": {
+          "kind": "admin",
+          "keycloakType": "DELETE:GROUP_MEMBERSHIP"
+        }
+      }
+    },
+    {
+      "name": "group created is not mapped",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000032-0000-4000-8000-000000000000",
+        "time": 1798374167310,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "CREATE",
+        "resourceType": "GROUP",
+        "resourcePath": "groups/96a00c10-f17b-44c3-9596-93c49c401c5e"
+      },
+      "envelope": null
+    },
+    {
+      "name": "client created is not mapped",
+      "kind": "admin",
+      "realm": "demo",
+      "event": {
+        "id": "a0000033-0000-4000-8000-000000000000",
+        "time": 1798374167320,
+        "realmId": "3fe78ffc-b225-4be9-860e-596b39ca38b2",
+        "authDetails": {
+          "realmId": "d9a1b1b5-a48a-489d-ac2b-7855571f7b38",
+          "clientId": "78fa2c2c-a0e3-4bbc-8635-f1268130073a",
+          "userId": "915fcc9f-8b60-4cf0-9e6b-f7f6a488e8f7",
+          "ipAddress": "203.0.113.7"
+        },
+        "operationType": "CREATE",
+        "resourceType": "CLIENT",
+        "resourcePath": "clients/20f7953d-e5eb-478f-abe6-8af722c55b69"
+      },
+      "envelope": null
+    }
+  ]
+}

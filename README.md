@@ -50,6 +50,8 @@ Everything else is in [`docs/`](docs/README.md):
 - [Importing password hashes](docs/importing-password-hashes.md): moving users with their PHP or Symfony password
   hashes, so they keep their passwords.
 - [HTTP layer](docs/http-layer.md): transport clients, typed exceptions and their safe diagnostic context.
+- [Keycloak events](docs/keycloak-events.md): verifying and parsing webhooks from `keycloak-event-delivery`, and
+  catching up from Keycloak's stored events.
 - [Signing-key cache](docs/signing-key-cache.md): caching keys and discovery, choosing a pool, warm-up and refresh.
 - [Client credentials token flow](docs/client-credentials-token-flow.md),
   [user-profile attributes](docs/user-profile-attributes.md) (the identifier attribute and its JWT claim),

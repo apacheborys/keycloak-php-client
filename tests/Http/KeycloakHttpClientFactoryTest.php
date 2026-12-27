@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Tests\Http;
 
+use Apacheborys\KeycloakPhpClient\Http\Internal\EventStoreHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientFactory;
 use Apacheborys\KeycloakPhpClient\Token\ClientCredentialsTokenProvider;
@@ -33,6 +34,18 @@ final class KeycloakHttpClientFactoryTest extends TestCase
         );
 
         self::assertInstanceOf(KeycloakHttpClient::class, $client);
+    }
+
+    public function testCreateEventStoreHttpClient(): void
+    {
+        $client = new KeycloakHttpClientFactory()->createEventStoreHttpClient(
+            config: new KeycloakClientConfig('http://localhost:8080', 'demo', 'events-reader', 'secret'),
+            httpClient: self::createStub(ClientInterface::class),
+            requestFactory: self::createStub(RequestFactoryInterface::class),
+            streamFactory: self::createStub(StreamFactoryInterface::class),
+        );
+
+        self::assertInstanceOf(EventStoreHttpClient::class, $client);
     }
 
     public function testCreateForTestReturnsTestClient(): void

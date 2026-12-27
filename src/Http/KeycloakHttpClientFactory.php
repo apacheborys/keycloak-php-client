@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Apacheborys\KeycloakPhpClient\Http;
 
 use Apacheborys\KeycloakPhpClient\Http\Internal\ClientScopeManagementHttpClient;
+use Apacheborys\KeycloakPhpClient\Http\Internal\EventStoreHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\KeycloakHttpCore;
 use Apacheborys\KeycloakPhpClient\Http\Internal\OidcInteractionHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\RoleManagementHttpClient;
@@ -112,6 +113,34 @@ final class KeycloakHttpClientFactory
             config: $config,
             cache: $cache,
             scope: $scope,
+        );
+    }
+
+    /**
+     * Keycloak's stored events, for KeycloakEventFeed. The config's client needs the realm-management role
+     * view-events in the realm read; it then sees personal data in the raw events (ADR 0015).
+     */
+    public function createEventStoreHttpClient(
+        KeycloakClientConfig $config,
+        ClientInterface $httpClient,
+        RequestFactoryInterface $requestFactory,
+        StreamFactoryInterface $streamFactory,
+        ?CacheItemPoolInterface $cache = null,
+    ): EventStoreHttpClientInterface {
+        $httpCore = new KeycloakHttpCore(
+            baseUrl: $config->getBaseUrl(),
+            httpClient: $httpClient,
+            requestFactory: $requestFactory,
+            streamFactory: $streamFactory,
+        );
+
+        return new EventStoreHttpClient(
+            httpCore: $httpCore,
+            accessTokenProvider: new ClientCredentialsTokenProvider(
+                oidcInteractionHttpClient: new OidcInteractionHttpClient(httpCore: $httpCore),
+                config: $config,
+                cache: $cache,
+            ),
         );
     }
 
