@@ -11,6 +11,8 @@
   Application-facing workflows and the recommended integration boundary.
 - [HTTP Layer](http-layer.md)
   Transport contracts, specialized clients, and the internal Keycloak endpoint mapping used by services.
+- [Keycloak Events](keycloak-events.md)
+  Webhook signature verification, envelope parsing, and the stored-event feed for catching up.
 - [Signing-Key Cache](signing-key-cache.md)
   How signing keys and discovery are cached for JWT verification, and how to choose the cache pool.
 - [Client Credentials Token Flow](client-credentials-token-flow.md)

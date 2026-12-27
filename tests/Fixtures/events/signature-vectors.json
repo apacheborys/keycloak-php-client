@@ -1,0 +1,26 @@
+{
+  "description": "Signature vectors for X-Keycloak-Signature: t=<unix seconds>,v1=<lowercase hex HMAC-SHA256(secret, t + \".\" + body)>. Secret and body are UTF-8. Shared by the Java transport and the PHP verifier.",
+  "vectors": [
+    {
+      "name": "minimal",
+      "secret": "whsec-0123456789abcdef",
+      "timestamp": 1767225600,
+      "body": "{}",
+      "header": "t=1767225600,v1=e423235ce1e5dbbd8fd3990984210e5c553b3e5ce25688781561f3565c638423"
+    },
+    {
+      "name": "envelope",
+      "secret": "s3cr3t-with-symbols-!@#$%^&*()",
+      "timestamp": 1767225600,
+      "body": "{\"specversion\":\"1\",\"id\":\"3b0c6f1e-8a4d-4c1e-9f2a-1d2e3f4a5b6c\",\"type\":\"user.updated\",\"source\":\"keycloak\",\"realm\":\"demo\",\"occurredAt\":\"2026-12-26T10:00:00.123Z\",\"userId\":\"8f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b\",\"changes\":[\"email\",\"firstName\"],\"origin\":{\"kind\":\"user\",\"keycloakType\":\"UPDATE_PROFILE\"}}",
+      "header": "t=1767225600,v1=9922ee5dfc911c024d47ea765623586151ebf37a2c5398c3cc08a6f464c9a301"
+    },
+    {
+      "name": "utf8",
+      "secret": "ключ-секрет-0123456789",
+      "timestamp": 1798761600,
+      "body": "{\"realm\":\"démo-реалм\",\"type\":\"user.created\"}",
+      "header": "t=1798761600,v1=975f9c88f4dc7e96b971251db9cc7915594419b19e6e0bef12b4f5ff86326e51"
+    }
+  ]
+}

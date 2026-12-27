@@ -11,6 +11,9 @@ This document describes the transport foundation used by the service layer. It i
 - `ClientScopeManagementHttpClientInterface`
 - `UserProfileManagementHttpClientInterface`
 
+Outside the facade, `EventStoreHttpClientInterface` (from `KeycloakHttpClientFactory::createEventStoreHttpClient()`)
+reads Keycloak's stored events for `KeycloakEventFeed`; see [Keycloak events](keycloak-events.md).
+
 Plus OIDC/JWT helper methods:
 
 - `requestTokenByPassword`
