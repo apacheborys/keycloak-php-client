@@ -11,6 +11,21 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-29
+
+No upgrade steps: this release only adds API.
+
+### Added
+
+- PSR-16 caches (keycloak-cluster TDD-006 §4.2, TASK-076). `KeycloakHttpClientFactory::create()`,
+  `createClientCredentialsTokenProvider()` and `createEventStoreHttpClient()` take
+  `CacheItemPoolInterface|CacheInterface|null`. A PSR-16 cache is wrapped in the new `Cache\SimpleCachePool`, a
+  PSR-6 pool over PSR-16; an object that is both is used as PSR-6. Apps whose cache is PSR-16 (Laravel, Yii3) need
+  no `symfony/cache` adapter. A failing store reads as a miss and is logged, as symfony/cache's adapters do.
+  Keys that PSR-16 does not guarantee are hashed; see
+  [docs/signing-key-cache.md](docs/signing-key-cache.md#choosing-the-cache-pool).
+- Requires `psr/simple-cache ^3.0`.
+
 ## [0.8.0] — 2026-12-27
 
 No upgrade steps: this release only adds API.
@@ -337,7 +352,8 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   only the identifier. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
-[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.8.0...HEAD
+[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.9.0...HEAD
+[0.9.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.5.2...0.6.0

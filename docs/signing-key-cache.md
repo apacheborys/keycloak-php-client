@@ -78,6 +78,15 @@ $httpClient = (new KeycloakHttpClientFactory())->create(
 
 - **Pass a PSR-6 pool shared by all processes of the application** (APCu, Redis, filesystem). The refresh limit
   holds across processes only when they share the pool.
+- **A PSR-16 cache works too** (Laravel's and Yii3's caches are PSR-16). `KeycloakHttpClientFactory` takes either
+  and wraps a PSR-16 cache in `Cache\SimpleCachePool`. To use the same cache elsewhere as PSR-6, for example in
+  keycloak-bridge-core, wrap it yourself: `new SimpleCachePool($psr16)`.
+  - A cached `null` or `false` stays a hit.
+  - PSR-16 guarantees only keys of up to 64 characters without `{}()/\@:`. Longer keys, keys with those characters
+    and keys that start with `kc.` are stored as `kc.` + xxh128 of the key. Other keys are stored as they are.
+  - `clear()` returns `false` and deletes nothing, because it would empty the application's whole cache.
+  - A failing store (Redis down) is not an error: a read is a miss and a write returns `false`, with a warning
+    that names the exception class only. The client then fetches from Keycloak, as with symfony/cache's adapters.
 - **The pool must be private to the application.** Cached keys are trusted for verification: whoever can write
   to the pool can make the application accept tokens signed with their key. Entries are namespaced by a hash of the
   base URL and the realm.

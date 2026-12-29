@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Apacheborys\KeycloakPhpClient\Http;
 
+use Apacheborys\KeycloakPhpClient\Cache\SimpleCachePool;
 use Apacheborys\KeycloakPhpClient\Http\Internal\ClientScopeManagementHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\EventStoreHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\Internal\KeycloakHttpCore;
@@ -21,6 +22,7 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Log\LoggerInterface;
+use Psr\SimpleCache\CacheInterface;
 
 final class KeycloakHttpClientFactory
 {
@@ -31,10 +33,11 @@ final class KeycloakHttpClientFactory
         ClientInterface $httpClient,
         RequestFactoryInterface $requestFactory,
         StreamFactoryInterface $streamFactory,
-        ?CacheItemPoolInterface $cache = null,
+        CacheItemPoolInterface|CacheInterface|null $cache = null,
         ?LoggerInterface $logger = null,
         ?ClockInterface $clock = null,
     ): KeycloakHttpClientInterface {
+        $cache = self::pool($cache, $logger);
         $httpCore = new KeycloakHttpCore(
             baseUrl: $config->getBaseUrl(),
             httpClient: $httpClient,
@@ -96,7 +99,7 @@ final class KeycloakHttpClientFactory
         ClientInterface $httpClient,
         RequestFactoryInterface $requestFactory,
         StreamFactoryInterface $streamFactory,
-        ?CacheItemPoolInterface $cache = null,
+        CacheItemPoolInterface|CacheInterface|null $cache = null,
         ?string $scope = null,
     ): AccessTokenProviderInterface {
         $httpCore = new KeycloakHttpCore(
@@ -111,7 +114,7 @@ final class KeycloakHttpClientFactory
                 httpCore: $httpCore,
             ),
             config: $config,
-            cache: $cache,
+            cache: self::pool($cache),
             scope: $scope,
         );
     }
@@ -125,7 +128,7 @@ final class KeycloakHttpClientFactory
         ClientInterface $httpClient,
         RequestFactoryInterface $requestFactory,
         StreamFactoryInterface $streamFactory,
-        ?CacheItemPoolInterface $cache = null,
+        CacheItemPoolInterface|CacheInterface|null $cache = null,
     ): EventStoreHttpClientInterface {
         $httpCore = new KeycloakHttpCore(
             baseUrl: $config->getBaseUrl(),
@@ -139,7 +142,7 @@ final class KeycloakHttpClientFactory
             accessTokenProvider: new ClientCredentialsTokenProvider(
                 oidcInteractionHttpClient: new OidcInteractionHttpClient(httpCore: $httpCore),
                 config: $config,
-                cache: $cache,
+                cache: self::pool($cache),
             ),
         );
     }
@@ -147,5 +150,17 @@ final class KeycloakHttpClientFactory
     public function createForTest(): TestKeycloakHttpClient
     {
         return new TestKeycloakHttpClient();
+    }
+
+    /**
+     * A PSR-16 cache is wrapped in SimpleCachePool; an object that is both is used as PSR-6.
+     */
+    private static function pool(
+        CacheItemPoolInterface|CacheInterface|null $cache,
+        ?LoggerInterface $logger = null,
+    ): ?CacheItemPoolInterface {
+        return $cache instanceof CacheItemPoolInterface || $cache === null
+            ? $cache
+            : new SimpleCachePool($cache, $logger);
     }
 }
