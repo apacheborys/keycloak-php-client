@@ -30,8 +30,10 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetUserAvailableRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserCredentialsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\ResetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwksDto;
@@ -42,6 +44,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperD
 use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakRealm;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
+use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserCredential;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use LogicException;
 use Override;
@@ -340,6 +343,21 @@ final class TestKeycloakHttpClient implements KeycloakHttpClientInterface
     public function resetPassword(ResetUserPasswordDto $dto): void
     {
         $this->nextResult(method: __FUNCTION__, args: [$dto]);
+    }
+
+    #[Override]
+    public function setPassword(SetUserPasswordDto $dto): void
+    {
+        $this->nextResult(method: __FUNCTION__, args: [$dto]);
+    }
+
+    #[Override]
+    public function getUserCredentials(GetUserCredentialsDto $dto): array
+    {
+        /** @var list<KeycloakUserCredential> $result */
+        $result = $this->nextResult(method: __FUNCTION__, args: [$dto]);
+
+        return $result;
     }
 
     #[Override]

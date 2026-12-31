@@ -11,6 +11,31 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+No upgrade steps for applications. A class that implements `KeycloakUserManagementServiceInterface` or
+`UserManagementHttpClientInterface` itself must add the new methods.
+
+### Added
+
+For bulk migration and the time both systems accept logins (keycloak-cluster ADR 0019, ADR 0020, TDD-010,
+TASK-091):
+
+- `KeycloakUserManagementServiceInterface::createUserWithoutPassword()` (and on `KeycloakService`, with the role
+  sync of `createUser`) creates a user with no credential and required actions (`KeycloakRequiredAction`), `UPDATE_PASSWORD` by default. It is
+  for a user whose hash cannot be exported: the user sets a password at the first login, never a random secret.
+- `CreateUserDto` takes `requiredActions`, a list of `KeycloakRequiredAction`.
+- `setPassword(SetUserPasswordDto)` on the HTTP client sets a password by Keycloak id, without reading the user
+  first: the forward of a password changed in the app. The password is a `#[SensitiveParameter]`.
+- `getUserCredentials(GetUserCredentialsDto)` lists a user's credentials as `KeycloakUserCredential`: type, and for
+  a password the algorithm of its hash (`argon2`, or a legacy-hash id such as `php-bcrypt`), never the secret.
+- The e2e tests check, against Keycloak, that:
+  - a user created without a password must set one;
+  - `setPassword` lets the user log in;
+  - an imported hash shows its legacy id until the first login, and Keycloak's own algorithm after it.
+
+### Changed
+
+- `resetPassword()` and `setPassword()` share one request builder; the request is unchanged.
+
 ## [0.9.0] — 2026-12-29
 
 No upgrade steps: this release only adds API.

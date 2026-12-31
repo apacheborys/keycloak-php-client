@@ -37,7 +37,31 @@ final readonly class KeycloakService implements KeycloakServiceInterface
     #[Override]
     public function createUser(KeycloakUserInterface $localUser, PasswordDto $passwordDto): KeycloakUser
     {
-        $createdUser = $this->userManagementService->createUser(localUser: $localUser, passwordDto: $passwordDto);
+        return $this->withRoles(
+            localUser: $localUser,
+            createdUser: $this->userManagementService->createUser(localUser: $localUser, passwordDto: $passwordDto),
+        );
+    }
+
+    #[Override]
+    public function createUserWithoutPassword(
+        KeycloakUserInterface $localUser,
+        ?array $requiredActions = null,
+    ): KeycloakUser {
+        return $this->withRoles(
+            localUser: $localUser,
+            createdUser: $this->userManagementService->createUserWithoutPassword(
+                localUser: $localUser,
+                requiredActions: $requiredActions,
+            ),
+        );
+    }
+
+    /**
+     * Gives a user just created the local user's roles, and reads it back with them.
+     */
+    private function withRoles(KeycloakUserInterface $localUser, KeycloakUser $createdUser): KeycloakUser
+    {
         $this->roleManagementService->synchronizeRolesOnUserCreation(localUser: $localUser, createdUser: $createdUser);
 
         $mapper = $this->mapperResolver->resolveForUser(localUser: $localUser);

@@ -7,10 +7,13 @@ namespace Apacheborys\KeycloakPhpClient\Http;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserCredentialsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\ResetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
+use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserCredential;
 
 interface UserManagementHttpClientInterface
 {
@@ -46,4 +49,16 @@ interface UserManagementHttpClientInterface
     public function createRealm(array $payload): array;
 
     public function resetPassword(ResetUserPasswordDto $dto): void;
+
+    /**
+     * Sets a password by Keycloak id, without reading the user first (TDD-010 §4.4).
+     */
+    public function setPassword(SetUserPasswordDto $dto): void;
+
+    /**
+     * The user's credentials, without secrets (TDD-010 §4.5).
+     *
+     * @return list<KeycloakUserCredential>
+     */
+    public function getUserCredentials(GetUserCredentialsDto $dto): array;
 }

@@ -8,11 +8,23 @@ use Apacheborys\KeycloakPhpClient\DTO\PasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserInterface;
+use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakRequiredAction;
 use Ramsey\Uuid\UuidInterface;
 
 interface KeycloakUserManagementServiceInterface
 {
     public function createUser(KeycloakUserInterface $localUser, PasswordDto $passwordDto): KeycloakUser;
+
+    /**
+     * Creates the user with no credential and the given required actions: the user sets a password at the first
+     * login (keycloak-cluster TDD-010 §4.3, for a hash that cannot be exported). Never a random secret.
+     *
+     * @param list<KeycloakRequiredAction>|null $requiredActions null: UPDATE_PASSWORD
+     */
+    public function createUserWithoutPassword(
+        KeycloakUserInterface $localUser,
+        ?array $requiredActions = null,
+    ): KeycloakUser;
 
     /**
      * @return list<KeycloakUser>

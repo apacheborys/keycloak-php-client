@@ -19,6 +19,7 @@ use Apacheborys\KeycloakPhpClient\Service\Internal\KeycloakUserLookup;
 use Apacheborys\KeycloakPhpClient\Service\Internal\LocalUserIdentifier;
 use Apacheborys\KeycloakPhpClient\Service\Internal\LocalUserMapperResolver;
 use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakCredentialType;
+use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakRequiredAction;
 use LogicException;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -53,6 +54,43 @@ final readonly class KeycloakUserManagementService implements
             $credentials = [];
         }
 
+        [$realm, $createdUser] = $this->create(localUser: $localUser, credentials: $credentials, requiredActions: []);
+
+        if ($plainPassword !== null) {
+            $resetUserPasswordDto = new ResetUserPasswordDto(
+                realm: $realm,
+                user: $createdUser,
+                type: KeycloakCredentialType::password(),
+                value: $plainPassword,
+                temporary: false,
+            );
+
+            $this->httpClient->resetPassword(dto: $resetUserPasswordDto);
+        }
+
+        return $createdUser;
+    }
+
+    #[Override]
+    public function createUserWithoutPassword(
+        KeycloakUserInterface $localUser,
+        ?array $requiredActions = null,
+    ): KeycloakUser {
+        return $this->create(
+            localUser: $localUser,
+            credentials: [],
+            requiredActions: $requiredActions ?? [KeycloakRequiredAction::updatePassword()],
+        )[1];
+    }
+
+    /**
+     * @param list<KeycloakCredential> $credentials
+     * @param list<KeycloakRequiredAction> $requiredActions
+     *
+     * @return array{string, KeycloakUser} the realm and the created user
+     */
+    private function create(KeycloakUserInterface $localUser, array $credentials, array $requiredActions): array
+    {
         $mapper = $this->mapperResolver->resolveForUser(localUser: $localUser);
         $realm = $mapper->getRealm(localUser: $localUser);
 
@@ -70,6 +108,7 @@ final readonly class KeycloakUserManagementService implements
             dto: new CreateUserDto(
                 profile: $profileDto,
                 credentials: $credentials,
+                requiredActions: $requiredActions,
             ),
         );
 
@@ -79,19 +118,7 @@ final readonly class KeycloakUserManagementService implements
             operation: 'createUser',
         );
 
-        if ($plainPassword !== null) {
-            $resetUserPasswordDto = new ResetUserPasswordDto(
-                realm: $realm,
-                user: $createdUser,
-                type: KeycloakCredentialType::password(),
-                value: $plainPassword,
-                temporary: false,
-            );
-
-            $this->httpClient->resetPassword(dto: $resetUserPasswordDto);
-        }
-
-        return $createdUser;
+        return [$realm, $createdUser];
     }
 
     /**

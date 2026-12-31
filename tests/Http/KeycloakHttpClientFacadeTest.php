@@ -22,7 +22,9 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\UpdateUserProfil
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserCredentialsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OidcTokenResponseDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\OpenIdConfigurationDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopeDto;
@@ -30,6 +32,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Response\Realm\ClientScopesProtocolMapperD
 use Apacheborys\KeycloakPhpClient\DTO\RoleDto;
 use Apacheborys\KeycloakPhpClient\Entity\JsonWebToken;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
+use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserCredential;
 use Apacheborys\KeycloakPhpClient\Http\ClientScopeManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClient;
 use Apacheborys\KeycloakPhpClient\Http\OidcInteractionHttpClientInterface;
@@ -94,6 +97,27 @@ final class KeycloakHttpClientFacadeTest extends TestCase
         );
 
         self::assertSame($expectedUser, $client->getUserById($dto));
+    }
+
+    public function testPasswordAndCredentialMethodsDelegateToUserManagement(): void
+    {
+        $userId = Uuid::fromString('92a372d5-c338-4e77-a1b3-08771241036e');
+        $setPassword = new SetUserPasswordDto(realm: 'demo', userId: $userId, password: 'New-password-2026');
+        $getCredentials = new GetUserCredentialsDto(realm: 'demo', userId: $userId);
+        $credentials = [new KeycloakUserCredential(id: 'c1', type: 'password', algorithm: 'argon2', createdDate: null)];
+
+        $userManagement = $this->createMock(UserManagementHttpClientInterface::class);
+        $userManagement->expects(self::once())->method('setPassword')->with($setPassword);
+        $userManagement
+            ->expects(self::once())
+            ->method('getUserCredentials')
+            ->with($getCredentials)
+            ->willReturn($credentials);
+
+        $client = $this->createClient(userManagement: $userManagement);
+        $client->setPassword($setPassword);
+
+        self::assertSame($credentials, $client->getUserCredentials($getCredentials));
     }
 
     public function testGetRolesDelegatesToRoleManagement(): void
