@@ -12,6 +12,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdenti
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\AssignUserRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\CreateRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\UserRolesDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
@@ -89,6 +90,42 @@ final class KeycloakServiceTest extends TestCase
             ['createUser', 'getUsers', 'resetPassword', 'getRoles', 'getUserById'],
             array_map(static fn(array $call): string => $call['method'], $httpClient->getCalls()),
         );
+    }
+
+    public function testCreateUserWithoutPasswordSendsRequiredActionsAndNoCredential(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(
+            $httpClient,
+            new ServiceTestMapper($this->buildProfileDto(), $this->buildTokenRequestDto()),
+        );
+        $createdUser = KeycloakUser::fromArray(
+            [
+                'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
+                'username' => 'user@example.com',
+                'createdTimestamp' => 1_700_000_000_000,
+                'requiredActions' => ['UPDATE_PASSWORD'],
+            ],
+        );
+
+        $httpClient->queueResult('createUser', null);
+        $httpClient->queueResult('getUsers', [$createdUser]);
+        $httpClient->queueResult('getRoles', []);
+        $httpClient->queueResult('getUserById', $createdUser);
+
+        $result = $service->createUserWithoutPassword(new ServiceTestUser('92a372d5-c338-4e77-a1b3-08771241036e'));
+
+        self::assertSame($createdUser, $result);
+        $calls = $httpClient->getCalls();
+        self::assertSame(
+            ['createUser', 'getUsers', 'getRoles', 'getUserById'],
+            array_map(static fn(array $call): string => $call['method'], $calls),
+        );
+        $dto = $calls[0]['args'][0];
+        self::assertInstanceOf(CreateUserDto::class, $dto);
+        $payload = $dto->toArray();
+        self::assertSame(['UPDATE_PASSWORD'], $payload['requiredActions']);
+        self::assertArrayNotHasKey('credentials', $payload);
     }
 
     public function testUpdateUserDelegatesToHttpClient(): void

@@ -12,7 +12,10 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\EnsureUserIdenti
 use Apacheborys\KeycloakPhpClient\DTO\Request\Realm\UserProfile\GetUserProfileDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\Role\DeleteRoleDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserCredentialsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SetUserPasswordDto;
+use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserCredential;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakAuthenticationException;
 use Apacheborys\KeycloakPhpClient\Exception\KeycloakNotFoundException;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
@@ -21,6 +24,7 @@ use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ESettings;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2ETestCase;
 use Apacheborys\KeycloakPhpClient\Tests\E2E\Support\E2EUserMapper;
 use Apacheborys\KeycloakPhpClient\Tests\Service\Fixtures\ServiceTestUser;
+use Apacheborys\KeycloakPhpClient\ValueObject\KeycloakRequiredAction;
 use Apacheborys\KeycloakPhpClient\ValueObject\OidcGrantType;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
@@ -284,6 +288,69 @@ final class UserLifecycleE2ETest extends E2ETestCase
         );
     }
 
+    /**
+     * A user whose hash cannot be exported is created without a password and must set one (TDD-010 §4.3); the app's
+     * forward of a password changed later sets it by id (§4.4).
+     */
+    #[Depends('testIdentifierAttributeIsDeclaredAndExposedInJwt')]
+    public function testUserCreatedWithoutPasswordMustSetOneUntilItIsSet(): void
+    {
+        $user = new ServiceTestUser(
+            keycloakId: null,
+            username: self::resourceName('no-password'),
+            email: self::resourceName('no-password') . '@example.test',
+            firstName: 'No',
+            lastName: 'Password',
+            roles: [],
+            id: 'no-password-' . self::$runId,
+        );
+
+        $created = self::$service->createUserWithoutPassword($user);
+        self::$importedUserId = $created->getId();
+        $plainPassword = 'Forwarded-' . self::$runId . '-Secret!';
+
+        try {
+            $actions = array_map(
+                static fn(KeycloakRequiredAction $action): string => $action->value(),
+                $created->getRequiredActions(),
+            );
+            self::assertContains(KeycloakRequiredAction::UPDATE_PASSWORD, $actions);
+            self::assertSame([], self::passwordAlgorithms($created->getId()));
+
+            self::$httpClient->setPassword(new SetUserPasswordDto(
+                realm: self::$config->realm,
+                userId: $created->getId(),
+                password: $plainPassword,
+            ));
+
+            self::assertCount(1, self::passwordAlgorithms($created->getId()));
+            $tokens = self::$service->loginUser($user, $plainPassword);
+            self::assertTrue($tokens->getAccessToken()->getPayload()->getSub()->equals($created->getId()));
+        } finally {
+            self::$httpClient->deleteUser(new DeleteUserDto(realm: self::$config->realm, userId: $created->getId()));
+        }
+    }
+
+    /**
+     * @return list<string> the algorithm of each of the user's password credentials
+     */
+    private static function passwordAlgorithms(UuidInterface $userId): array
+    {
+        $credentials = self::$httpClient->getUserCredentials(
+            new GetUserCredentialsDto(realm: self::$config->realm, userId: $userId),
+        );
+
+        $passwords = array_filter(
+            $credentials,
+            static fn(KeycloakUserCredential $credential): bool => $credential->isPassword(),
+        );
+
+        return array_values(array_map(
+            static fn(KeycloakUserCredential $credential): string => $credential->getAlgorithm() ?? '?',
+            $passwords,
+        ));
+    }
+
     private function assertImportedHashLogsIn(string $name, PasswordDto $password, string $plainPassword): void
     {
         $providerId = $password->getHashAlgorithm()->value ?? '';
@@ -312,8 +379,13 @@ final class UserLifecycleE2ETest extends E2ETestCase
         self::$importedUserId = $created->getId();
 
         try {
+            // The legacy-credential report reads this (keycloak-cluster TDD-010 §4.5): the imported hash's id...
+            self::assertSame([$providerId], self::passwordAlgorithms($created->getId()));
+
             $tokens = self::$service->loginUser($importedUser, $plainPassword);
             self::assertTrue($tokens->getAccessToken()->getPayload()->getSub()->equals($created->getId()));
+            // ...and after the first login, Keycloak's own hash.
+            self::assertNotSame([$providerId], self::passwordAlgorithms($created->getId()));
 
             try {
                 self::$service->loginUser($importedUser, 'wrong-' . $plainPassword);

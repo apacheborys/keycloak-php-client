@@ -7,10 +7,13 @@ namespace Apacheborys\KeycloakPhpClient\Http\Internal;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserCredentialsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\ResetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
+use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserCredential;
 use Apacheborys\KeycloakPhpClient\Http\UserManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Token\AccessTokenProviderInterface;
 use Assert\Assert;
@@ -169,20 +172,77 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
     #[\Override]
     public function resetPassword(ResetUserPasswordDto $dto): void
     {
+        $this->putPassword(
+            realm: $dto->getRealm(),
+            userId: $dto->getUser()->getKeycloakId(),
+            type: $dto->getType()->value(),
+            value: $dto->getValue(),
+            temporary: $dto->isTemporary(),
+        );
+    }
+
+    #[\Override]
+    public function setPassword(SetUserPasswordDto $dto): void
+    {
+        $this->putPassword(
+            realm: $dto->getRealm(),
+            userId: $dto->getUserId()->toString(),
+            type: 'password',
+            value: $dto->getPassword(),
+            temporary: $dto->isTemporary(),
+        );
+    }
+
+    #[\Override]
+    public function getUserCredentials(GetUserCredentialsDto $dto): array
+    {
         $token = $this->accessTokenProvider->getAccessToken();
         $endpoint = $this->httpCore->buildEndpoint(
-            path: '/admin/realms/'
-                . $dto->getRealm()
-                . '/users/'
-                . $dto->getUser()->getKeycloakId()
-                . '/reset-password',
+            path: '/admin/realms/' . $dto->getRealm() . '/users/' . $dto->getUserId()->toString() . '/credentials',
+        );
+        $request = $this->httpCore->createRequest(
+            method: 'GET',
+            endpoint: $endpoint,
+            headers: ['Authorization' => 'Bearer ' . $token->getRawToken()],
+        );
+
+        $response = $this->httpCore->sendRequest(request: $request);
+        return $this->httpCore->mapJsonResponse(
+            request: $request,
+            response: $response,
+            mapper: static function (array $data): array {
+                Assert::that(array_is_list($data))->true();
+
+                $credentials = [];
+                foreach ($data as $credentialData) {
+                    Assert::that($credentialData)->isArray();
+                    /** @var array<string, mixed> $credentialData */
+                    $credentials[] = KeycloakUserCredential::fromArray(data: $credentialData);
+                }
+
+                return $credentials;
+            },
+        );
+    }
+
+    private function putPassword(
+        string $realm,
+        string $userId,
+        string $type,
+        #[\SensitiveParameter]
+        string $value,
+        bool $temporary,
+    ): void {
+        $token = $this->accessTokenProvider->getAccessToken();
+        $endpoint = $this->httpCore->buildEndpoint(
+            path: '/admin/realms/' . $realm . '/users/' . $userId . '/reset-password',
         );
 
         $payload = json_encode(
             value: [
-                'type' => $dto->getType()->value(),
-                'temporary' => $dto->isTemporary(),
-                'value' => $dto->getValue(),
+                'type' => $type,
+                'temporary' => $temporary,
+                'value' => $value,
             ],
             flags: JSON_THROW_ON_ERROR,
         );

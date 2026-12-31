@@ -32,8 +32,10 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\Role\GetUserAvailableRolesDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\CreateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\DeleteUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserByIdDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\GetUserCredentialsDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\ResetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\SearchUsersDto;
+use Apacheborys\KeycloakPhpClient\DTO\Request\User\SetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwkDto;
 use Apacheborys\KeycloakPhpClient\DTO\Response\Oidc\JwksDto;
@@ -308,6 +310,18 @@ final readonly class KeycloakHttpClient implements KeycloakHttpClientInterface
     public function resetPassword(ResetUserPasswordDto $dto): void
     {
         $this->userManagement->resetPassword(dto: $dto);
+    }
+
+    #[Override]
+    public function setPassword(SetUserPasswordDto $dto): void
+    {
+        $this->userManagement->setPassword(dto: $dto);
+    }
+
+    #[Override]
+    public function getUserCredentials(GetUserCredentialsDto $dto): array
+    {
+        return $this->userManagement->getUserCredentials(dto: $dto);
     }
 
     #[Override]
