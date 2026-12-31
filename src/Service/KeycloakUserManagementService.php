@@ -104,7 +104,7 @@ final readonly class KeycloakUserManagementService implements
             operation: 'createUser',
         );
 
-        $this->httpClient->createUser(
+        $createdId = $this->httpClient->createUser(
             dto: new CreateUserDto(
                 profile: $profileDto,
                 credentials: $credentials,
@@ -112,11 +112,15 @@ final readonly class KeycloakUserManagementService implements
             ),
         );
 
-        $createdUser = $this->findSingleUserByEmail(
-            realm: $realm,
-            email: $profileDto->getEmail(),
-            operation: 'createUser',
-        );
+        // Keycloak names the new user in the Location header. The email search is only for a server that does not:
+        // it fails for a user without an email, or with an email another user shares.
+        $createdUser = $createdId !== null
+            ? $this->findUserById(realm: $realm, userId: $createdId)
+            : $this->findSingleUserByEmail(
+                realm: $realm,
+                email: $profileDto->getEmail(),
+                operation: 'createUser',
+            );
 
         return [$realm, $createdUser];
     }
@@ -231,6 +235,17 @@ final readonly class KeycloakUserManagementService implements
         return $this->findUserById(
             realm: $oldRealm,
             userId: $resolvedUserId,
+        );
+    }
+
+    #[Override]
+    public function findUsersByLocalId(KeycloakUserInterface $localUser): array
+    {
+        $mapper = $this->mapperResolver->resolveForUser(localUser: $localUser);
+
+        return $this->userLookup->findByLocalId(
+            realm: $mapper->getRealm(localUser: $localUser),
+            localUserIdAttribute: $mapper->getLocalUserIdAttribute(localUser: $localUser),
         );
     }
 

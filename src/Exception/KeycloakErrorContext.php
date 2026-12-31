@@ -19,6 +19,7 @@ final readonly class KeycloakErrorContext
         private ?string $keycloakError = null,
         private ?string $keycloakErrorDescription = null,
         private ?string $correlationId = null,
+        private ?int $retryAfterSeconds = null,
     ) {
         $normalizedMethod = strtoupper(trim($method));
 
@@ -59,5 +60,13 @@ final readonly class KeycloakErrorContext
     public function getCorrelationId(): ?string
     {
         return $this->correlationId;
+    }
+
+    /**
+     * The wait a 429 or 503 asked for in its Retry-After header, in seconds; null when it gave none, or gave a date.
+     */
+    public function getRetryAfterSeconds(): ?int
+    {
+        return $this->retryAfterSeconds;
     }
 }

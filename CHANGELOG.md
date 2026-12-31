@@ -11,6 +11,26 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-31
+
+No upgrade steps for applications. A class that implements `UserManagementHttpClientInterface` itself must return
+`?UuidInterface` from `createUser()`; one that implements `KeycloakUserManagementServiceInterface` must add
+`findUsersByLocalId()`.
+
+### Added
+
+- `findUsersByLocalId()` on the user management service: the users holding the local id attribute, up to two
+  (keycloak-cluster ADR 0019: one is a link, two a conflict).
+- `KeycloakErrorContext::getRetryAfterSeconds()`: the wait a 429 or 503 asked for, in seconds (keycloak-cluster
+  TDD-010 §4.1, TASK-093). A date in `Retry-After` gives null.
+
+### Changed
+
+- `UserManagementHttpClientInterface::createUser()` returns the new user's id, from the `Location` header.
+- `createUser()` and `createUserWithoutPassword()` read the new user by that id. They searched by email, which
+  failed when another user had the same email (a realm with `duplicateEmailsAllowed`). The email search stays for a
+  server that sends no `Location`.
+
 ## [0.10.0] — 2026-12-31
 
 No upgrade steps for applications. A class that implements `KeycloakUserManagementServiceInterface` or
@@ -379,7 +399,8 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   only the identifier. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
-[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.10.0...HEAD
+[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.11.0...HEAD
+[0.11.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.7.0...0.8.0

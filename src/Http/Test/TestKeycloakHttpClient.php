@@ -48,6 +48,7 @@ use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserCredential;
 use Apacheborys\KeycloakPhpClient\Http\KeycloakHttpClientInterface;
 use LogicException;
 use Override;
+use Ramsey\Uuid\UuidInterface;
 use Throwable;
 
 final class TestKeycloakHttpClient implements KeycloakHttpClientInterface
@@ -94,9 +95,12 @@ final class TestKeycloakHttpClient implements KeycloakHttpClientInterface
     }
 
     #[Override]
-    public function createUser(CreateUserDto $dto): void
+    public function createUser(CreateUserDto $dto): ?UuidInterface
     {
-        $this->nextResult(method: __FUNCTION__, args: [$dto]);
+        /** @var ?UuidInterface $result */
+        $result = $this->nextResult(method: __FUNCTION__, args: [$dto]);
+
+        return $result;
     }
 
     #[Override]

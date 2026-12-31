@@ -51,6 +51,7 @@ use Override;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use Ramsey\Uuid\UuidInterface;
 use Throwable;
 
 final readonly class KeycloakHttpClient implements KeycloakHttpClientInterface
@@ -100,9 +101,9 @@ final readonly class KeycloakHttpClient implements KeycloakHttpClientInterface
     }
 
     #[Override]
-    public function createUser(CreateUserDto $dto): void
+    public function createUser(CreateUserDto $dto): ?UuidInterface
     {
-        $this->userManagement->createUser(dto: $dto);
+        return $this->userManagement->createUser(dto: $dto);
     }
 
     #[Override]

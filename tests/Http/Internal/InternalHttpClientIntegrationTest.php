@@ -275,7 +275,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             accessTokenProvider: $this->accessTokenProvider,
         );
 
-        $client->createUser(
+        $id = $client->createUser(
             new CreateUserDto(
                 profile: new CreateUserProfileDto(
                     username: 'test-user',
@@ -293,6 +293,7 @@ final class InternalHttpClientIntegrationTest extends TestCase
             ),
         );
 
+        self::assertNull($id, 'no Location header: no id');
         $requests = $this->server()->getRequests();
         self::assertCount(1, $requests);
         self::assertSame('POST', $requests[0]['method']);
@@ -305,6 +306,46 @@ final class InternalHttpClientIntegrationTest extends TestCase
             ],
             self::jsonField($requests[0]['body'], 'attributes'),
         );
+    }
+
+    public function testUserManagementCreateUserReturnsTheIdFromTheLocationHeader(): void
+    {
+        $this->seedAccessToken();
+        $this->server()->setScenario(
+            [
+                'POST /admin/realms/master/users' => [
+                    [
+                        'status' => 201,
+                        'headers' => [
+                            'Location' => $this->server()->getBaseUrl()
+                                . '/admin/realms/master/users/92a372d5-c338-4e77-a1b3-08771241036e',
+                        ],
+                        'body' => '',
+                    ],
+                ],
+            ],
+        );
+
+        $client = new UserManagementHttpClient(
+            httpCore: $this->httpCore,
+            accessTokenProvider: $this->accessTokenProvider,
+        );
+
+        $id = $client->createUser(
+            new CreateUserDto(
+                profile: new CreateUserProfileDto(
+                    username: 'anna.weber',
+                    email: 'anna.weber@example.com',
+                    emailVerified: false,
+                    enabled: true,
+                    firstName: 'Anna',
+                    lastName: 'Weber',
+                    realm: 'master',
+                ),
+            ),
+        );
+
+        self::assertSame('92a372d5-c338-4e77-a1b3-08771241036e', $id?->toString());
     }
 
     public function testUserManagementUpdateUserSendsAttributesInPayload(): void

@@ -14,6 +14,7 @@ use Apacheborys\KeycloakPhpClient\DTO\Request\User\SetUserPasswordDto;
 use Apacheborys\KeycloakPhpClient\DTO\Request\User\UpdateUserDto;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUser;
 use Apacheborys\KeycloakPhpClient\Entity\KeycloakUserCredential;
+use Ramsey\Uuid\UuidInterface;
 
 interface UserManagementHttpClientInterface
 {
@@ -27,7 +28,10 @@ interface UserManagementHttpClientInterface
     /**
      * Supports custom user attributes through CreateUserDto profile payload.
      */
-    public function createUser(CreateUserDto $dto): void;
+    /**
+     * @return ?UuidInterface the new user's id, from the Location header; null when Keycloak sent none
+     */
+    public function createUser(CreateUserDto $dto): ?UuidInterface;
 
     /**
      * Supports full user attribute updates through UpdateUserDto profile payload.

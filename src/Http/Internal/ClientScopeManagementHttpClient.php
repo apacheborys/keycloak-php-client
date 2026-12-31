@@ -19,7 +19,6 @@ use Apacheborys\KeycloakPhpClient\Http\ClientScopeManagementHttpClientInterface;
 use Apacheborys\KeycloakPhpClient\Token\AccessTokenProviderInterface;
 use Apacheborys\KeycloakPhpClient\ValueObject\ClientScopeRealmAssignmentType;
 use Assert\Assert;
-use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 use RuntimeException;
 
@@ -439,7 +438,7 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
         string $scopeName,
         string $locationHeader,
     ): UuidInterface {
-        $locationBasedId = $this->extractUuidFromLocation(locationHeader: $locationHeader);
+        $locationBasedId = LocationHeader::uuid($locationHeader);
         if ($locationBasedId instanceof UuidInterface) {
             return $locationBasedId;
         }
@@ -463,23 +462,5 @@ final readonly class ClientScopeManagementHttpClient implements ClientScopeManag
                 $realm,
             ),
         );
-    }
-
-    private function extractUuidFromLocation(string $locationHeader): ?UuidInterface
-    {
-        if ($locationHeader === '') {
-            return null;
-        }
-
-        if (preg_match('/([0-9a-fA-F\\-]{36})$/', $locationHeader, $matches) !== 1) {
-            return null;
-        }
-
-        $candidate = $matches[1];
-        if (!Uuid::isValid($candidate)) {
-            return null;
-        }
-
-        return Uuid::fromString($candidate);
     }
 }

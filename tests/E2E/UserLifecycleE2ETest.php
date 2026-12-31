@@ -316,6 +316,9 @@ final class UserLifecycleE2ETest extends E2ETestCase
             );
             self::assertContains(KeycloakRequiredAction::UPDATE_PASSWORD, $actions);
             self::assertSame([], self::passwordAlgorithms($created->getId()));
+            $byLocalId = self::$service->findUsersByLocalId($user);
+            self::assertCount(1, $byLocalId, 'the local id attribute finds the user it was created with');
+            self::assertTrue($byLocalId[0]->getId()->equals($created->getId()));
 
             self::$httpClient->setPassword(new SetUserPasswordDto(
                 realm: self::$config->realm,
