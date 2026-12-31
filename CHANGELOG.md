@@ -11,6 +11,8 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-31
+
 No upgrade steps for applications. A class that implements `KeycloakUserManagementServiceInterface` or
 `UserManagementHttpClientInterface` itself must add the new methods.
 
@@ -377,7 +379,8 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   only the identifier. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
-[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.9.0...HEAD
+[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.10.0...HEAD
+[0.10.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.6.0...0.7.0
