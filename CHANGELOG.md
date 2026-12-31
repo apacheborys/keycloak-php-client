@@ -12,10 +12,13 @@ Design decisions behind these changes are recorded in
 ## [Unreleased]
 
 No upgrade steps for applications. A class that implements `UserManagementHttpClientInterface` itself must return
-`?UuidInterface` from `createUser()`.
+`?UuidInterface` from `createUser()`; one that implements `KeycloakUserManagementServiceInterface` must add
+`findUsersByLocalId()`.
 
 ### Added
 
+- `findUsersByLocalId()` on the user management service: the users holding the local id attribute, up to two
+  (keycloak-cluster ADR 0019: one is a link, two a conflict).
 - `KeycloakErrorContext::getRetryAfterSeconds()`: the wait a 429 or 503 asked for, in seconds (keycloak-cluster
   TDD-010 §4.1, TASK-093). A date in `Retry-After` gives null.
 

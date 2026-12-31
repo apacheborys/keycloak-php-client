@@ -239,6 +239,17 @@ final readonly class KeycloakUserManagementService implements
     }
 
     #[Override]
+    public function findUsersByLocalId(KeycloakUserInterface $localUser): array
+    {
+        $mapper = $this->mapperResolver->resolveForUser(localUser: $localUser);
+
+        return $this->userLookup->findByLocalId(
+            realm: $mapper->getRealm(localUser: $localUser),
+            localUserIdAttribute: $mapper->getLocalUserIdAttribute(localUser: $localUser),
+        );
+    }
+
+    #[Override]
     public function deleteUser(KeycloakUserInterface $user): void
     {
         $mapper = $this->mapperResolver->resolveForUser(localUser: $user);

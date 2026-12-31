@@ -33,6 +33,15 @@ interface KeycloakUserManagementServiceInterface
 
     public function findUser(KeycloakUserInterface $localUser): KeycloakUser;
 
+    /**
+     * The Keycloak users holding the local user's id attribute, whatever its Keycloak id says: none, one, or two
+     * when the attribute is not unique (the search stops at two). keycloak-cluster ADR 0019: one is a link, two a
+     * conflict.
+     *
+     * @return list<KeycloakUser>
+     */
+    public function findUsersByLocalId(KeycloakUserInterface $localUser): array;
+
     public function findUserById(string $realm, UuidInterface $userId): KeycloakUser;
 
     public function updateUser(

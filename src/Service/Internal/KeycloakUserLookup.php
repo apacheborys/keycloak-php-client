@@ -66,6 +66,39 @@ final readonly class KeycloakUserLookup
         throw new LogicException('Local user exposes an invalid Keycloak user id.');
     }
 
+    /**
+     * The users holding the local id: none, one, or two when the id is not unique (the search stops at two).
+     *
+     * @return list<KeycloakUser>
+     */
+    public function findByLocalId(string $realm, AttributeValueDto $localUserIdAttribute): array
+    {
+        $name = $localUserIdAttribute->getAttributeName();
+        $values = $localUserIdAttribute->getNormalizedValues();
+        if (trim($name) === '' || count($values) !== 1 || $values[0] === '') {
+            throw new LogicException('The local user id attribute must have a name and exactly one non-empty value.');
+        }
+
+        return $this->searchByLocalId($realm, $name, $values[0]);
+    }
+
+    /**
+     * @return list<KeycloakUser>
+     */
+    private function searchByLocalId(string $realm, string $attributeName, string $localUserId): array
+    {
+        return $this->httpClient->getUsers(
+            dto: new SearchUsersDto(
+                realm: $realm,
+                customAttributes: [
+                    $attributeName => $localUserId,
+                ],
+                max: 2,
+                exact: true,
+            ),
+        );
+    }
+
     private function findSingleUserByLocalId(
         string $realm,
         AttributeValueDto $localUserIdAttribute,
@@ -115,16 +148,7 @@ final readonly class KeycloakUserLookup
             throw new LogicException('Local user id must not be empty.');
         }
 
-        $users = $this->httpClient->getUsers(
-            dto: new SearchUsersDto(
-                realm: $realm,
-                customAttributes: [
-                    $localUserIdAttributeName => $localUserId,
-                ],
-                max: 2,
-                exact: true,
-            ),
-        );
+        $users = $this->searchByLocalId($realm, $localUserIdAttributeName, $localUserId);
 
         if (count($users) === 1) {
             return $users[0];

@@ -89,6 +89,12 @@ final readonly class KeycloakService implements KeycloakServiceInterface
     }
 
     #[Override]
+    public function findUsersByLocalId(KeycloakUserInterface $localUser): array
+    {
+        return $this->userManagementService->findUsersByLocalId(localUser: $localUser);
+    }
+
+    #[Override]
     public function findUserById(string $realm, UuidInterface $userId): KeycloakUser
     {
         return $this->userManagementService->findUserById(realm: $realm, userId: $userId);

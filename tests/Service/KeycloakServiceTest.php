@@ -769,6 +769,65 @@ final class KeycloakServiceTest extends TestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function localIdMatchesProvider(): iterable
+    {
+        yield 'none' => [0];
+        yield 'one' => [1];
+        yield 'two: not unique' => [2];
+    }
+
+    #[DataProvider('localIdMatchesProvider')]
+    public function testFindUsersByLocalIdSearchesTheAttributeEvenWithAKeycloakIdAndGivesEveryMatch(int $matches): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $mapper = new ServiceTestMapper(
+            $this->buildProfileDto(),
+            $this->buildTokenRequestDto(),
+            localUserIdAttributeName: 'app-user-id',
+            localUserIdAttributeValue: 'mapped-user-id',
+        );
+        $service = $this->createService($httpClient, $mapper);
+        $found = array_map(
+            static fn(int $i): KeycloakUser => KeycloakUser::fromArray([
+                'id' => sprintf('92a372d5-c338-4e77-a1b3-%012d', $i),
+                'username' => 'user' . $i . '@example.com',
+                'createdTimestamp' => 1_700_000_000_000,
+            ]),
+            $matches === 0 ? [] : range(1, $matches),
+        );
+        $httpClient->queueResult('getUsers', $found);
+
+        $result = $service->findUsersByLocalId(
+            new ServiceTestUser('92a372d5-c338-4e77-a1b3-08771241036e', id: 'local-1'),
+        );
+
+        self::assertSame($found, $result);
+        $calls = $httpClient->getCalls();
+        self::assertCount(1, $calls);
+        $search = $calls[0]['args'][0];
+        self::assertInstanceOf(SearchUsersDto::class, $search);
+        self::assertSame(['app-user-id' => 'mapped-user-id'], $search->getCustomAttributes());
+        self::assertSame(2, $search->getQueryParameters()['max']);
+        self::assertSame('true', $search->getQueryParameters()['exact']);
+    }
+
+    public function testFindUsersByLocalIdRefusesAnEmptyLocalId(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService($httpClient, new ServiceTestMapper(
+            $this->buildProfileDto(),
+            $this->buildTokenRequestDto(),
+            localUserIdAttributeName: 'app-user-id',
+            localUserIdAttributeValue: '',
+        ));
+
+        $this->expectException(LogicException::class);
+        $service->findUsersByLocalId(new ServiceTestUser(keycloakId: null, id: 'local-1'));
+    }
+
     public function testFindUserFailsWhenLocalUserIdLookupDoesNotMatchExactlyOneUser(): void
     {
         $this->expectException(LogicException::class);
