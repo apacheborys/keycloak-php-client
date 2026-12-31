@@ -92,6 +92,39 @@ final class KeycloakServiceTest extends TestCase
         );
     }
 
+    public function testCreateUserReadsTheNewUserByTheIdKeycloakReturnsWithoutSearchingByEmail(): void
+    {
+        $httpClient = new TestKeycloakHttpClient();
+        $service = $this->createService(
+            $httpClient,
+            new ServiceTestMapper($this->buildProfileDto(), $this->buildTokenRequestDto()),
+        );
+        $createdUser = KeycloakUser::fromArray(
+            [
+                'id' => '92a372d5-c338-4e77-a1b3-08771241036e',
+                'username' => 'user@example.com',
+                'createdTimestamp' => 1_700_000_000_000,
+            ],
+        );
+
+        $httpClient->queueResult('createUser', Uuid::fromString('92a372d5-c338-4e77-a1b3-08771241036e'));
+        $httpClient->queueResult('getUserById', $createdUser);
+        $httpClient->queueResult('getRoles', []);
+        $httpClient->queueResult('getUserById', $createdUser);
+
+        $result = $service->createUserWithoutPassword(new ServiceTestUser('92a372d5-c338-4e77-a1b3-08771241036e'));
+
+        self::assertSame($createdUser, $result);
+        $calls = $httpClient->getCalls();
+        self::assertSame(
+            ['createUser', 'getUserById', 'getRoles', 'getUserById'],
+            array_map(static fn(array $call): string => $call['method'], $calls),
+        );
+        $read = $calls[1]['args'][0];
+        self::assertInstanceOf(GetUserByIdDto::class, $read);
+        self::assertSame('92a372d5-c338-4e77-a1b3-08771241036e', $read->getUserId()->toString());
+    }
+
     public function testCreateUserWithoutPasswordSendsRequiredActionsAndNoCredential(): void
     {
         $httpClient = new TestKeycloakHttpClient();

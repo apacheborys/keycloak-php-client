@@ -11,6 +11,21 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+No upgrade steps for applications. A class that implements `UserManagementHttpClientInterface` itself must return
+`?UuidInterface` from `createUser()`.
+
+### Added
+
+- `KeycloakErrorContext::getRetryAfterSeconds()`: the wait a 429 or 503 asked for, in seconds (keycloak-cluster
+  TDD-010 §4.1, TASK-093). A date in `Retry-After` gives null.
+
+### Changed
+
+- `UserManagementHttpClientInterface::createUser()` returns the new user's id, from the `Location` header.
+- `createUser()` and `createUserWithoutPassword()` read the new user by that id. They searched by email, which
+  failed when another user had the same email (a realm with `duplicateEmailsAllowed`). The email search stays for a
+  server that sends no `Location`.
+
 ## [0.10.0] — 2026-12-31
 
 No upgrade steps for applications. A class that implements `KeycloakUserManagementServiceInterface` or

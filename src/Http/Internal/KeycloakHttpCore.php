@@ -234,7 +234,18 @@ final readonly class KeycloakHttpCore
             keycloakError: $parsedErrorResponse->getError(),
             keycloakErrorDescription: $parsedErrorResponse->getErrorDescription(),
             correlationId: $this->extractCorrelationId($response),
+            retryAfterSeconds: $this->extractRetryAfterSeconds($response),
         );
+    }
+
+    /**
+     * Only the seconds form: an HTTP date would need a clock, and the caller's own backoff covers it.
+     */
+    private function extractRetryAfterSeconds(ResponseInterface $response): ?int
+    {
+        $value = trim($response->getHeaderLine('Retry-After'));
+
+        return preg_match('/^\d{1,9}$/', $value) === 1 ? (int) $value : null;
     }
 
     /**

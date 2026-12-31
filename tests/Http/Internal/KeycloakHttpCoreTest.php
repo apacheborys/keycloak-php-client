@@ -233,6 +233,42 @@ final class KeycloakHttpCoreTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string, ?int}>
+     */
+    public static function retryAfterProvider(): iterable
+    {
+        yield 'seconds' => ['17', 17];
+        yield 'seconds with spaces' => [' 3 ', 3];
+        yield 'an HTTP date is left to the caller' => ['Wed, 21 Oct 2026 07:28:00 GMT', null];
+        yield 'a negative value' => ['-5', null];
+        yield 'none' => ['', null];
+    }
+
+    #[DataProvider('retryAfterProvider')]
+    public function testAssertSuccessfulResponseCapturesRetryAfterSeconds(string $header, ?int $expected): void
+    {
+        $core = $this->createCore(
+            self::createStub(ClientInterface::class),
+        );
+        $request = $core->createRequest(
+            method: 'POST',
+            endpoint: 'https://keycloak.example/admin/realms/master/users',
+        );
+        $response = $this->createResponse(
+            statusCode: 429,
+            body: '',
+            headers: $header === '' ? [] : ['Retry-After' => [$header]],
+        );
+
+        try {
+            $core->assertSuccessfulResponse($request, $response);
+            self::fail('Expected exception was not thrown.');
+        } catch (KeycloakRateLimitException $exception) {
+            self::assertSame($expected, $exception->getContext()->getRetryAfterSeconds());
+        }
+    }
+
+    /**
      * @return iterable<string, array{int, class-string<\Throwable>}>
      */
     public static function responseExceptionProvider(): iterable

@@ -85,7 +85,7 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
     }
 
     #[\Override]
-    public function createUser(CreateUserDto $dto): void
+    public function createUser(CreateUserDto $dto): ?UuidInterface
     {
         $token = $this->accessTokenProvider->getAccessToken();
         $endpoint = $this->httpCore->buildEndpoint(path: '/admin/realms/' . $dto->getProfile()->getRealm() . '/users');
@@ -107,6 +107,8 @@ final readonly class UserManagementHttpClient implements UserManagementHttpClien
             request: $request,
             response: $response,
         );
+
+        return LocationHeader::uuid($response->getHeaderLine('Location'));
     }
 
     #[\Override]
