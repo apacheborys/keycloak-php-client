@@ -11,6 +11,8 @@ Design decisions behind these changes are recorded in
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-31
+
 No upgrade steps for applications. A class that implements `UserManagementHttpClientInterface` itself must return
 `?UuidInterface` from `createUser()`; one that implements `KeycloakUserManagementServiceInterface` must add
 `findUsersByLocalId()`.
@@ -397,7 +399,8 @@ Signing keys and discovery are cached by new rules ([Signing-Key Cache](docs/sig
   only the identifier. Run ensure (or the bundle's bootstrap) once after upgrading.
   See [GHSA-9w52-vfcx-64q8](https://github.com/apacheborys/keycloak-php-client/security/advisories/GHSA-9w52-vfcx-64q8).
 
-[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.10.0...HEAD
+[Unreleased]: https://github.com/apacheborys/keycloak-php-client/compare/0.11.0...HEAD
+[0.11.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/apacheborys/keycloak-php-client/compare/0.7.0...0.8.0
